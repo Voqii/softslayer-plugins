@@ -1,4 +1,4 @@
-# TimingSystem 3.5-voqii.3
+# TimingSystem 3.5-voqii.4
 
 Our patches for [FrostHexABG/TimingSystem](https://github.com/FrostHexABG/TimingSystem) (MPL-2.0), the `/tt`
 boat-racing plugin. They apply on top of upstream's `3.5` release (commit `132ccf8`). Under the MPL, the
@@ -22,6 +22,11 @@ have the correct BoatUtilsMode active" and reset you to the track spawn, even on
 is sent at that moment and the run carries on. Only an OpenBoatUtils too old for the track's mode still ends the run,
 where you are, with "You need a later version of boat utils" (resetting just started the same failing run again).
 
+**`0004` No server-wide medal broadcast for closed tracks (3.5-voqii.4).** A closed track (`/te close`) is hidden
+from the `/tt` menu and `/tt <track>`, and admins with `/settings override` can still time-trial it, which makes it a
+private test track. The medals add-on's "unlocked Emerald/Netherite Cup" broadcast didn't check that and told everyone
+anyway; now it only goes out for open tracks. The driver still gets their own medal message.
+
 ## Build
 
     git clone https://github.com/FrostHexABG/TimingSystem.git && cd TimingSystem
@@ -42,4 +47,6 @@ boat, during one they're hidden, and after it they're back; the `/t times` hover
 `0003` was tested the same way: on 3.5-voqii.2 a stale mode reset the run in all four cases (vanilla track, BA track
 without the mod, coming from a Rally track, outdated mod); on 3.5-voqii.3 the first three keep going with the right mode
 and the outdated mod gets the "later version" message.
+`0004` was tested on old and new jars with a normal player listening: on 3.5-voqii.3 a cup on a closed track was
+announced to them, on 3.5-voqii.4 they hear nothing, and open tracks still announce.
 Not on the dev server or production yet.

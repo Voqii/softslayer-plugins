@@ -22,6 +22,9 @@ announce:
   first-finish: false
   # Announce when the record holder beats their own record.
   own-record: true
+  # Announce records on closed tracks (/te close). Closed tracks are usually test tracks that only
+  # admins with /settings override can time, so this is off by default.
+  closed-tracks: false
 
 sound:
   enabled: true

@@ -1,0 +1,44 @@
+From a33cbdfc845bf7f6d84cb8047ed875b270fde790 Mon Sep 17 00:00:00 2001
+From: Voqii <codylepine4@gmail.com>
+Date: Tue, 3 Nov 2026 22:41:51 +0000
+Subject: [PATCH] 3.5-voqii.4: no server-wide medal broadcast for closed tracks
+
+Closed tracks are test tracks that only admins with /settings override can
+time. The medals add-on's "unlocked Emerald/Netherite Cup" message went to
+everyone even for those; it now only goes out for open tracks. The player
+still gets their own medal message.
+---
+ pom.xml                                                        | 2 +-
+ .../java/me/makkuusen/timing/system/timetrial/TimeTrial.java   | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index a32acfc..2423b77 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.3</version>
++    <version>3.5-voqii.4</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/timetrial/TimeTrial.java b/src/main/java/me/makkuusen/timing/system/timetrial/TimeTrial.java
+index 5e02d4f..efc132d 100644
+--- a/src/main/java/me/makkuusen/timing/system/timetrial/TimeTrial.java
++++ b/src/main/java/me/makkuusen/timing/system/timetrial/TimeTrial.java
+@@ -371,7 +371,8 @@ public class TimeTrial {
+         player.sendMessage(finishMessage);
+         if (TimingSystem.configuration.isMedalsAddOnEnabled() && medalMessage != null) {
+             player.sendMessage(medalMessage);
+-            if (TimingSystem.configuration.isMedalsShowEveryone()) {
++            // Closed tracks are test tracks timed via /settings override; don't announce them server-wide.
++            if (TimingSystem.configuration.isMedalsShowEveryone() && track.isOpen()) {
+                 Medals medal = track.getTrackMedals().getMedal(timeTrialTime);
+                 if (track.getTrackMedals().isFull() && (medal == Medals.EMERALD_CUP || medal == Medals.NETHERITE_CUP)) {
+                     Component text = Component.text("§7" + player.getName() + " unlocked " + medal.getColor() + "§l" + medal.getName() + "§r§7 on " + track.getDisplayName() + "!").clickEvent(ClickEvent.runCommand("/tt " + track.getCommandName())).hoverEvent(HoverEvent.showText(Component.text("§fClick to teleport")));
+-- 
+2.43.0
+

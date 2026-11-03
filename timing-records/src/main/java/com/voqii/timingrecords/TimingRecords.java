@@ -34,6 +34,7 @@ public final class TimingRecords extends JavaPlugin implements Listener {
     private String firstFinishMessage;
     private boolean announceFirstFinish;
     private boolean announceOwnRecord;
+    private boolean announceClosedTracks;
     private Sound sound;
     private final Set<String> ignoredTracks = new HashSet<>();
 
@@ -52,6 +53,7 @@ public final class TimingRecords extends JavaPlugin implements Listener {
         firstFinishMessage = c.getString("messages.first-finish", "");
         announceFirstFinish = c.getBoolean("announce.first-finish", false);
         announceOwnRecord = c.getBoolean("announce.own-record", true);
+        announceClosedTracks = c.getBoolean("announce.closed-tracks", false);
 
         sound = null;
         if (c.getBoolean("sound.enabled", true)) {
@@ -78,7 +80,8 @@ public final class TimingRecords extends JavaPlugin implements Listener {
             return;
         }
         Track track = event.getTimeTrial().getTrack();
-        if (isIgnored(track)) {
+        // Closed tracks are test/WIP tracks only admins can time (/settings override); keep them quiet.
+        if (isIgnored(track) || (!track.isOpen() && !announceClosedTracks)) {
             return;
         }
         TimeTrialFinish finish = event.getTimeTrialFinish();

@@ -5,7 +5,7 @@ Companion plugin for [TimingSystem](https://github.com/FrostHexABG/TimingSystem)
 - Listens to TimingSystem's public `TimeTrialFinishEvent`; no NMS, no database access.
 - Three cases, each with its own message: beating someone else's record, the holder beating their own record, and the first-ever finish on a track (off by default).
 - MiniMessage formatting; placeholders `<player>` `<track>` `<time>` `<previous_holder>` `<previous_time>` `<delta>`, inserted unparsed so names can't inject tags.
-- `ignored-tracks` list, configurable sound.
+- `ignored-tracks` list, configurable sound. Closed tracks (`/te close`) never announce unless `announce.closed-tracks: true`.
 
 Time trials only; event heats aren't covered.
 
@@ -22,4 +22,4 @@ Alias `/trecords`.
 
     docker run --rm -v $PWD:/src -v m2cache:/root/.m2 -w /src maven:3.9-eclipse-temurin-25 mvn -q -B package
 
-Put TimingSystem 3.5's release jar (from its GitHub releases page) at `lib/TimingSystem-3.5.jar` first; it isn't committed here. The one we built against has sha256 b4362608ca596162882c036d1d6c04a2d82eee1df1b56053ca66b50a25d41a37.
+`lib/TimingSystem-3.5.jar` is the upstream release jar (same file as TimingGhost's).
