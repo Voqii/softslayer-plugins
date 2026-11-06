@@ -1,0 +1,16 @@
+name: TimingPlaceholders
+version: '${project.version}'
+main: com.voqii.timingplaceholders.TimingPlaceholders
+api-version: '26.3'
+depend: [TimingSystem, PlaceholderAPI]
+description: PlaceholderAPI placeholders (%tsx_...%) for everything TimingSystem tracks.
+author: voqii
+commands:
+  tsx:
+    description: Test or reload TimingPlaceholders.
+    usage: /tsx <test|list|reload>
+    permission: timingplaceholders.admin
+permissions:
+  timingplaceholders.admin:
+    description: /tsx test, list and reload.
+    default: op

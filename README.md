@@ -31,6 +31,7 @@ This repo is the succession plan. If you're picking the server up from Voqii, st
 | [`loresmith/`](loresmith) | LoreSmith 1.0.1: `/lore` opens menus to rename items and write coloured lore (gradients, rainbow, colour picker), no client mod needed | ours | on the dev server, tested with the bot client; not on production |
 | [`timing-ghost/`](timing-ghost) | TimingGhost 1.2.0: race a see-through ghost of your best TimingSystem time-trial run, the track record, or the player ranked right above you (`/ttghost pb`, `best` or `next`) | ours (TimingSystem add-on) | 1.2.0 makes ghosts follow the track after `/te move` (they used to keep driving the old spot); ghosts saved before 1.2.0 are lined up with the moved track the first time they are raced, or hidden if they no longer fit. Unit-tested, not yet run on a server; jar sent for production. 1.1.0 is on the dev server |
 | [`timing-records/`](timing-records) | TimingRecords 1.0.1: announces new #1 TimingSystem time-trial records in chat | ours (TimingSystem add-on) | 1.0.1 skips closed (test) tracks unless `announce.closed-tracks: true`. 1.0.0 is on the dev server; not on production |
+| [`timing-placeholders/`](timing-placeholders) | TimingPlaceholders 1.0.0: PlaceholderAPI placeholders (`%tsx_...%`) for everything TimingSystem tracks: leaderboards, personal bests, slowest/average/latest times, checkpoint splits, attempts and time played, medals, track info, player settings and teams, race history, and live run/race state (148 placeholders, plus `_raw`/`_seconds` variants) | ours (TimingSystem add-on) | Made to feed ajLeaderboards, holograms, TAB and similar. Tested on a throwaway server with seeded data; live-race placeholders not tested against a real heat. Not on production |
 | [`tools/mc-dialog-probe/`](tools/mc-dialog-probe) | scripted bot client for testing SlayerGuilds' dialog/chest menus | ours (test tool) | — |
 
 Everything else on the server (EssentialsX, LuckPerms, WorldGuard, mcMMO, etc.) is stock upstream, so it isn't in here.
@@ -66,7 +67,7 @@ FZMM (head/item tools) and its library owo-lib had no builds for MC 26.2/26.3, s
 
 The build machine has no JDK or Maven installed. Everything compiles inside Docker:
 
-- Maven projects (`doorknob`, `discord-mentions`, `slayerbot`, `kudos`, `timing-ghost`, `timing-records`, SlayerGuilds, CustomJoinMessages; `vanish-query` and `loresmith` have their own `build.sh`; the two timing add-ons need TimingSystem's jar in `lib/` first):
+- Maven projects (`doorknob`, `discord-mentions`, `slayerbot`, `kudos`, `timing-ghost`, `timing-records`, `timing-placeholders`, SlayerGuilds, CustomJoinMessages; `vanish-query` and `loresmith` have their own `build.sh`; the three timing add-ons need TimingSystem's jar in `lib/` first):
   `docker run --rm -u $(id -u):$(id -g) -v "$PWD":/w -w /w maven:3.9-eclipse-temurin-25 mvn -Dmaven.repo.local=/w/.m2 package`
   (run it from the project folder; jar lands in `target/`).
 - `build.sh` projects (`chat-translate/plugin`, `customfishing-minigames`, `blocklocker-clantags`, `lootchest/26.3`)

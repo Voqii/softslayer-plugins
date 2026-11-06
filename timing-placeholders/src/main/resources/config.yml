@@ -1,0 +1,27 @@
+# TimingPlaceholders: %tsx_...% placeholders for TimingSystem.
+# The full list is in the README, or run /tsx list in game.
+
+# Shown when there's nothing to show (no time set, unknown track, no such position, ...).
+none: "-"
+
+# Text for yes/no values (track open, in a run, settings, ...).
+yes: "Yes"
+no: "No"
+
+# Format for *_date placeholders (Java DateTimeFormatter pattern). *_date_raw gives Unix seconds.
+date-format: "yyyy-MM-dd"
+# Timezone for dates. "system" = the server's timezone.
+timezone: "system"
+
+# Computed leaderboards and per-player totals are cached for this long (milliseconds).
+# A new finish or a finished heat clears the cache straight away, so this only matters for
+# changes TimingSystem doesn't announce (e.g. an admin deleting times).
+cache-ms: 10000
+
+# Per-player totals across ALL tracks for attempts/time played come from one database query
+# per player, run off the main thread. They refresh at most this often (milliseconds).
+db-refresh-ms: 60000
+
+# Count closed tracks (/te close, e.g. admin test tracks) in player and server totals
+# (records, podiums, finishes, ...). Placeholders for one named track always work either way.
+include-closed-tracks: false
