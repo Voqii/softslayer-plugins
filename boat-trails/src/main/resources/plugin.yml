@@ -1,0 +1,19 @@
+name: BoatTrails
+version: ${project.version}
+main: com.voqii.boattrails.BoatTrails
+api-version: '1.21'
+description: Cosmetic particle trails behind boats, granted per trail by permission.
+author: Voqii
+softdepend: [Essentials, SuperVanish, PremiumVanish]
+commands:
+  boattrail:
+    description: Pick your boat trail (or turn it off)
+    usage: /boattrail [trail|off|reload]
+    aliases: [btrail, boattrails]
+permissions:
+  boattrails.admin:
+    description: /boattrail reload, and see every trail in the list
+    default: op
+  boattrails.trail.*:
+    description: Every boat trail
+    default: false

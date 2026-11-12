@@ -1,0 +1,16 @@
+# Titles. Add them here or in game with /titles create <id> <display text>.
+# id           lowercase letters, numbers and _ only (this is what other plugins pass to /titles give)
+# display      what players see. & colour codes and &#rrggbb hex work
+# description  how to earn it, shown in /titles (leave out to show nothing)
+# unique       true = one of a kind: giving it to someone takes it from the current holder
+# hidden       true = not shown in /titles until the player has it (secret titles)
+# Example:
+# titles:
+#   parkour_grandmaster:
+#     display: "&6Parkour Grandmaster"
+#     description: "Finish every parkour course"
+#   king_of_bedwars:
+#     display: "&c&lKing of Bedwars"
+#     description: "Won the Bedwars event"
+#     unique: true
+titles: {}

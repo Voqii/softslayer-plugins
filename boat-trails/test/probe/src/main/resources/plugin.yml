@@ -1,0 +1,6 @@
+name: TrailProbe
+version: '1'
+main: probe.TrailProbe
+api-version: '1.21'
+commands:
+  bt_probe: {}

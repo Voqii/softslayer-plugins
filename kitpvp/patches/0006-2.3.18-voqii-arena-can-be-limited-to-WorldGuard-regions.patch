@@ -1,0 +1,431 @@
+From 9d6f27fff8cd55686d6b9063975a6718ab1d612f Mon Sep 17 00:00:00 2001
+From: Voqii <codylepine4@gmail.com>
+Date: Tue, 3 Nov 2026 15:44:12 +0000
+Subject: [PATCH] 2.3.18-voqii: arena can be limited to WorldGuard regions;
+ JoinCommands/LeaveCommands
+
+Arena.Regions.<world> lists WorldGuard regions; outside them the world is left alone
+(no spawn teleport, inventory clear or kit rules), so other minigames can share the
+world. Entering/leaving is tracked per player (world change, teleport, walking across
+the edge, respawn), so a death and respawn inside the arena is not a re-entry.
+Arena.JoinCommands / LeaveCommands run only on real entries and exits.
+---
+ pom.xml                                       |   2 +-
+ .../java/com/planetgallium/kitpvp/Game.java   |   8 +
+ .../kitpvp/game/ArenaPresence.java            | 156 ++++++++++++++++++
+ .../kitpvp/listener/JoinListener.java         |  28 +---
+ .../kitpvp/listener/LeaveListener.java        |  15 +-
+ .../planetgallium/kitpvp/util/Toolkit.java    |  22 ++-
+ .../kitpvp/util/WorldGuardAPI.java            |  24 ++-
+ src/main/resources/config.yml                 |  14 ++
+ 8 files changed, 225 insertions(+), 44 deletions(-)
+ create mode 100644 src/main/java/com/planetgallium/kitpvp/game/ArenaPresence.java
+
+diff --git a/pom.xml b/pom.xml
+index fbd37ea..e19fecc 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -6,7 +6,7 @@
+ 
+     <groupId>com.planetgallium</groupId>
+     <artifactId>KitPvP</artifactId>
+-    <version>2.3.17-voqii</version>
++    <version>2.3.18-voqii</version>
+     <packaging>jar</packaging>
+ 
+     <name>${project.artifactId}</name>
+diff --git a/src/main/java/com/planetgallium/kitpvp/Game.java b/src/main/java/com/planetgallium/kitpvp/Game.java
+index 274fdbd..e4a3d2e 100644
+--- a/src/main/java/com/planetgallium/kitpvp/Game.java
++++ b/src/main/java/com/planetgallium/kitpvp/Game.java
+@@ -1,5 +1,7 @@
+ package com.planetgallium.kitpvp;
+ 
++import com.planetgallium.kitpvp.game.ArenaPresence;
++
+ import com.planetgallium.kitpvp.game.Infobase;
+ import org.bukkit.Bukkit;
+ import org.bukkit.entity.Player;
+@@ -35,6 +37,7 @@ public class Game extends JavaPlugin implements Listener {
+ 	private boolean needsUpdate = false;
+ 	private boolean hasPlaceholderAPI = false;
+ 	private boolean hasWorldGuard = false;
++	private ArenaPresence arenaPresence;
+ 	
+ 	@Override
+ 	public void onEnable() {
+@@ -50,6 +53,8 @@ public class Game extends JavaPlugin implements Listener {
+ 		pm.registerEvents(this, this);
+ 		pm.registerEvents(new EventListener(this), this);
+ 		pm.registerEvents(new ArenaListener(this), this);
++		arenaPresence = new ArenaPresence(this);
++		pm.registerEvents(arenaPresence, this);
+ 		pm.registerEvents(new JoinListener(this), this);
+ 		pm.registerEvents(new LeaveListener(this), this);
+ 		pm.registerEvents(new ArrowListener(this), this);
+@@ -91,6 +96,7 @@ public class Game extends JavaPlugin implements Listener {
+ 		}
+ 
+ 		populateUUIDCacheForOnlinePlayers();
++		arenaPresence.seedOnlinePlayers();
+ 
+ 		Toolkit.printToConsole("&7[&b&lKIT-PVP&7] &aDone!");
+ 	}
+@@ -166,6 +172,8 @@ public class Game extends JavaPlugin implements Listener {
+ 
+ 	public boolean hasWorldGuard() { return hasWorldGuard; }
+ 
++	public ArenaPresence getArenaPresence() { return arenaPresence; }
++
+ 	public boolean needsUpdate() { return needsUpdate; }
+ 	
+ 	public String getUpdateVersion() { return updateVersion; }
+diff --git a/src/main/java/com/planetgallium/kitpvp/game/ArenaPresence.java b/src/main/java/com/planetgallium/kitpvp/game/ArenaPresence.java
+new file mode 100644
+index 0000000..89964ff
+--- /dev/null
++++ b/src/main/java/com/planetgallium/kitpvp/game/ArenaPresence.java
+@@ -0,0 +1,156 @@
++package com.planetgallium.kitpvp.game;
++
++import com.planetgallium.kitpvp.Game;
++import com.planetgallium.kitpvp.util.Resource;
++import com.planetgallium.kitpvp.util.Toolkit;
++import org.bukkit.GameMode;
++import org.bukkit.Location;
++import org.bukkit.entity.Player;
++import org.bukkit.event.EventHandler;
++import org.bukkit.event.EventPriority;
++import org.bukkit.event.Listener;
++import org.bukkit.event.player.PlayerChangedWorldEvent;
++import org.bukkit.event.player.PlayerMoveEvent;
++import org.bukkit.event.player.PlayerRespawnEvent;
++import org.bukkit.event.player.PlayerTeleportEvent;
++
++import java.util.Set;
++import java.util.UUID;
++import java.util.concurrent.ConcurrentHashMap;
++
++/**
++ * Tracks who is in the arena and runs the enter/leave logic when that changes. Stock KitPvP only looked at world
++ * changes, because the arena was always a whole world. With Arena.Regions the arena can be part of a world, so
++ * walking or teleporting across a region edge counts too, and the rest of the world is left alone (no spawn
++ * teleport, no inventory clear, no join commands) for other minigames.
++ *
++ * A death and respawn inside the arena is not a leave and re-entry, so Arena.JoinCommands only run on real entries.
++ */
++public class ArenaPresence implements Listener {
++
++	private final Game plugin;
++	private final Arena arena;
++	private final Resource config;
++	private final Set<UUID> inside = ConcurrentHashMap.newKeySet();
++
++	public ArenaPresence(Game plugin) {
++		this.plugin = plugin;
++		this.arena = plugin.getArena();
++		this.config = plugin.getResources().getConfig();
++	}
++
++	public boolean isInside(Player p) {
++		return inside.contains(p.getUniqueId());
++	}
++
++	/** Compares where the player is now with what we last saw, and enters or leaves the arena to match. */
++	public void update(Player p) {
++		if (!p.isOnline()) {
++			return;
++		}
++		boolean now = Toolkit.inArena(p);
++		boolean was = inside.contains(p.getUniqueId());
++		if (now && !was) {
++			inside.add(p.getUniqueId());
++			enter(p);
++		} else if (!now && was) {
++			inside.remove(p.getUniqueId());
++			leave(p);
++		}
++	}
++
++	/** After a reload: players already standing in the arena count as inside, without re-running the entry. */
++	public void seedOnlinePlayers() {
++		for (Player p : plugin.getServer().getOnlinePlayers()) {
++			if (Toolkit.inArena(p)) {
++				inside.add(p.getUniqueId());
++			}
++		}
++	}
++
++	/** On quit: true if they were in the arena (and forgets them). */
++	public boolean forget(Player p) {
++		return inside.remove(p.getUniqueId());
++	}
++
++	// A player with kp.arena.bypass (operators by default) keeps their inventory, effects and game mode
++	// on entering the arena, so staff can come over from another server or world without losing anything
++	private void enter(Player p) {
++		if (p.hasPermission("kp.arena.bypass")) {
++			return;
++		}
++
++		boolean keep = Toolkit.keepsInventory(p);
++		if (config.getBoolean("Arena.ClearInventoryOnJoin") && !keep) {
++			p.getInventory().clear();
++			p.getInventory().setArmorContents(null);
++		}
++
++		// Arena items would be mixed into a kept inventory, so those players don't get them
++		arena.addPlayer(p, config.getBoolean("Arena.ToSpawnOnJoin"),
++				config.getBoolean("Arena.GiveItemsOnJoin") && !keep);
++
++		Toolkit.runCommands(p, config.getStringList("Arena.JoinCommands"), "none", "none");
++	}
++
++	private void leave(Player p) {
++		arena.clearInventoryOnLeave(p);
++		arena.removePlayer(p);
++		// no need to clear stats from cache; that will be done on player quit
++
++		if (!p.hasPermission("kp.arena.bypass")) {
++			Toolkit.runCommands(p, config.getStringList("Arena.LeaveCommands"), "none", "none");
++		}
++	}
++
++	@EventHandler
++	public void onWorldChange(PlayerChangedWorldEvent e) {
++		update(e.getPlayer());
++	}
++
++	// Region edges only matter in worlds that list regions; elsewhere the world change above covers everything
++	private boolean regionLimited(Location location) {
++		return location != null && location.getWorld() != null && Toolkit.inArena(location.getWorld())
++				&& !Toolkit.arenaRegions(location.getWorld()).isEmpty();
++	}
++
++	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++	public void onMove(PlayerMoveEvent e) {
++		Location from = e.getFrom();
++		Location to = e.getTo();
++		if (to == null || (from.getBlockX() == to.getBlockX() && from.getBlockY() == to.getBlockY()
++				&& from.getBlockZ() == to.getBlockZ()) || !regionLimited(to)) {
++			return;
++		}
++		// FancyDeath spectators drift around for a few seconds before respawning in the arena; that isn't leaving
++		if (e.getPlayer().getGameMode() == GameMode.SPECTATOR) {
++			return;
++		}
++		// The move hasn't happened yet: the player is still at "from", so check the next tick
++		Player p = e.getPlayer();
++		if (Toolkit.inArena(to) != isInside(p)) {
++			plugin.getServer().getScheduler().runTask(plugin, () -> update(p));
++		}
++	}
++
++	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
++	public void onTeleport(PlayerTeleportEvent e) {
++		Location to = e.getTo();
++		// Changing worlds is handled by onWorldChange, once the player is actually in the new world
++		if (to == null || to.getWorld() != e.getFrom().getWorld() || !regionLimited(to)) {
++			return;
++		}
++		Player p = e.getPlayer();
++		plugin.getServer().getScheduler().runTask(plugin, () -> update(p));
++	}
++
++	@EventHandler(priority = EventPriority.MONITOR)
++	public void onRespawn(PlayerRespawnEvent e) {
++		if (!regionLimited(e.getRespawnLocation())) {
++			return;
++		}
++		Player p = e.getPlayer();
++		plugin.getServer().getScheduler().runTask(plugin, () -> update(p));
++	}
++
++}
+diff --git a/src/main/java/com/planetgallium/kitpvp/listener/JoinListener.java b/src/main/java/com/planetgallium/kitpvp/listener/JoinListener.java
+index 1154667..5d6dc7c 100644
+--- a/src/main/java/com/planetgallium/kitpvp/listener/JoinListener.java
++++ b/src/main/java/com/planetgallium/kitpvp/listener/JoinListener.java
+@@ -4,7 +4,6 @@ import com.planetgallium.kitpvp.util.Resource;
+ import org.bukkit.entity.Player;
+ import org.bukkit.event.EventHandler;
+ import org.bukkit.event.Listener;
+-import org.bukkit.event.player.PlayerChangedWorldEvent;
+ import org.bukkit.event.player.PlayerJoinEvent;
+ 
+ import com.planetgallium.kitpvp.Game;
+@@ -42,32 +41,7 @@ public class JoinListener implements Listener {
+ 					" &7has joined the server."));
+ 		}
+ 
+-		enterArena(p);
+-	}
+-	
+-	@EventHandler
+-	public void onWorldChange(PlayerChangedWorldEvent e) {
+-		Player p = e.getPlayer();
+-
+-		enterArena(p);
+-	}
+-
+-	// A player with kp.arena.bypass (operators by default) keeps their inventory, effects and game mode
+-	// on entering the arena, so staff can come over from another server or world without losing anything
+-	private void enterArena(Player p) {
+-		if (!Toolkit.inArena(p) || p.hasPermission("kp.arena.bypass")) {
+-			return;
+-		}
+-
+-		boolean keep = Toolkit.keepsInventory(p);
+-		if (config.getBoolean("Arena.ClearInventoryOnJoin") && !keep) {
+-			p.getInventory().clear();
+-			p.getInventory().setArmorContents(null);
+-		}
+-
+-		// Arena items would be mixed into a kept inventory, so those players don't get them
+-		arena.addPlayer(p, config.getBoolean("Arena.ToSpawnOnJoin"),
+-				config.getBoolean("Arena.GiveItemsOnJoin") && !keep);
++		plugin.getArenaPresence().update(p);
+ 	}
+ 
+ }
+diff --git a/src/main/java/com/planetgallium/kitpvp/listener/LeaveListener.java b/src/main/java/com/planetgallium/kitpvp/listener/LeaveListener.java
+index 50fe02b..94ab15e 100644
+--- a/src/main/java/com/planetgallium/kitpvp/listener/LeaveListener.java
++++ b/src/main/java/com/planetgallium/kitpvp/listener/LeaveListener.java
+@@ -1,10 +1,8 @@
+ package com.planetgallium.kitpvp.listener;
+ 
+-import com.planetgallium.kitpvp.util.Toolkit;
+ import org.bukkit.entity.Player;
+ import org.bukkit.event.EventHandler;
+ import org.bukkit.event.Listener;
+-import org.bukkit.event.player.PlayerChangedWorldEvent;
+ import org.bukkit.event.player.PlayerQuitEvent;
+ 
+ import com.planetgallium.kitpvp.Game;
+@@ -23,7 +21,7 @@ public class LeaveListener implements Listener {
+ 	@EventHandler
+ 	public void onLeave(PlayerQuitEvent e) {
+ 		Player p = e.getPlayer();
+-		if (Toolkit.inArena(p)) {
++		if (plugin.getArenaPresence().forget(p)) {
+ 			arena.deletePlayer(p);
+ 		} else {
+ 			// Their stats were cached when they joined, whichever world they were in
+@@ -31,15 +29,4 @@ public class LeaveListener implements Listener {
+ 		}
+ 	}
+ 
+-	@EventHandler
+-	public void onWorldChange(PlayerChangedWorldEvent e) {
+-		if (Toolkit.inArena(e.getFrom())) { // if they left from a kitpvp arena
+-			Player p = e.getPlayer();
+-
+-			arena.clearInventoryOnLeave(p);
+-			arena.removePlayer(p);
+-			// no need to clear stats from cache; that will be done on player quit above
+-		}
+-	}
+-	
+ }
+diff --git a/src/main/java/com/planetgallium/kitpvp/util/Toolkit.java b/src/main/java/com/planetgallium/kitpvp/util/Toolkit.java
+index 2c90f54..b9adcf4 100644
+--- a/src/main/java/com/planetgallium/kitpvp/util/Toolkit.java
++++ b/src/main/java/com/planetgallium/kitpvp/util/Toolkit.java
+@@ -51,7 +51,27 @@ public class Toolkit {
+ 	}
+ 
+ 	public static boolean inArena(Entity entity) {
+-		return inArena(entity.getWorld());
++		return inArena(entity.getLocation());
++	}
++
++	/**
++	 * Whether a location is in the arena: a world with arena spawns, and, when Arena.Regions lists WorldGuard
++	 * regions for that world, inside one of them. Without regions the whole world is the arena (stock behaviour).
++	 */
++	public static boolean inArena(Location location) {
++		if (location == null || location.getWorld() == null || !inArena(location.getWorld())) {
++			return false;
++		}
++		List<String> regions = arenaRegions(location.getWorld());
++		if (regions.isEmpty() || !Game.getInstance().hasWorldGuard()) {
++			return true;
++		}
++		return WorldGuardAPI.getInstance().inAnyRegion(location, regions);
++	}
++
++	/** The WorldGuard regions the arena is limited to in this world (Arena.Regions.<world>); empty = whole world. */
++	public static List<String> arenaRegions(World world) {
++		return Game.getInstance().getResources().getConfig().getStringList("Arena.Regions." + world.getName());
+ 	}
+ 	
+  	public static String[] getNearestPlayer(Player player, int maxY) {
+diff --git a/src/main/java/com/planetgallium/kitpvp/util/WorldGuardAPI.java b/src/main/java/com/planetgallium/kitpvp/util/WorldGuardAPI.java
+index cf34cfe..3576261 100644
+--- a/src/main/java/com/planetgallium/kitpvp/util/WorldGuardAPI.java
++++ b/src/main/java/com/planetgallium/kitpvp/util/WorldGuardAPI.java
+@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
+ import org.bukkit.plugin.Plugin;
+ 
+ import java.lang.reflect.InvocationTargetException;
++import java.util.Collection;
+ 
+ public class WorldGuardAPI {
+ 
+@@ -64,5 +65,26 @@ public class WorldGuardAPI {
+         return regionSet.testState(WorldGuardPlugin.inst().wrapPlayer(player), flags);
+     }
+ 
+-}
++    /**
++     * True if the location is inside any of the named regions of its world. Only WorldGuard 7 can answer;
++     * without it every location counts as inside, so the arena falls back to being the whole world.
++     */
++    public boolean inAnyRegion(Location location, Collection<String> regionIds) {
++        if (version != 7) {
++            return true;
++        }
++        com.sk89q.worldguard.protection.managers.RegionManager manager = com.sk89q.worldguard.WorldGuard.getInstance()
++                .getPlatform().getRegionContainer().get(com.sk89q.worldedit.bukkit.BukkitAdapter.adapt(location.getWorld()));
++        if (manager == null) {
++            return false;
++        }
++        for (String id : regionIds) {
++            com.sk89q.worldguard.protection.regions.ProtectedRegion region = manager.getRegion(id);
++            if (region != null && region.contains(location.getBlockX(), location.getBlockY(), location.getBlockZ())) {
++                return true;
++            }
++        }
++        return false;
++    }
+ 
++}
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index da219b8..0a83371 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -165,6 +165,20 @@ Arena:
+   # Picking a kit teleports you to one of this world's drop points (set with /kp adddrop) if it has any.
+   # Arena spawns (/kp addspawn) stay where you land on entry, after death and with /kp spawn: your lobby.
+   TeleportOnKit: true
++  # Limit the arena to WorldGuard regions instead of the whole world, so the rest of the world can be used for
++  # other things (boat races...). Outside these regions KitPvP leaves players alone: no spawn teleport, no
++  # inventory clear, no kit rules. Walking or teleporting into a region enters the arena, out of it leaves.
++  # Your /kp addspawn points must be inside one of the regions. A world not listed here is a whole-world arena.
++  # Example:
++  #   Regions:
++  #     world_classpvp:
++  #     - kitpvp
++  Regions: {}
++  # Commands run when a player enters the arena (not after a death and respawn inside it), and when they leave.
++  # Same format as the other command lists, e.g. 'console: tellraw @a {"text":"%player% joined KitPvP"}'.
++  # Players with kp.arena.bypass don't trigger them.
++  JoinCommands: []
++  LeaveCommands: []
+ Other:
+   AutomaticallyAddKitToMenu: true
+   RequireKitPermissions: true
+-- 
+2.43.0
+

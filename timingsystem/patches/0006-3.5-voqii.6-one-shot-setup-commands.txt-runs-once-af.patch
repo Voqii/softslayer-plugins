@@ -1,0 +1,101 @@
+From a224ca2a738e3afb66d4d297aaa3a81182d5f2f6 Mon Sep 17 00:00:00 2001
+From: Voqii <codylepine4@gmail.com>
+Date: Wed, 11 Nov 2026 06:21:27 +0000
+Subject: [PATCH 2/3] 3.5-voqii.6: one-shot setup-commands.txt (runs once after
+ startup, then renames itself)
+
+---
+ pom.xml                                       |  2 +-
+ .../timing/system/SetupCommands.java          | 54 +++++++++++++++++++
+ .../makkuusen/timing/system/TimingSystem.java |  1 +
+ 3 files changed, 56 insertions(+), 1 deletion(-)
+ create mode 100644 src/main/java/me/makkuusen/timing/system/SetupCommands.java
+
+diff --git a/pom.xml b/pom.xml
+index dfedb34..e78d30f 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.5</version>
++    <version>3.5-voqii.6</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/SetupCommands.java b/src/main/java/me/makkuusen/timing/system/SetupCommands.java
+new file mode 100644
+index 0000000..be6664c
+--- /dev/null
++++ b/src/main/java/me/makkuusen/timing/system/SetupCommands.java
+@@ -0,0 +1,54 @@
++package me.makkuusen.timing.system;
++
++import org.bukkit.Bukkit;
++import org.bukkit.event.EventHandler;
++import org.bukkit.event.Listener;
++import org.bukkit.event.server.ServerLoadEvent;
++
++import java.io.File;
++import java.nio.file.Files;
++import java.nio.file.StandardCopyOption;
++import java.util.List;
++
++/**
++ * One-shot console commands from plugins/TimingSystem/setup-commands.txt, run once after the server has finished
++ * starting (so LuckPerms and friends are loaded). The file is renamed first, so it can never run twice.
++ * Plain text, one command per line, # comments. Every line is logged as a WARNING so it is visible in the console.
++ */
++public class SetupCommands implements Listener {
++
++    @EventHandler
++    public void onServerLoad(ServerLoadEvent event) {
++        if (event.getType() != ServerLoadEvent.LoadType.STARTUP) {
++            return;
++        }
++        TimingSystem plugin = TimingSystem.getPlugin();
++        File file = new File(plugin.getDataFolder(), "setup-commands.txt");
++        if (!file.isFile()) {
++            return;
++        }
++        File done = new File(plugin.getDataFolder(), "setup-commands.txt.done-" + System.currentTimeMillis());
++        try {
++            List<String> lines = Files.readAllLines(file.toPath());
++            // rename BEFORE running: if this fails the commands do not run, and they never run twice
++            Files.move(file.toPath(), done.toPath(), StandardCopyOption.ATOMIC_MOVE);
++            plugin.getLogger().warning("Running one-time setup commands from setup-commands.txt (renamed to " + done.getName() + ")");
++            for (String raw : lines) {
++                String line = raw.trim();
++                if (line.isEmpty() || line.startsWith("#")) {
++                    continue;
++                }
++                if (line.startsWith("/")) {
++                    line = line.substring(1);
++                }
++                plugin.getLogger().warning("setup command: " + line);
++                boolean ok = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), line);
++                if (!ok) {
++                    plugin.getLogger().warning("  -> not accepted by the server (unknown command?)");
++                }
++            }
++        } catch (Exception e) {
++            plugin.getLogger().warning("setup-commands.txt not run: " + e);
++        }
++    }
++}
+diff --git a/src/main/java/me/makkuusen/timing/system/TimingSystem.java b/src/main/java/me/makkuusen/timing/system/TimingSystem.java
+index a5c66f7..8c14785 100644
+--- a/src/main/java/me/makkuusen/timing/system/TimingSystem.java
++++ b/src/main/java/me/makkuusen/timing/system/TimingSystem.java
+@@ -90,6 +90,7 @@ public class TimingSystem extends JavaPlugin {
+         pm.registerEvents(new ReadyCheckListener(), plugin);
+         pm.registerEvents(new DriverSwapListener(), plugin);
+         pm.registerEvents(new DrsListener(), plugin);
++        pm.registerEvents(new SetupCommands(), plugin);
+ 
+         if (pm.isPluginEnabled("GSit")) {
+             pm.registerEvents(new GSitListener(), plugin);
+-- 
+2.43.0
+

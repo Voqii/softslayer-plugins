@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.voqii.hotbarreload.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["HotbarManagerMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,370 @@
+From c89188c512ec5c8351e9406db776a74a5b5c84b6 Mon Sep 17 00:00:00 2001
+From: voqii <voqii@users.noreply.github.com>
+Date: Wed, 11 Nov 2026 23:31:59 +0000
+Subject: [PATCH 3/3] 3.5-voqii.7: oak-only default boats, race/time unlocks,
+ boat name tag
+
+---
+ pom.xml                                       |   2 +-
+ .../makkuusen/timing/system/ApiUtilities.java |   2 +
+ .../timing/system/boat/BoatManager.java       | 203 +++++++++++++++++-
+ .../system/commands/CommandSettings.java      |  14 +-
+ 4 files changed, 211 insertions(+), 10 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index e78d30f..bbdecc0 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.6</version>
++    <version>3.5-voqii.7</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/ApiUtilities.java b/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
+index f74ed8c..7274ae3 100644
+--- a/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
++++ b/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
+@@ -643,6 +643,7 @@ public class ApiUtilities {
+         var chosenBoat = me.makkuusen.timing.system.boat.BoatManager.getSelected(tPlayer);
+         Boat boat = ApiUtilities.spawnBoat(location, chosenBoat.wood(), chosenBoat.chest());
+         if (boat != null) {
++            me.makkuusen.timing.system.boat.BoatManager.applyName(boat, chosenBoat);
+             boat.addPassenger(player);
+         }
+     }
+@@ -685,6 +686,7 @@ public class ApiUtilities {
+         var chosenBoat = me.makkuusen.timing.system.boat.BoatManager.getSelected(tPlayer);
+         Boat boat = ApiUtilities.spawnBoat(location, chosenBoat.wood(), chosenBoat.chest());
+         if (boat != null) {
++            me.makkuusen.timing.system.boat.BoatManager.applyName(boat, chosenBoat);
+             boat.addPassenger(player);
+         }
+         return boat;
+diff --git a/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java b/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java
+index 9cec993..e5b1496 100644
+--- a/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java
++++ b/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java
+@@ -13,7 +13,17 @@ import org.bukkit.Material;
+ import org.bukkit.NamespacedKey;
+ import org.bukkit.configuration.ConfigurationSection;
+ import org.bukkit.configuration.file.YamlConfiguration;
++import org.bukkit.entity.Boat;
+ import org.bukkit.entity.Player;
++import org.bukkit.event.EventHandler;
++import org.bukkit.event.Listener;
++import org.bukkit.event.player.PlayerJoinEvent;
++import org.bukkit.event.player.PlayerQuitEvent;
++import me.makkuusen.timing.system.api.events.TimeTrialAttemptEvent;
++import me.makkuusen.timing.system.api.events.TimeTrialFinishEvent;
++import me.makkuusen.timing.system.database.TrackDatabase;
++import me.makkuusen.timing.system.track.Track;
++import org.bukkit.Bukkit;
+ import org.bukkit.inventory.ItemStack;
+ import org.bukkit.inventory.meta.ItemMeta;
+ import org.bukkit.persistence.PersistentDataType;
+@@ -42,7 +52,22 @@ public class BoatManager {
+     public static final NamespacedKey ID_KEY = new NamespacedKey("timingsystem", "boat_id");
+     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
+ 
+-    public record BoatEntry(String id, Material material, ItemStack icon, String permission, List<String> lockedLore) {
++    /** Stats needed to unlock a boat. 0 = not used. match all = both, otherwise either one is enough. */
++    public record Requirement(int races, long millis, boolean matchAll) {
++        public boolean met(Progress p) {
++            boolean r = races > 0, t = millis > 0;
++            boolean rOk = r && p.races() >= races, tOk = t && p.millis() >= millis;
++            if (r && t) return matchAll ? rOk && tOk : rOk || tOk;
++            return r ? rOk : t && tOk;
++        }
++    }
++
++    /** A player's total time-trial runs (finished + abandoned) and time spent in them, open tracks only. */
++    public record Progress(int races, long millis) {
++        static final Progress ZERO = new Progress(0, 0);
++    }
++
++    public record BoatEntry(String id, Material material, ItemStack icon, String permission, List<String> lockedLore, Requirement requirement) {
+         public String wood() {
+             return ApiUtilities.getBoatType(material);
+         }
+@@ -51,14 +76,19 @@ public class BoatManager {
+             return ApiUtilities.isChestBoat(material);
+         }
+ 
++        /** Free boat, or the player has the permission, or has driven enough. */
+         public boolean isLocked(Player player) {
+-            return permission != null && !player.hasPermission(permission);
++            if (permission == null && requirement == null) return false;
++            if (permission != null && player.hasPermission(permission)) return false;
++            return requirement == null || !requirement.met(progress(player.getUniqueId()));
+         }
+     }
+ 
+     private static final Map<String, BoatEntry> boats = new LinkedHashMap<>();
+     private static final Map<UUID, String> selections = new ConcurrentHashMap<>();
++    private static final Map<UUID, Progress> progress = new ConcurrentHashMap<>();
+     private static String defaultBoat = "oak";
++    private static boolean nameTag = true;
+     private static File file;
+ 
+     private BoatManager() {
+@@ -79,6 +109,8 @@ public class BoatManager {
+             writeDefaults(plugin);
+         }
+         load(plugin);
++        plugin.getServer().getPluginManager().registerEvents(new ProgressListener(plugin), plugin);
++        for (Player online : Bukkit.getOnlinePlayers()) loadProgress(plugin, online.getUniqueId());
+     }
+ 
+     private static void writeDefaults(TimingSystem plugin) {
+@@ -86,17 +118,41 @@ public class BoatManager {
+         yaml.options().setHeader(List.of(
+                 "Boats shown in /settings -> boat.",
+                 "id: any lowercase name. Players' choices are saved by id.",
+-                "  material:          the boat entity that spawns (OAK_BOAT, BAMBOO_CHEST_RAFT, ...)",
++                "  material:          the boat entity that spawns (OAK_BOAT, BAMBOO_RAFT, ... chest variants work too)",
+                 "  name / lore:       icon text, & colour codes",
+                 "  custom-model-data: icon model number (resource pack)",
+                 "  item:              a whole saved item (written by /settings boatadmin add), overrides the three above",
+-                "  permission:        leave out = everyone can use it. With a permission the boat is locked until the player has it",
+-                "  locked-lore:       lines shown on the icon while it is locked",
++                "  permission:        leave out = free for everyone. With a permission the boat is locked until the player has it",
++                "  unlock:            ALSO unlocks the boat by driving: races = total runs on open tracks (finished or left),",
++                "                     racing-hours = total time spent in those runs. match: any (either one is enough) or all (both).",
++                "                     A player gets the boat if they have the permission OR meet the unlock.",
++                "  locked-lore:       extra lines shown on the icon while it is locked",
++                "name-tag: true      shows a boat's custom name above it to other players while it is on the track.",
+                 "Add boats the easy way: lore an item with FZMM, hold it and run /settings boatadmin add <id> [lock]",
++                "Set stats unlocks in game with /settings boatadmin unlock <id> <races> <hours> [any|all]",
+                 "Reload after hand edits with /settings boatadmin reload."));
+         yaml.set("default-boat", "oak");
+-        for (Material m : ApiUtilities.getBoatMaterials()) {
+-            yaml.set("boats." + defaultId(m) + ".material", m.name());
++        yaml.set("name-tag", true);
++        yaml.set("boats.oak.material", "OAK_BOAT");
++        // [id, material, races, hours]; races/hours 0 = permission only
++        Object[][] ladder = {
++                {"birch", "BIRCH_BOAT", 100, 1.0},
++                {"spruce", "SPRUCE_BOAT", 500, 5.0},
++                {"jungle", "JUNGLE_BOAT", 0, 0.0},
++                {"acacia", "ACACIA_BOAT", 0, 0.0},
++                {"dark_oak", "DARK_OAK_BOAT", 0, 0.0},
++                {"mangrove", "MANGROVE_BOAT", 0, 0.0},
++                {"cherry", "CHERRY_BOAT", 0, 0.0},
++                {"bamboo", "BAMBOO_RAFT", 0, 0.0}};
++        for (Object[] row : ladder) {
++            String base = "boats." + row[0];
++            yaml.set(base + ".material", row[1]);
++            yaml.set(base + ".permission", UNLOCK_PREFIX + row[0]);
++            if ((int) row[2] > 0) {
++                yaml.set(base + ".unlock.races", row[2]);
++                yaml.set(base + ".unlock.racing-hours", row[3]);
++                yaml.set(base + ".unlock.match", "any");
++            }
+         }
+         try {
+             yaml.save(file);
+@@ -114,6 +170,7 @@ public class BoatManager {
+         boats.clear();
+         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+         defaultBoat = yaml.getString("default-boat", "oak").toLowerCase();
++        nameTag = yaml.getBoolean("name-tag", true);
+         ConfigurationSection section = yaml.getConfigurationSection("boats");
+         if (section != null) {
+             for (String id : section.getKeys(false)) {
+@@ -165,7 +222,16 @@ public class BoatManager {
+         }
+         String permission = s.getString("permission");
+         if (permission != null && permission.isBlank()) permission = null;
+-        return new BoatEntry(id, material, icon, permission, s.getStringList("locked-lore"));
++        Requirement req = null;
++        ConfigurationSection u = s.getConfigurationSection("unlock");
++        if (u != null) {
++            int races = Math.max(0, u.getInt("races", 0));
++            long millis = (long) (Math.max(0.0, u.getDouble("racing-hours", 0)) * 3_600_000L);
++            if (races > 0 || millis > 0) {
++                req = new Requirement(races, millis, "all".equalsIgnoreCase(u.getString("match", "any")));
++            }
++        }
++        return new BoatEntry(id, material, icon, permission, s.getStringList("locked-lore"), req);
+     }
+ 
+     public static Collection<BoatEntry> getBoats() {
+@@ -215,6 +281,13 @@ public class BoatManager {
+         if (entry.isLocked(player)) {
+             lore.add(Component.empty());
+             lore.add(Component.text("Locked", NamedTextColor.RED).decoration(TextDecoration.ITALIC, false));
++            Requirement req = entry.requirement();
++            if (req != null) {
++                Progress pr = progress(player.getUniqueId());
++                String need = describe(req);
++                lore.add(Component.text("Unlock: " + need, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
++                lore.add(Component.text("You: " + pr.races() + " races, " + formatHours(pr.millis()), NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, false));
++            }
+             for (String line : entry.lockedLore()) {
+                 lore.add(LEGACY.deserialize(line).decoration(TextDecoration.ITALIC, false));
+             }
+@@ -229,6 +302,104 @@ public class BoatManager {
+         return stack;
+     }
+ 
++    private static String formatHours(long millis) {
++        double h = millis / 3_600_000.0;
++        return h >= 10 ? String.format("%.0fh", h) : String.format("%.1fh", h);
++    }
++
++    private static String describe(Requirement r) {
++        String races = r.races() + " races", time = formatHours(r.millis()) + " racing";
++        if (r.races() > 0 && r.millis() > 0) return races + (r.matchAll() ? " and " : " or ") + time;
++        return r.races() > 0 ? races : time;
++    }
++
++    // ---- progress (races + time spent racing) ----
++
++    public static Progress progress(UUID uuid) {
++        return progress.getOrDefault(uuid, Progress.ZERO);
++    }
++
++    /** Totals from the database, off the main thread. Counts finished and abandoned runs on open tracks. */
++    static void loadProgress(TimingSystem plugin, UUID uuid) {
++        StringBuilder ids = new StringBuilder("-1");
++        try {
++            for (Track t : me.makkuusen.timing.system.api.TimingSystemAPI.getTracks()) {
++                if (t.isOpen()) ids.append(',').append(t.getId());
++            }
++        } catch (Exception ignored) {
++        }
++        String in = ids.toString();
++        String sql = "SELECT COUNT(*) AS c, COALESCE(SUM(`time`), 0) AS s FROM ("
++                + "SELECT `time` FROM `ts_attempts` WHERE `uuid` = ? AND `trackId` IN (" + in + ") "
++                + "UNION ALL SELECT `time` FROM `ts_finishes` WHERE `uuid` = ? AND `trackId` IN (" + in + "));";
++        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
++            try {
++                DbRow row = DB.getFirstRow(sql, uuid.toString(), uuid.toString());
++                if (row == null) return;
++                Number c = row.get("c"), t = row.get("s");
++                progress.put(uuid, new Progress(c == null ? 0 : c.intValue(), t == null ? 0 : t.longValue()));
++            } catch (Exception e) {
++                plugin.getLogger().warning("Could not load race totals for boat unlocks: " + e.getMessage());
++            }
++        });
++    }
++
++    private static void addRun(Player player, int trackId, long time) {
++        UUID id = player.getUniqueId();
++        Progress before = progress.get(id);
++        if (before == null) return; // still loading; the DB query will include this run
++        var track = TrackDatabase.getTrackById(trackId);
++        if (track.isEmpty() || !track.get().isOpen()) return;
++        Progress after = new Progress(before.races() + 1, before.millis() + Math.max(0, time));
++        progress.put(id, after);
++        for (BoatEntry e : boats.values()) {
++            Requirement r = e.requirement();
++            if (r != null && !r.met(before) && r.met(after) && (e.permission() == null || !player.hasPermission(e.permission()))) {
++                player.sendMessage(Component.text("Boat unlocked: ", NamedTextColor.GOLD)
++                        .append(e.icon().getItemMeta().hasDisplayName() ? e.icon().getItemMeta().displayName() : Component.text(e.id(), NamedTextColor.YELLOW))
++                        .append(Component.text("  (/settings > boat)", NamedTextColor.GRAY)));
++            }
++        }
++    }
++
++    static class ProgressListener implements Listener {
++        private final TimingSystem plugin;
++
++        ProgressListener(TimingSystem plugin) {
++            this.plugin = plugin;
++        }
++
++        @EventHandler
++        public void onJoin(PlayerJoinEvent e) {
++            loadProgress(plugin, e.getPlayer().getUniqueId());
++        }
++
++        @EventHandler
++        public void onQuit(PlayerQuitEvent e) {
++            progress.remove(e.getPlayer().getUniqueId());
++        }
++
++        @EventHandler
++        public void onAttempt(TimeTrialAttemptEvent e) {
++            if (e.getPlayer() != null) addRun(e.getPlayer(), e.getTimeTrialAttempt().getTrackId(), e.getTimeTrialAttempt().getTime());
++        }
++
++        @EventHandler
++        public void onFinish(TimeTrialFinishEvent e) {
++            if (e.getPlayer() != null) addRun(e.getPlayer(), e.getTimeTrialFinish().getTrack(), e.getTimeTrialFinish().getTime());
++        }
++    }
++
++    /** Shows the boat's custom name above it for other players (spectators, other racers). */
++    public static void applyName(Boat boat, BoatEntry entry) {
++        if (boat == null || !nameTag) return;
++        ItemMeta meta = entry.icon().getItemMeta();
++        if (meta != null && meta.hasDisplayName()) {
++            boat.customName(meta.displayName());
++            boat.setCustomNameVisible(true);
++        }
++    }
++
+     // ---- admin ----
+ 
+     public static boolean add(TimingSystem plugin, String id, ItemStack held, String permission) {
+@@ -266,6 +437,22 @@ public class BoatManager {
+         return true;
+     }
+ 
++    public static boolean setRequirement(TimingSystem plugin, String id, int races, double hours, boolean matchAll) {
++        id = id.toLowerCase();
++        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
++        if (!yaml.contains("boats." + id)) return false;
++        String base = "boats." + id + ".unlock";
++        yaml.set(base, null);
++        if (races > 0 || hours > 0) {
++            if (races > 0) yaml.set(base + ".races", races);
++            if (hours > 0) yaml.set(base + ".racing-hours", hours);
++            yaml.set(base + ".match", matchAll ? "all" : "any");
++        }
++        if (!save(plugin, yaml)) return false;
++        load(plugin);
++        return true;
++    }
++
+     private static boolean save(TimingSystem plugin, YamlConfiguration yaml) {
+         try {
+             yaml.save(file);
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java b/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java
+index 6fa97d4..9535ad7 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java
+@@ -134,12 +134,24 @@ public class CommandSettings extends BaseCommand {
+                 ok ? NamedTextColor.GREEN : NamedTextColor.RED));
+     }
+ 
++    @Subcommand("boatadmin unlock")
++    @CommandCompletion("@boatids")
++    @CommandPermission("%permissiontimingsystem_boat_admin")
++    @Description("Unlock a boat by driving: <races> <hours> (0 = unused, both 0 = remove) and any|all (default any = either is enough)")
++    public static void onBoatAdminUnlock(Player player, @Single String id, int races, double hours, @Optional String match) {
++        boolean all = match != null && match.equalsIgnoreCase("all");
++        boolean ok = BoatManager.setRequirement(TimingSystem.getPlugin(), id, races, hours, all);
++        player.sendMessage(Component.text(!ok ? "No such boat." : (races <= 0 && hours <= 0) ? id.toLowerCase() + ": stats unlock removed."
++                        : id.toLowerCase() + " unlocks at " + (races > 0 ? races + " races" : "") + (races > 0 && hours > 0 ? (all ? " and " : " or ") : "") + (hours > 0 ? hours + "h racing" : "") + ".",
++                ok ? NamedTextColor.GREEN : NamedTextColor.RED));
++    }
++
+     @Subcommand("boatadmin list")
+     @CommandPermission("%permissiontimingsystem_boat_admin")
+     public static void onBoatAdminList(Player player) {
+         for (var entry : BoatManager.getBoats()) {
+             player.sendMessage(Component.text(entry.id(), NamedTextColor.YELLOW)
+-                    .append(Component.text(" - " + entry.material().name().toLowerCase() + (entry.permission() == null ? "" : " - needs " + entry.permission()), NamedTextColor.GRAY)));
++                    .append(Component.text(" - " + entry.material().name().toLowerCase() + (entry.permission() == null ? "" : " - needs " + entry.permission()) + (entry.requirement() == null ? "" : " or " + entry.requirement().races() + " races/" + String.format("%.1f", entry.requirement().millis() / 3600000.0) + "h"), NamedTextColor.GRAY)));
+         }
+     }
+ 
+-- 
+2.43.0
+

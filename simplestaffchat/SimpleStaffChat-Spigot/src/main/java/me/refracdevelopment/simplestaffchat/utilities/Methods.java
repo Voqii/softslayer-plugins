@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.experimental.UtilityClass;
 import me.refracdevelopment.simplestaffchat.SimpleStaffChat;
 import me.refracdevelopment.simplestaffchat.utilities.chat.RyMessageUtils;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -36,12 +37,20 @@ public final class Methods {
         if (isMuted(commandSender, staffChatMuted, "staffchat-muted"))
             return;
 
+        message = checkInteractiveChat(commandSender, message);
+        if (message == null)
+            return;
+
         send(commandSender, Permissions.STAFFCHAT_SEE, staffChatMuted, format, message);
         DiscordImpl.sendStaffChat(commandSender, message);
     }
 
     public void sendDevChat(CommandSender commandSender, String format, String message) {
         if (isMuted(commandSender, devChatMuted, "devchat-muted"))
+            return;
+
+        message = checkInteractiveChat(commandSender, message);
+        if (message == null)
             return;
 
         send(commandSender, Permissions.DEVCHAT_SEE, devChatMuted, format, message);
@@ -53,8 +62,17 @@ public final class Methods {
         if (isMuted(commandSender, adminChatMuted, "adminchat-muted"))
             return;
 
+        message = checkInteractiveChat(commandSender, message);
+        if (message == null)
+            return;
+
         send(commandSender, Permissions.ADMINCHAT_SEE, adminChatMuted, format, message);
         DiscordImpl.sendAdminChat(commandSender, message);
+    }
+
+    // Null when InteractiveChat refused it (cooldown, placeholder limit); it has already told the player.
+    private String checkInteractiveChat(CommandSender commandSender, String message) {
+        return commandSender instanceof Player player ? InteractiveChatBridge.check(player, message) : message;
     }
 
     private boolean isMuted(CommandSender commandSender, Set<UUID> muted, String mutedMessage) {
@@ -73,7 +91,12 @@ public final class Methods {
                 .replace("%server%", SimpleStaffChat.getInstance().getSettings().SERVER_NAME)
                 .replace("%player%", name);
 
-        RyMessageUtils.sendChannel(commandSender, permission, muted, RyMessageUtils.formatChat(commandSender, format, message));
+        // Discord (sent by the callers) and the console never see the tag: only InteractiveChat's packet handler removes it.
+        Component consoleLine = RyMessageUtils.formatChat(commandSender, format, message);
+        String marked = commandSender instanceof Player player ? InteractiveChatBridge.mark(player, message) : message;
+        Component playerLine = marked.equals(message) ? consoleLine : RyMessageUtils.formatChat(commandSender, format, marked);
+
+        RyMessageUtils.sendChannel(commandSender, permission, muted, playerLine, consoleLine);
     }
 
     public void toggleStaffChat(Player player) {

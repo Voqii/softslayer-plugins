@@ -1,7 +1,7 @@
-# KitPvP 2.3.17-voqii (SlayerPVP)
+# KitPvP 2.3.18-voqii (SlayerPVP)
 
 Our patches for [jlftt/KitPvP](https://github.com/jlftt/KitPvP), a maintained fork of Cervinakuy's KitPvP.
-Neither repo has a license, so the source isn't copied here: only our five patches, which apply on top of
+Neither repo has a license, so the source isn't copied here: only our six patches, which apply on top of
 jlftt's commit `1833630` (2.3.13). No jar is attached for the same reason. Build it yourself, see below.
 
 ## What the patches do
@@ -50,6 +50,14 @@ KitPvP respawned them into the arena wherever they were by then, so lobby items,
 applied in the other world (with Multiverse-Inventories, that world's inventory). The countdown, and the 1-tick
 respawn without FancyDeath, now stop if the player has left the arena and only undo spectator mode.
 
+**`0006` Arena limited to WorldGuard regions (2.3.18).** Stock KitPvP treats a whole world as the arena, so a world
+shared with another minigame (here, boat racing) had every teleport into it hijacked to the arena spawn and its inventory
+rules applied. `Arena.Regions.<world>` in `config.yml` lists WorldGuard regions; outside them the world is left alone (no
+spawn teleport, inventory clear or kit rules), and an empty list keeps the old whole-world behaviour. Entering and leaving
+is tracked per player (world change, teleport, walking across the edge, respawn; a death and respawn inside the arena
+is not a re-entry), and `Arena.JoinCommands` / `Arena.LeaveCommands` run only on real entries and exits (players with
+`kp.arena.bypass` skip them, and quitting doesn't run the leave commands).
+
 Upstream 2.3.13 also adds `kp.arena.bypass` (default: op). Players with it keep their inventory, effects and
 gamemode when they enter the arena world.
 
@@ -61,7 +69,7 @@ gamemode when they enter the arena world.
     docker run --rm -u $(id -u):$(id -g) -v "$PWD":/w -w /w maven:3.9-eclipse-temurin-25 \
       mvn -q -B -Dmaven.repo.local=/w/.m2 -DskipTests package
 
-Install `target/KitPvP-2.3.17-voqii.jar`, not the `original-` one.
+Install `target/KitPvP-2.3.18-voqii.jar`, not the `original-` one.
 
 ## Setting it up on SoftSlayer
 
@@ -75,11 +83,14 @@ Install `target/KitPvP-2.3.17-voqii.jar`, not the `original-` one.
   command, not the way into the arena.
 - Signs: line 1 `[KitPvP]`, line 2 the type in lowercase (`kit`, `menu`, `refill`...), line 3 the kit name.
 
-## Status (2026-10-29)
+## Status (2026-11-12)
 
 On the dev server. The potion fix was tested by saving and reloading every potion type on a throwaway 26.3
 server. Drop points were tested end to end with a scripted bot: it picked a kit and landed on a drop point.
 2.3.16 and 2.3.17 fix lobby items leaking into other worlds on production (bot-tested on a throwaway server).
+2.3.18 was bot-tested with WorldGuard 7.0.20 and a `kparena` region: teleports outside the region are left alone,
+entries and exits fire once, and a death inside the arena doesn't re-fire the entry commands. Walking across the region
+edge wasn't tested (the scripted bot gets kicked for invalid movement on 26.3).
 
 Testers need `kp.kit.*` and `kp.ability.*`. Without `kp.ability.*`, 10 of the 13 stock kits can't use their
 ability items.

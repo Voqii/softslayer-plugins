@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "bookshelf-sneak",
+  "version": "${version}",
+  "name": "Bookshelf Sneak",
+  "description": "Holds sneak for you while you're looking at a bookshelf, so storage-bookshelf plugins don't open on right-click.",
+  "authors": ["Voqii"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["bookshelf-sneak.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3"
+  }
+}

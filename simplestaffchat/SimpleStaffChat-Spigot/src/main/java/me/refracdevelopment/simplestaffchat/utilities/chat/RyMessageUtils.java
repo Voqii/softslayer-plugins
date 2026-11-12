@@ -319,14 +319,14 @@ public class RyMessageUtils {
      * Send a channel line to everyone with the see-permission who hasn't hidden the channel, and to console.
      * The sender always gets their own line back, even without the see-permission.
      */
-    public static void sendChannel(CommandSender sender, String permission, Set<UUID> hidden, Component line) {
+    public static void sendChannel(CommandSender sender, String permission, Set<UUID> hidden, Component playerLine, Component consoleLine) {
         for (Player online : Bukkit.getOnlinePlayers()) {
             if ((online.hasPermission(permission) && !hidden.contains(online.getUniqueId())) || online.equals(sender)) {
-                online.sendMessage(line);
+                online.sendMessage(playerLine);
             }
         }
 
-        sendConsole(line);
+        sendConsole(consoleLine);
     }
 
     /**

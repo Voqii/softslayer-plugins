@@ -1,0 +1,10 @@
+# LungeFlag - set with:  /rg flag <region> lunge deny
+# Whole world:           /rg flag __global__ -w <world> lunge deny
+# While a player stands in a region where "lunge" is denied, the Lunge enchantment is taken off
+# every spear they carry (the level is remembered on the item) and put back as soon as they leave.
+
+# Action-bar message when Lunge gets switched off (empty = no message). & colour codes.
+message: "&cLunge is disabled here."
+
+# Safety sweep interval in ticks (20 = 1 second). Region changes are also caught instantly on movement.
+sweep-ticks: 10

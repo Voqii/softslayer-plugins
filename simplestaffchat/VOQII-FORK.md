@@ -56,3 +56,10 @@ server's `commands.yml` (not in this plugin):
 then run `bukkit:reload commands` from the console (plain `reload` hits the vanilla command).
 
 Staff and adult chat are cancelled at LOWEST, so chat filters such as Doorknob never see them.
+
+## 4.4.2-voqii
+
+InteractiveChat's [item]/[inv]/[ender] now work in staff, adult and dev chat, by command or toggle. ChatListener cancels at
+LOWEST, before IC's HIGH listener, and IC only reacts to a sender tag in the message. `InteractiveChatBridge` runs IC's own
+checks and adds the tag to the line players receive; Discord and the console get the clean text. No IC config change is
+needed, and IC stays optional (reflection, no build dependency). Same class is in SlayerGuilds' `hooks/` package.

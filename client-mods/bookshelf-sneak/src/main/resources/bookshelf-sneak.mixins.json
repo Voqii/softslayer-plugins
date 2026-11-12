@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.voqii.bookshelfsneak.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["KeyboardInputMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

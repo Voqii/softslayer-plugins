@@ -1,0 +1,791 @@
+From 7634ea34711c6d9a710b678863f12188f2f77efb Mon Sep 17 00:00:00 2001
+From: Voqii <codylepine4@gmail.com>
+Date: Wed, 11 Nov 2026 03:45:33 +0000
+Subject: [PATCH 1/3] 3.5-voqii.5: boats.yml boat list (lore'd items, unlock
+ permissions), grid order modes
+
+- /settings boat list now comes from plugins/TimingSystem/boats.yml (all 18 vanilla boats generated on first start). Each boat: material, name/lore/custom-model-data or a whole saved item, optional unlock permission and locked-lore.
+- /settings boatadmin add <id> [lock|permission] saves the item in hand (FZMM lore and all); remove/permission/list/reload. Perm timingsystem.boat.admin (in packs.admin).
+- Locked boats show Locked in the GUI, can't be picked, and a pick that becomes locked later falls back to the default boat when spawning. Default unlock node timingsystem.boat.unlock.<id>.
+- Selection is stored in new table ts_boat_selection (created if missing, no version bump); the old boat/chestBoat columns are still kept in sync so older jars keep working.
+- grid.mode in config.yml (FASTEST_FIRST default / FASTEST_LAST handicap / RANDOM) applied by /round fillheats; /heat set gridorder <heat> <mode> for manual use (perm timingsystem.heat.set.gridorder).
+---
+ pom.xml                                       |   2 +-
+ .../makkuusen/timing/system/ApiUtilities.java |   6 +-
+ .../timing/system/ContextResolvers.java       |  13 +-
+ .../makkuusen/timing/system/TimingSystem.java |   1 +
+ .../timing/system/boat/BoatManager.java       | 278 ++++++++++++++++++
+ .../timing/system/commands/CommandHeat.java   |  16 +
+ .../timing/system/commands/CommandRound.java  |   8 +
+ .../system/commands/CommandSettings.java      |  86 +++++-
+ .../timing/system/gui/BoatSettingsGui.java    |  39 ++-
+ .../timing/system/gui/SettingsGui.java        |   7 +-
+ .../timing/system/heat/GridMode.java          |  25 ++
+ .../me/makkuusen/timing/system/heat/Heat.java |  42 +++
+ .../system/permissions/PermissionHeat.java    |   1 +
+ .../permissions/PermissionTimingSystem.java   |   1 +
+ src/main/resources/config.yml                 |   6 +
+ src/main/resources/plugin.yml                 |   2 +
+ 16 files changed, 505 insertions(+), 28 deletions(-)
+ create mode 100644 src/main/java/me/makkuusen/timing/system/boat/BoatManager.java
+ create mode 100644 src/main/java/me/makkuusen/timing/system/heat/GridMode.java
+
+diff --git a/pom.xml b/pom.xml
+index 2423b77..dfedb34 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.4</version>
++    <version>3.5-voqii.5</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/ApiUtilities.java b/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
+index 38e573d..f74ed8c 100644
+--- a/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
++++ b/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
+@@ -640,7 +640,8 @@ public class ApiUtilities {
+         removePlayerFromBoat(player);
+ 
+         var tPlayer = TSDatabase.getPlayer(player.getUniqueId());
+-        Boat boat = ApiUtilities.spawnBoat(location, tPlayer.getSettings().getBoat(), tPlayer.getSettings().isChestBoat());
++        var chosenBoat = me.makkuusen.timing.system.boat.BoatManager.getSelected(tPlayer);
++        Boat boat = ApiUtilities.spawnBoat(location, chosenBoat.wood(), chosenBoat.chest());
+         if (boat != null) {
+             boat.addPassenger(player);
+         }
+@@ -681,7 +682,8 @@ public class ApiUtilities {
+ 
+         removePlayerFromBoat(player);
+ 
+-        Boat boat = ApiUtilities.spawnBoat(location, tPlayer.getSettings().getBoat(), tPlayer.getSettings().isChestBoat());
++        var chosenBoat = me.makkuusen.timing.system.boat.BoatManager.getSelected(tPlayer);
++        Boat boat = ApiUtilities.spawnBoat(location, chosenBoat.wood(), chosenBoat.chest());
+         if (boat != null) {
+             boat.addPassenger(player);
+         }
+diff --git a/src/main/java/me/makkuusen/timing/system/ContextResolvers.java b/src/main/java/me/makkuusen/timing/system/ContextResolvers.java
+index 74ac409..f0fd049 100644
+--- a/src/main/java/me/makkuusen/timing/system/ContextResolvers.java
++++ b/src/main/java/me/makkuusen/timing/system/ContextResolvers.java
+@@ -130,8 +130,17 @@ public class ContextResolvers {
+                 Boat.Type.class, ContextResolvers.getBoatContextResolver());
+         manager.getCommandCompletions().registerAsyncCompletion("boat", context -> {
+             List<String> res = new ArrayList<>();
+-            for (Boat.Type tree : Boat.Type.values()) {
+-                res.add(tree.name().toLowerCase());
++            for (var entry : me.makkuusen.timing.system.boat.BoatManager.getBoats()) {
++                if (context.getPlayer() == null || !entry.isLocked(context.getPlayer())) {
++                    res.add(entry.id());
++                }
++            }
++            return res;
++        });
++        manager.getCommandCompletions().registerAsyncCompletion("boatids", context -> {
++            List<String> res = new ArrayList<>();
++            for (var entry : me.makkuusen.timing.system.boat.BoatManager.getBoats()) {
++                res.add(entry.id());
+             }
+             return res;
+         });
+diff --git a/src/main/java/me/makkuusen/timing/system/TimingSystem.java b/src/main/java/me/makkuusen/timing/system/TimingSystem.java
+index e882b7a..a5c66f7 100644
+--- a/src/main/java/me/makkuusen/timing/system/TimingSystem.java
++++ b/src/main/java/me/makkuusen/timing/system/TimingSystem.java
+@@ -149,6 +149,7 @@ public class TimingSystem extends JavaPlugin {
+ 
+         if (!database.initialize()) return;
+         database.update();
++        me.makkuusen.timing.system.boat.BoatManager.init(this);
+         TSDatabase.synchronize();
+         TrackDatabase.loadTrackFinishesAsync();
+         EventDatabase.initSynchronize();
+diff --git a/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java b/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java
+new file mode 100644
+index 0000000..9cec993
+--- /dev/null
++++ b/src/main/java/me/makkuusen/timing/system/boat/BoatManager.java
+@@ -0,0 +1,278 @@
++package me.makkuusen.timing.system.boat;
++
++import co.aikar.idb.DB;
++import co.aikar.idb.DbRow;
++import me.makkuusen.timing.system.ApiUtilities;
++import me.makkuusen.timing.system.TimingSystem;
++import me.makkuusen.timing.system.tplayer.TPlayer;
++import net.kyori.adventure.text.Component;
++import net.kyori.adventure.text.format.NamedTextColor;
++import net.kyori.adventure.text.format.TextDecoration;
++import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
++import org.bukkit.Material;
++import org.bukkit.NamespacedKey;
++import org.bukkit.configuration.ConfigurationSection;
++import org.bukkit.configuration.file.YamlConfiguration;
++import org.bukkit.entity.Player;
++import org.bukkit.inventory.ItemStack;
++import org.bukkit.inventory.meta.ItemMeta;
++import org.bukkit.persistence.PersistentDataType;
++
++import java.io.File;
++import java.io.IOException;
++import java.util.ArrayList;
++import java.util.Collection;
++import java.util.List;
++import java.util.LinkedHashMap;
++import java.util.Map;
++import java.util.UUID;
++import java.util.concurrent.ConcurrentHashMap;
++
++/**
++ * Boat list shown in /settings, loaded from plugins/TimingSystem/boats.yml.
++ * <p>
++ * Every entry is a vanilla boat/raft entity (the "material" decides the wood + chest variant) with an
++ * icon that can carry a custom name, lore and model, and an optional unlock permission.
++ * A player's choice is stored in ts_boat_selection; the old boat/chestBoat columns are still kept
++ * up to date so older jars keep working.
++ */
++public class BoatManager {
++
++    public static final String UNLOCK_PREFIX = "timingsystem.boat.unlock.";
++    public static final NamespacedKey ID_KEY = new NamespacedKey("timingsystem", "boat_id");
++    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
++
++    public record BoatEntry(String id, Material material, ItemStack icon, String permission, List<String> lockedLore) {
++        public String wood() {
++            return ApiUtilities.getBoatType(material);
++        }
++
++        public boolean chest() {
++            return ApiUtilities.isChestBoat(material);
++        }
++
++        public boolean isLocked(Player player) {
++            return permission != null && !player.hasPermission(permission);
++        }
++    }
++
++    private static final Map<String, BoatEntry> boats = new LinkedHashMap<>();
++    private static final Map<UUID, String> selections = new ConcurrentHashMap<>();
++    private static String defaultBoat = "oak";
++    private static File file;
++
++    private BoatManager() {
++    }
++
++    public static void init(TimingSystem plugin) {
++        file = new File(plugin.getDataFolder(), "boats.yml");
++        try {
++            DB.executeUpdate("CREATE TABLE IF NOT EXISTS `ts_boat_selection` (`uuid` VARCHAR(36) NOT NULL PRIMARY KEY, `boat_id` VARCHAR(64) NOT NULL);");
++            selections.clear();
++            for (DbRow row : DB.getResults("SELECT `uuid`, `boat_id` FROM `ts_boat_selection`;")) {
++                selections.put(UUID.fromString(row.getString("uuid")), row.getString("boat_id"));
++            }
++        } catch (Exception e) {
++            plugin.getLogger().warning("Could not load boat selections: " + e.getMessage());
++        }
++        if (!file.exists()) {
++            writeDefaults(plugin);
++        }
++        load(plugin);
++    }
++
++    private static void writeDefaults(TimingSystem plugin) {
++        YamlConfiguration yaml = new YamlConfiguration();
++        yaml.options().setHeader(List.of(
++                "Boats shown in /settings -> boat.",
++                "id: any lowercase name. Players' choices are saved by id.",
++                "  material:          the boat entity that spawns (OAK_BOAT, BAMBOO_CHEST_RAFT, ...)",
++                "  name / lore:       icon text, & colour codes",
++                "  custom-model-data: icon model number (resource pack)",
++                "  item:              a whole saved item (written by /settings boatadmin add), overrides the three above",
++                "  permission:        leave out = everyone can use it. With a permission the boat is locked until the player has it",
++                "  locked-lore:       lines shown on the icon while it is locked",
++                "Add boats the easy way: lore an item with FZMM, hold it and run /settings boatadmin add <id> [lock]",
++                "Reload after hand edits with /settings boatadmin reload."));
++        yaml.set("default-boat", "oak");
++        for (Material m : ApiUtilities.getBoatMaterials()) {
++            yaml.set("boats." + defaultId(m) + ".material", m.name());
++        }
++        try {
++            yaml.save(file);
++        } catch (IOException e) {
++            plugin.getLogger().warning("Could not write boats.yml: " + e.getMessage());
++        }
++    }
++
++    private static String defaultId(Material m) {
++        String wood = ApiUtilities.getBoatType(m).toLowerCase();
++        return ApiUtilities.isChestBoat(m) ? wood + "_chest" : wood;
++    }
++
++    public static void load(TimingSystem plugin) {
++        boats.clear();
++        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
++        defaultBoat = yaml.getString("default-boat", "oak").toLowerCase();
++        ConfigurationSection section = yaml.getConfigurationSection("boats");
++        if (section != null) {
++            for (String id : section.getKeys(false)) {
++                ConfigurationSection s = section.getConfigurationSection(id);
++                if (s == null) continue;
++                String key = id.toLowerCase();
++                try {
++                    boats.put(key, parse(key, s));
++                } catch (Exception e) {
++                    plugin.getLogger().warning("boats.yml: skipping '" + id + "': " + e.getMessage());
++                }
++            }
++        }
++        if (boats.isEmpty()) {
++            plugin.getLogger().warning("boats.yml has no usable boats, falling back to oak");
++            boats.put("oak", parse("oak", yaml.createSection("fallback")));
++        }
++        if (!boats.containsKey(defaultBoat)) {
++            defaultBoat = boats.keySet().iterator().next();
++        }
++    }
++
++    private static BoatEntry parse(String id, ConfigurationSection s) {
++        ItemStack icon;
++        Material material;
++        if (s.isItemStack("item")) {
++            icon = s.getItemStack("item").clone();
++            material = icon.getType();
++        } else {
++            material = Material.matchMaterial(s.getString("material", "OAK_BOAT"));
++            if (material == null) throw new IllegalArgumentException("unknown material " + s.getString("material"));
++            icon = new ItemStack(material);
++            ItemMeta meta = icon.getItemMeta();
++            String name = s.getString("name");
++            if (name != null) {
++                meta.displayName(LEGACY.deserialize(name).decoration(TextDecoration.ITALIC, false));
++            }
++            List<String> lore = s.getStringList("lore");
++            if (!lore.isEmpty()) {
++                meta.lore(lore.stream().map(l -> (Component) LEGACY.deserialize(l).decoration(TextDecoration.ITALIC, false)).toList());
++            }
++            if (s.isInt("custom-model-data")) {
++                meta.setCustomModelData(s.getInt("custom-model-data"));
++            }
++            icon.setItemMeta(meta);
++        }
++        if (!ApiUtilities.getBoatMaterials().contains(material)) {
++            throw new IllegalArgumentException(material + " is not a boat or raft");
++        }
++        String permission = s.getString("permission");
++        if (permission != null && permission.isBlank()) permission = null;
++        return new BoatEntry(id, material, icon, permission, s.getStringList("locked-lore"));
++    }
++
++    public static Collection<BoatEntry> getBoats() {
++        return boats.values();
++    }
++
++    public static BoatEntry get(String id) {
++        return id == null ? null : boats.get(id.toLowerCase());
++    }
++
++    public static BoatEntry getDefault() {
++        return boats.get(defaultBoat);
++    }
++
++    /** The boat this player will actually be given: their pick if they may use it, otherwise the default. */
++    public static BoatEntry getSelected(TPlayer tPlayer) {
++        BoatEntry entry = get(selections.get(tPlayer.getUniqueId()));
++        if (entry == null) {
++            // players from before boats.yml: wood + chest flag
++            String wood = tPlayer.getSettings().getBoat();
++            if (wood != null) {
++                entry = get(wood.toLowerCase() + (tPlayer.getSettings().isChestBoat() ? "_chest" : ""));
++            }
++        }
++        Player player = tPlayer.getPlayer();
++        if (entry == null || (player != null && entry.isLocked(player))) {
++            entry = getDefault();
++        }
++        return entry;
++    }
++
++    /** Stores the pick. Caller must have checked the permission. */
++    public static void select(TPlayer tPlayer, BoatEntry entry) {
++        selections.put(tPlayer.getUniqueId(), entry.id());
++        DB.executeUpdateAsync("REPLACE INTO `ts_boat_selection` (`uuid`, `boat_id`) VALUES (?, ?);",
++                tPlayer.getUniqueId().toString(), entry.id());
++        // keep the old columns in sync so older jars / the legacy menu still work
++        tPlayer.getSettings().setBoat(entry.wood());
++        tPlayer.getSettings().setChestBoat(entry.chest());
++    }
++
++    /** Icon for the GUI, with Locked / Selected lines. */
++    public static ItemStack iconFor(Player player, BoatEntry entry, boolean selected) {
++        ItemStack stack = entry.icon().clone();
++        ItemMeta meta = stack.getItemMeta();
++        List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
++        if (entry.isLocked(player)) {
++            lore.add(Component.empty());
++            lore.add(Component.text("Locked", NamedTextColor.RED).decoration(TextDecoration.ITALIC, false));
++            for (String line : entry.lockedLore()) {
++                lore.add(LEGACY.deserialize(line).decoration(TextDecoration.ITALIC, false));
++            }
++        } else if (selected) {
++            lore.add(Component.empty());
++            lore.add(Component.text("Selected", NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false));
++        }
++        meta.lore(lore);
++        // makes every icon unique so the GUI can tell identical-looking boats apart
++        meta.getPersistentDataContainer().set(ID_KEY, PersistentDataType.STRING, entry.id());
++        stack.setItemMeta(meta);
++        return stack;
++    }
++
++    // ---- admin ----
++
++    public static boolean add(TimingSystem plugin, String id, ItemStack held, String permission) {
++        id = id.toLowerCase();
++        ItemStack one = held.clone();
++        one.setAmount(1);
++        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
++        String base = "boats." + id;
++        boolean existed = yaml.contains(base);
++        yaml.set(base, null);
++        yaml.set(base + ".item", one);
++        if (permission != null) yaml.set(base + ".permission", permission);
++        if (!save(plugin, yaml)) return false;
++        load(plugin);
++        return !existed;
++    }
++
++    public static boolean remove(TimingSystem plugin, String id) {
++        id = id.toLowerCase();
++        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
++        if (!yaml.contains("boats." + id)) return false;
++        yaml.set("boats." + id, null);
++        if (!save(plugin, yaml)) return false;
++        load(plugin);
++        return true;
++    }
++
++    public static boolean setPermission(TimingSystem plugin, String id, String permission) {
++        id = id.toLowerCase();
++        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
++        if (!yaml.contains("boats." + id)) return false;
++        yaml.set("boats." + id + ".permission", permission);
++        if (!save(plugin, yaml)) return false;
++        load(plugin);
++        return true;
++    }
++
++    private static boolean save(TimingSystem plugin, YamlConfiguration yaml) {
++        try {
++            yaml.save(file);
++            return true;
++        } catch (IOException e) {
++            plugin.getLogger().warning("Could not write boats.yml: " + e.getMessage());
++            return false;
++        }
++    }
++}
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandHeat.java b/src/main/java/me/makkuusen/timing/system/commands/CommandHeat.java
+index ecbe359..9a1895d 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandHeat.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandHeat.java
+@@ -607,6 +607,22 @@ public class CommandHeat extends BaseCommand {
+         Text.send(player, Success.HEAT_REVERSED_GRID, "%percent%", String.valueOf(percentage));
+     }
+ 
++    @Subcommand("set gridorder")
++    @CommandCompletion("@heat fastest_first|fastest_last|random")
++    @CommandPermission("%permissionheat_set_gridorder")
++    public static void onGridOrder(Player player, Heat heat, @Single String mode) {
++        var gridMode = me.makkuusen.timing.system.heat.GridMode.parse(mode, null);
++        if (gridMode == null) {
++            Text.send(player, Error.GENERIC);
++            return;
++        }
++        heat.applyGridMode(gridMode);
++        if (heat.getHeatState() == HeatState.LOADED) {
++            heat.reloadHeat();
++        }
++        player.sendMessage(net.kyori.adventure.text.Component.text("Grid for " + heat.getName() + " is now " + gridMode.name().toLowerCase() + ".", net.kyori.adventure.text.format.NamedTextColor.GREEN));
++    }
++
+     @Subcommand("add streaker")
+     @CommandCompletion("@heat @players")
+     @CommandPermission("%permissionheat_add_streaker")
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandRound.java b/src/main/java/me/makkuusen/timing/system/commands/CommandRound.java
+index 6fa05fd..31b76a8 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandRound.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandRound.java
+@@ -3,6 +3,7 @@ package me.makkuusen.timing.system.commands;
+ import co.aikar.commands.BaseCommand;
+ import co.aikar.commands.annotation.*;
+ import me.makkuusen.timing.system.ApiUtilities;
++import me.makkuusen.timing.system.TimingSystem;
+ import me.makkuusen.timing.system.tplayer.TPlayer;
+ import me.makkuusen.timing.system.database.EventDatabase;
+ import me.makkuusen.timing.system.database.TSDatabase;
+@@ -298,6 +299,13 @@ public class CommandRound extends BaseCommand {
+                 }
+             }
+ 
++            var gridMode = me.makkuusen.timing.system.heat.GridMode.parse(TimingSystem.getPlugin().getConfig().getString("grid.mode"), me.makkuusen.timing.system.heat.GridMode.FASTEST_FIRST);
++            if (!random && gridMode != me.makkuusen.timing.system.heat.GridMode.FASTEST_FIRST) {
++                for (Heat heat : heats) {
++                    heat.applyGridMode(gridMode);
++                }
++            }
++
+             tPlayerList.addAll(excludedList);
+ 
+             if (!tPlayerList.isEmpty()) {
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java b/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java
+index 0232275..6fa97d4 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandSettings.java
+@@ -2,7 +2,11 @@ package me.makkuusen.timing.system.commands;
+ 
+ import co.aikar.commands.BaseCommand;
+ import co.aikar.commands.annotation.*;
++import me.makkuusen.timing.system.ApiUtilities;
+ import me.makkuusen.timing.system.TimingSystem;
++import me.makkuusen.timing.system.boat.BoatManager;
++import net.kyori.adventure.text.Component;
++import net.kyori.adventure.text.format.NamedTextColor;
+ import me.makkuusen.timing.system.database.TSDatabase;
+ import me.makkuusen.timing.system.gui.SettingsGui;
+ import me.makkuusen.timing.system.theme.Text;
+@@ -62,22 +66,90 @@ public class CommandSettings extends BaseCommand {
+     @CommandCompletion("@boat")
+     @CommandPermission("%permissiontimingsystem_settings")
+     public static void onBoat(Player player, String type) {
+-        List<String> validBoats = List.of("ACACIA", "BIRCH", "SPRUCE", "JUNGLE", "MANGROVE", "CHERRY", "BAMBOO", "OAK");
+-        if (!validBoats.contains(type.toUpperCase())) {
+-            Text.send(player, Error.GENERIC);
++        if (TimingSystem.configuration.isFrostHexAddOnEnabled()) {
++            Text.send(player, Error.NOT_NOW);
+             return;
+         }
+ 
+-        if (TimingSystem.configuration.isFrostHexAddOnEnabled()) {
+-            Text.send(player, Error.NOT_NOW);
++        var entry = BoatManager.get(type);
++        if (entry == null) {
++            Text.send(player, Error.GENERIC);
++            return;
++        }
++        if (entry.isLocked(player)) {
++            player.sendMessage(Component.text("That boat is locked.", NamedTextColor.RED));
+             return;
+         }
+ 
+-        TPlayer tPlayer = TSDatabase.getPlayer(player.getUniqueId());
+-        tPlayer.getSettings().setBoat(type);
++        BoatManager.select(TSDatabase.getPlayer(player.getUniqueId()), entry);
+         Text.send(player, Success.SAVED);
+     }
+ 
++    @Subcommand("boatadmin add")
++    @CommandCompletion("<id> lock")
++    @CommandPermission("%permissiontimingsystem_boat_admin")
++    @Description("Adds the item in your hand (name, lore, model and all) to the boat list. Add 'lock' or a permission node to make it unlockable.")
++    public static void onBoatAdminAdd(Player player, @Single String id, @Optional String permission) {
++        var held = player.getInventory().getItemInMainHand();
++        if (!ApiUtilities.getBoatMaterials().contains(held.getType())) {
++            player.sendMessage(Component.text("Hold a boat or raft item (any wood, chest variants too).", NamedTextColor.RED));
++            return;
++        }
++        if (!id.matches("[a-zA-Z0-9_\\-]{1,32}")) {
++            player.sendMessage(Component.text("Id: letters, numbers, _ or - only (max 32).", NamedTextColor.RED));
++            return;
++        }
++        String perm = null;
++        if (permission != null) {
++            perm = permission.equalsIgnoreCase("lock") ? BoatManager.UNLOCK_PREFIX + id.toLowerCase() : permission;
++        }
++        boolean created = BoatManager.add(TimingSystem.getPlugin(), id, held, perm);
++        player.sendMessage(Component.text((created ? "Added " : "Updated ") + id.toLowerCase()
++                + (perm == null ? " (free for everyone)." : " (needs " + perm + ").")
++                + " It is a " + BoatManager.get(id).wood().toLowerCase() + (BoatManager.get(id).chest() ? " chest" : "") + " boat.", NamedTextColor.GREEN));
++    }
++
++    @Subcommand("boatadmin remove")
++    @CommandCompletion("@boatids")
++    @CommandPermission("%permissiontimingsystem_boat_admin")
++    public static void onBoatAdminRemove(Player player, @Single String id) {
++        if (BoatManager.getBoats().size() <= 1) {
++            player.sendMessage(Component.text("Can't remove the last boat.", NamedTextColor.RED));
++            return;
++        }
++        boolean ok = BoatManager.remove(TimingSystem.getPlugin(), id);
++        player.sendMessage(Component.text(ok ? "Removed " + id.toLowerCase() + ". Players who had it fall back to the default boat." : "No such boat.",
++                ok ? NamedTextColor.GREEN : NamedTextColor.RED));
++    }
++
++    @Subcommand("boatadmin permission")
++    @CommandCompletion("@boatids lock|free")
++    @CommandPermission("%permissiontimingsystem_boat_admin")
++    @Description("lock = needs timingsystem.boat.unlock.<id>, free = everyone, or a custom permission node")
++    public static void onBoatAdminPermission(Player player, @Single String id, @Single String permission) {
++        String perm = permission.equalsIgnoreCase("free") ? null
++                : permission.equalsIgnoreCase("lock") ? BoatManager.UNLOCK_PREFIX + id.toLowerCase() : permission;
++        boolean ok = BoatManager.setPermission(TimingSystem.getPlugin(), id, perm);
++        player.sendMessage(Component.text(!ok ? "No such boat." : perm == null ? id.toLowerCase() + " is now free for everyone." : id.toLowerCase() + " now needs " + perm,
++                ok ? NamedTextColor.GREEN : NamedTextColor.RED));
++    }
++
++    @Subcommand("boatadmin list")
++    @CommandPermission("%permissiontimingsystem_boat_admin")
++    public static void onBoatAdminList(Player player) {
++        for (var entry : BoatManager.getBoats()) {
++            player.sendMessage(Component.text(entry.id(), NamedTextColor.YELLOW)
++                    .append(Component.text(" - " + entry.material().name().toLowerCase() + (entry.permission() == null ? "" : " - needs " + entry.permission()), NamedTextColor.GRAY)));
++        }
++    }
++
++    @Subcommand("boatadmin reload")
++    @CommandPermission("%permissiontimingsystem_boat_admin")
++    public static void onBoatAdminReload(Player player) {
++        BoatManager.load(TimingSystem.getPlugin());
++        player.sendMessage(Component.text("Loaded " + BoatManager.getBoats().size() + " boats from boats.yml.", NamedTextColor.GREEN));
++    }
++
+     @Subcommand("sound")
+     @CommandPermission("%permissiontimingsystem_settings")
+     public static void onTTSound(Player player) {
+diff --git a/src/main/java/me/makkuusen/timing/system/gui/BoatSettingsGui.java b/src/main/java/me/makkuusen/timing/system/gui/BoatSettingsGui.java
+index 6062dce..4f6df06 100644
+--- a/src/main/java/me/makkuusen/timing/system/gui/BoatSettingsGui.java
++++ b/src/main/java/me/makkuusen/timing/system/gui/BoatSettingsGui.java
+@@ -1,40 +1,49 @@
+ package me.makkuusen.timing.system.gui;
+ 
+-import me.makkuusen.timing.system.ApiUtilities;
+-import me.makkuusen.timing.system.ItemBuilder;
+-import me.makkuusen.timing.system.tplayer.TPlayer;
++import me.makkuusen.timing.system.boat.BoatManager;
+ import me.makkuusen.timing.system.sounds.PlaySound;
+ import me.makkuusen.timing.system.theme.Text;
+ import me.makkuusen.timing.system.theme.messages.Gui;
+-import org.bukkit.Material;
+-import org.bukkit.entity.Boat;
++import me.makkuusen.timing.system.tplayer.TPlayer;
++import net.kyori.adventure.text.Component;
++import net.kyori.adventure.text.format.NamedTextColor;
+ 
+ public class BoatSettingsGui extends BaseGui {
+ 
+     public BoatSettingsGui(TPlayer tPlayer) {
+-        super(Text.getGuiComponent(tPlayer.getPlayer(), Gui.SETTINGS_TITLE), 3);
++        super(Text.getGuiComponent(tPlayer.getPlayer(), Gui.SETTINGS_TITLE), rowsFor(BoatManager.getBoats().size()));
+         setButtons(tPlayer);
+     }
+ 
++    private static int rowsFor(int boats) {
++        // one slot is kept for the return button
++        return Math.max(3, Math.min(6, (boats + 1 + 8) / 9));
++    }
++
+     private void setButtons(TPlayer tPlayer) {
++        var player = tPlayer.getPlayer();
++        var selected = BoatManager.getSelected(tPlayer);
++        int slots = rowsFor(BoatManager.getBoats().size()) * 9 - 1;
+         int count = 0;
+-        for (Material boat : ApiUtilities.getBoatMaterials()) {
+-            setItem(getBoatTypeButton(tPlayer, boat), count);
++        for (var entry : BoatManager.getBoats()) {
++            if (count >= slots) break;
++            setItem(getBoatTypeButton(tPlayer, entry, entry.id().equals(selected.id())), count);
+             count++;
+         }
+-        setItem(GuiCommon.getReturnToSettingsButton(tPlayer), 26);
++        setItem(GuiCommon.getReturnToSettingsButton(tPlayer), slots);
+     }
+ 
+-    private GuiButton getBoatTypeButton(TPlayer tPlayer, Material boatType) {
+-        var button = new GuiButton(new ItemBuilder(boatType).build());
++    private GuiButton getBoatTypeButton(TPlayer tPlayer, BoatManager.BoatEntry entry, boolean selected) {
++        var button = new GuiButton(BoatManager.iconFor(tPlayer.getPlayer(), entry, selected));
+         button.setAction(() -> {
+-            tPlayer.getSettings().setBoat(ApiUtilities.getBoatType(boatType));
+-            tPlayer.getSettings().setChestBoat(ApiUtilities.isChestBoat(boatType));
++            if (entry.isLocked(tPlayer.getPlayer())) {
++                tPlayer.getPlayer().sendMessage(Component.text("That boat is locked.", NamedTextColor.RED));
++                return;
++            }
++            BoatManager.select(tPlayer, entry);
+             PlaySound.buttonClick(tPlayer);
+             new SettingsGui(tPlayer).show(tPlayer.getPlayer());
+         });
+         return button;
+     }
+-
+-
+ }
+diff --git a/src/main/java/me/makkuusen/timing/system/gui/SettingsGui.java b/src/main/java/me/makkuusen/timing/system/gui/SettingsGui.java
+index 461ba3e..146c779 100644
+--- a/src/main/java/me/makkuusen/timing/system/gui/SettingsGui.java
++++ b/src/main/java/me/makkuusen/timing/system/gui/SettingsGui.java
+@@ -58,7 +58,12 @@ public class SettingsGui extends BaseGui {
+     }
+ 
+     public static GuiButton getBoatMenuButton(TPlayer tPlayer) {
+-        var button = new GuiButton(new ItemBuilder(tPlayer.getSettings().getBoatMaterial()).setName(Text.get(tPlayer, Gui.CHANGE_BOAT_TYPE)).build());
++        var chosen = me.makkuusen.timing.system.boat.BoatManager.getSelected(tPlayer).icon().clone();
++        var chosenMeta = chosen.getItemMeta();
++        chosenMeta.displayName(Text.get(tPlayer, Gui.CHANGE_BOAT_TYPE));
++        chosenMeta.lore(null);
++        chosen.setItemMeta(chosenMeta);
++        var button = new GuiButton(chosen);
+         button.setAction(() -> {
+             if (TimingSystem.configuration.isFrostHexAddOnEnabled()) {
+                 tPlayer.getPlayer().performCommand("garage default");
+diff --git a/src/main/java/me/makkuusen/timing/system/heat/GridMode.java b/src/main/java/me/makkuusen/timing/system/heat/GridMode.java
+new file mode 100644
+index 0000000..69e2b73
+--- /dev/null
++++ b/src/main/java/me/makkuusen/timing/system/heat/GridMode.java
+@@ -0,0 +1,25 @@
++package me.makkuusen.timing.system.heat;
++
++import java.util.Locale;
++
++/**
++ * How drivers are lined up on the grid, judged by their best time on the heat's track.
++ * Configured under "grid" in config.yml.
++ */
++public enum GridMode {
++    /** Default: join order (as before), or fastest-first when the round is filled with /round add. */
++    FASTEST_FIRST,
++    /** Handicap: the fastest drivers on this track start at the back, drivers with no time at the front. */
++    FASTEST_LAST,
++    /** Everyone shuffled. */
++    RANDOM;
++
++    public static GridMode parse(String s, GridMode fallback) {
++        if (s == null) return fallback;
++        try {
++            return valueOf(s.trim().toUpperCase(Locale.ROOT).replace('-', '_'));
++        } catch (IllegalArgumentException e) {
++            return fallback;
++        }
++    }
++}
+diff --git a/src/main/java/me/makkuusen/timing/system/heat/Heat.java b/src/main/java/me/makkuusen/timing/system/heat/Heat.java
+index 9685159..8895712 100644
+--- a/src/main/java/me/makkuusen/timing/system/heat/Heat.java
++++ b/src/main/java/me/makkuusen/timing/system/heat/Heat.java
+@@ -708,6 +708,48 @@ public class Heat {
+         livePositions.sort(Comparator.comparingInt(Driver::getPosition));
+     }
+ 
++    /**
++     * Re-sorts the grid by the drivers' best times on this track. Only before the race has started.
++     * FASTEST_FIRST: fastest at pole, drivers without a time behind them.
++     * FASTEST_LAST: drivers without a time first, then slowest to fastest, so the track's best start at the back.
++     * RANDOM: shuffled. Drivers with equal standing keep their current relative order.
++     */
++    public void applyGridMode(GridMode mode) {
++        if (getHeatState() != HeatState.SETUP && getHeatState() != HeatState.LOADED) {
++            return;
++        }
++        List<Driver> drivers = new ArrayList<>(getStartPositions());
++        if (drivers.size() < 2) {
++            return;
++        }
++
++        if (mode == GridMode.RANDOM) {
++            Collections.shuffle(drivers);
++        } else {
++            var topList = getEvent().getTrack().getTimeTrials().getTopList();
++            HashMap<UUID, Integer> rank = new HashMap<>();
++            for (int i = 0; i < topList.size(); i++) {
++                rank.put(topList.get(i).getPlayer().getUniqueId(), i);
++            }
++            Comparator<Driver> byRank = Comparator.comparingInt(d -> rank.getOrDefault(d.getTPlayer().getUniqueId(), Integer.MAX_VALUE));
++            if (mode == GridMode.FASTEST_LAST) {
++                // no time (MAX_VALUE) first, then worst rank to best rank
++                drivers.sort(byRank.reversed());
++            } else {
++                drivers.sort(byRank);
++            }
++        }
++
++        int pos = 1;
++        for (Driver driver : drivers) {
++            driver.setStartPosition(pos);
++            driver.setPosition(pos);
++            pos++;
++        }
++        startPositions.sort(Comparator.comparingInt(Driver::getStartPosition));
++        livePositions.sort(Comparator.comparingInt(Driver::getPosition));
++    }
++
+     public boolean isBoatSwitchingEnabled() {
+         return boatSwitching != null && boatSwitching;
+     }
+diff --git a/src/main/java/me/makkuusen/timing/system/permissions/PermissionHeat.java b/src/main/java/me/makkuusen/timing/system/permissions/PermissionHeat.java
+index 87d5dfe..20ca5e1 100644
+--- a/src/main/java/me/makkuusen/timing/system/permissions/PermissionHeat.java
++++ b/src/main/java/me/makkuusen/timing/system/permissions/PermissionHeat.java
+@@ -27,6 +27,7 @@ public enum PermissionHeat implements Permissions {
+     SET_DRSDOWNTIME,
+     SET_DRIVERPOSITION,
+     SET_REVERSEGRID,
++    SET_GRIDORDER,
+     ADD_DRIVER,
+     ADD_ALL,
+     REMOVEDRIVER,
+diff --git a/src/main/java/me/makkuusen/timing/system/permissions/PermissionTimingSystem.java b/src/main/java/me/makkuusen/timing/system/permissions/PermissionTimingSystem.java
+index 4f7d750..0d9cea0 100644
+--- a/src/main/java/me/makkuusen/timing/system/permissions/PermissionTimingSystem.java
++++ b/src/main/java/me/makkuusen/timing/system/permissions/PermissionTimingSystem.java
+@@ -8,6 +8,7 @@ public enum PermissionTimingSystem implements Permissions {
+     BOAT_MODE,
+     SETTINGS,
+     SETTINGS_OVERRIDE,
++    BOAT_ADMIN,
+     TAG_CREATE,
+     TAG_DELETE,
+     TAG_SET_COLOR,
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index 3de2e2b..39577c8 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -58,6 +58,12 @@ leaderboards:
+          - '§f{name10} §7- §e{time10}'
+ tracks:
+    timesPageSize: 18
++grid:
++   # How /round add (and /heat set gridorder) lines drivers up, by their best time on the track.
++   #   FASTEST_FIRST: unchanged. Fastest at pole, join order otherwise.
++   #   FASTEST_LAST:  handicap. No time = front, then slowest to fastest, so the track's best start at the back.
++   #   RANDOM:        shuffled.
++   mode: FASTEST_FIRST
+ finals:
+    laps: 5
+    pits: 2
+diff --git a/src/main/resources/plugin.yml b/src/main/resources/plugin.yml
+index 9f27bc1..817ceae 100644
+--- a/src/main/resources/plugin.yml
++++ b/src/main/resources/plugin.yml
+@@ -170,6 +170,7 @@ permissions:
+          timingsystem.heat.set.maxdrivers: true
+          timingsystem.heat.set.driverposition: true
+          timingsystem.heat.set.reversegrid: true
++         timingsystem.heat.set.gridorder: true
+          timingsystem.heat.set.boatswitching: true
+          timingsystem.heat.sort.tt: true
+          timingsystem.heat.sort.random: true
+@@ -211,6 +212,7 @@ permissions:
+          timingsystem.packs.eventadmin: true
+          timingsystem.packs.trackadmin: true
+          timingsystem.settings.override: true
++         timingsystem.boat.admin: true
+ 
+    timingsystem.heat.driver.swap:
+       description: Allows players to swap drivers during team-based heats with boat switching enabled
+-- 
+2.43.0
+

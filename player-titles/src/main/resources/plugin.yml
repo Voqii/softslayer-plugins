@@ -1,0 +1,19 @@
+name: PlayerTitles
+version: '${project.version}'
+main: com.voqii.playertitles.PlayerTitles
+api-version: '26.3'
+softdepend: [PlaceholderAPI, InteractiveChat, LuckPerms]
+description: Collectible titles. Players pick one to show on their InteractiveChat hover.
+author: voqii
+commands:
+  titles:
+    description: Your titles
+    usage: /titles [equip <title>|clear|list]
+    aliases: [title]
+permissions:
+  playertitles.use:
+    description: Open /titles, equip and remove titles
+    default: true
+  playertitles.admin:
+    description: Create, edit, give and revoke titles
+    default: op

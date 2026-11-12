@@ -1,0 +1,11 @@
+name: LungeFlag
+version: ${project.version}
+main: com.voqii.lungeflag.LungeFlag
+api-version: '1.21'
+description: Adds a WorldGuard flag "lunge" - deny it and the Lunge enchant does nothing in that region (given back when you leave).
+author: Voqii
+depend: [WorldGuard]
+permissions:
+  lungeflag.bypass:
+    description: Keep Lunge even in regions where the lunge flag is denied
+    default: false

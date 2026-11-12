@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "hotbar-reload",
+  "version": "${version}",
+  "name": "Hotbar Reload",
+  "description": "Re-reads hotbar.nbt when the file changes on disk, so new saved creative hotbars show up without restarting the game.",
+  "authors": ["Voqii"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["hotbar-reload.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~26.3"
+  }
+}

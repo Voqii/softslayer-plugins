@@ -1,0 +1,8 @@
+# What %titles_title% shows for a player with no title equipped. & colour codes and &#rrggbb hex work.
+none-text: "&7None"
+# A player's first title is equipped automatically, so it shows up straight away.
+auto-equip-first: true
+# Tell the player in chat when they unlock a title.
+notify-on-unlock: true
+# How often (seconds) online players are checked for titles with an "earn" rule. They are also checked a few seconds after joining.
+check-interval-seconds: 60

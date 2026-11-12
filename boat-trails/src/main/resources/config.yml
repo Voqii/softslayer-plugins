@@ -1,0 +1,64 @@
+# BoatTrails - cosmetic particle trails behind boats. Purely visual, no speed or handling change.
+#
+# Each trail is granted with the permission  boattrails.trail.<id>   (e.g. boattrails.trail.gold)
+# Players with one or more trails get the FIRST one they own (in the order below) automatically,
+# and can switch with /boattrail <id> or turn it off with /boattrail off.
+# Only the boat's driver makes a trail. Vanished players and spectators never do.
+
+# How often trails are drawn, in ticks (2 = 10 times a second). Higher = fewer particles.
+interval-ticks: 2
+# The boat must move at least this many blocks per tick before a trail shows (stops trails while parked).
+min-speed: 0.08
+# How far behind the boat's centre the particles appear, in blocks.
+offset-behind: 1.1
+# Height above the boat's base.
+offset-up: 0.25
+# Players further than this (blocks) don't receive the particles.
+view-distance: 64
+
+# particle types: any Bukkit Particle name. DUST needs color (#RRGGBB) and size.
+# count = particles per draw, spread = random offset (blocks), speed = particle speed.
+trails:
+  gold:
+    name: "<gradient:#FFE680:#D4A017>Champion's Gold</gradient>"
+    particles:
+      - {type: DUST, color: "#FFD700", size: 1.3, count: 3, spread: 0.25}
+      - {type: WAX_ON, count: 1, spread: 0.3}
+      - {type: SNOWFLAKE, count: 1, spread: 0.3, speed: 0.01}
+  silver:
+    name: "<gradient:#FFFFFF:#A8A9AD>Silver Frost</gradient>"
+    particles:
+      - {type: DUST, color: "#D8D8E0", size: 1.2, count: 3, spread: 0.25}
+      - {type: SNOWFLAKE, count: 2, spread: 0.3, speed: 0.01}
+  bronze:
+    name: "<gradient:#E8A87C:#8C5523>Bronze Ember</gradient>"
+    particles:
+      - {type: DUST, color: "#CD7F32", size: 1.2, count: 3, spread: 0.25}
+      - {type: SNOWFLAKE, count: 1, spread: 0.3, speed: 0.01}
+  candycane:
+    name: "<red>Candy</red> <white>Cane</white>"
+    particles:
+      - {type: DUST, color: "#E3262E", size: 1.2, count: 2, spread: 0.2}
+      - {type: DUST, color: "#FFFFFF", size: 1.2, count: 2, spread: 0.2}
+  festive:
+    name: "<red>Fes</red><green>tive</green>"
+    particles:
+      - {type: DUST, color: "#D42426", size: 1.1, count: 2, spread: 0.25}
+      - {type: DUST, color: "#1E7B34", size: 1.1, count: 2, spread: 0.25}
+      - {type: SNOWFLAKE, count: 1, spread: 0.3, speed: 0.01}
+  snow:
+    name: "<aqua>Snowfall</aqua>"
+    particles:
+      - {type: SNOWFLAKE, count: 4, spread: 0.3, speed: 0.01}
+
+messages:
+  prefix: "<dark_aqua>[<aqua>Trails</aqua>]</dark_aqua> "
+  none-owned: "<gray>You don't have any boat trails.</gray>"
+  list-header: "<gray>Your boat trails (click one to use it):</gray>"
+  list-current: "<gray>Current: </gray><trail>"
+  selected: "<gray>Your boat trail is now </gray><trail><gray>.</gray>"
+  off: "<gray>Boat trail turned off.</gray>"
+  not-owned: "<red>You don't have that trail.</red>"
+  unknown: "<red>No trail called '<id>'.</red>"
+  reloaded: "<green>BoatTrails reloaded (<count> trails).</green>"
+  players-only: "<red>Players only.</red>"
