@@ -1,6 +1,7 @@
 package dev.voqii.cfddr;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.title.Title;
 import net.momirealms.customfishing.api.BukkitCustomFishingPlugin;
@@ -187,6 +188,7 @@ public class DDRGame extends AbstractGame {
         private boolean finished;
         private Input lastInput;
         private boolean frozen;
+        private Boolean bedrock;
 
         DDRPlayer(CustomFishingHook hook, GameSetting setting) {
             super(hook, setting);
@@ -444,17 +446,34 @@ public class DDRGame extends AbstractGame {
                 if (occupant[cell] == null) occupant[cell] = n;
             }
 
-            track.append(bracket).append('[');
-            if (occupant[0] != null) track.append(cells[occupant[0].dir]);
-            else if (flashDir >= 0 && now - flashAt < 150) track.append(flashCells[flashDir]);
-            else track.append(targetEmptyCell);
-            track.append(bracket).append(']');
-            for (int c = 1; c < lanes; c++) {
-                track.append(occupant[c] != null ? cells[occupant[c].dir] : emptyCell);
+            Component trackComponent;
+            if (bedrock == null) bedrock = Bedrock.is(getPlayer());
+            if (bedrock) {
+                // fixed-width glyphs: the line is the same width every frame, so it never shifts on Bedrock
+                int state = bracket == bracketPerfect ? 1 : bracket == bracketGood ? 2 : bracket == bracketMiss ? 3 : 0;
+                StringBuilder sb = new StringBuilder();
+                sb.append(Bedrock.glyph(Bedrock.OPEN + state));
+                if (occupant[0] != null) sb.append(Bedrock.glyph(Bedrock.ARROW + occupant[0].dir));
+                else if (flashDir >= 0 && now - flashAt < 150) sb.append(Bedrock.glyph(Bedrock.FLASH + flashDir));
+                else sb.append(Bedrock.glyph(Bedrock.TARGET_EMPTY));
+                sb.append(Bedrock.glyph(Bedrock.CLOSE + state));
+                for (int c = 1; c < lanes; c++)
+                    sb.append(Bedrock.glyph(occupant[c] != null ? Bedrock.ARROW + occupant[c].dir : Bedrock.DOT));
+                trackComponent = Component.text(sb.toString(), NamedTextColor.WHITE);
+            } else {
+                track.append(bracket).append('[');
+                if (occupant[0] != null) track.append(cells[occupant[0].dir]);
+                else if (flashDir >= 0 && now - flashAt < 150) track.append(flashCells[flashDir]);
+                else track.append(targetEmptyCell);
+                track.append(bracket).append(']');
+                for (int c = 1; c < lanes; c++) {
+                    track.append(occupant[c] != null ? cells[occupant[c].dir] : emptyCell);
+                }
+                trackComponent = MM.deserialize(track.toString());
             }
 
             String status = statusLine(now);
-            send(track.toString(), status, stayMs);
+            send(trackComponent, status, stayMs);
         }
 
         private String statusLine(long now) {
@@ -484,9 +503,8 @@ public class DDRGame extends AbstractGame {
             player.sendActionBar(Component.empty());
         }
 
-        private void send(String trackMm, String statusMm, long stayMs) {
+        private void send(Component track, String statusMm, long stayMs) {
             Player player = getPlayer();
-            Component track = MM.deserialize(trackMm);
             Component status = MM.deserialize(statusMm);
             Title.Times times = Title.Times.times(Duration.ZERO, Duration.ofMillis(stayMs), Duration.ZERO);
             player.showTitle(trackInTitle ? Title.title(track, status, times) : Title.title(status, track, times));

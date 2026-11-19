@@ -5,11 +5,11 @@
 #   src/       -> CustomFishing-DDR-$DDR_VERSION.jar   (game-type: ddr)
 #   src-dino/  -> CustomFishing-Dino-$DINO_VERSION.jar (game-type: dino)
 set -e
-DDR_VERSION=1.0.2
-DINO_VERSION=1.0.5
+DDR_VERSION=1.1.0
+DINO_VERSION=1.1.0
 cd "$(dirname "$0")"
 CF_JAR=${CF_JAR:-$HOME/cf-ddr/cf-src/target/CustomFishing-2.3.28.jar}
-LIBS=${LIBS:-$HOME/minecraft/data/libraries}
+LIBS=${LIBS:-/mnt/toshiba/.mcwork/fish-test/data/libraries}
 rm -rf build && mkdir -p build/ddr build/dino
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -v "$CF_JAR":/deps/cf.jar:ro -v "$LIBS":/deps/libs:ro -w /src \
   -e DDR_VERSION="$DDR_VERSION" -e DINO_VERSION="$DINO_VERSION" \

@@ -303,6 +303,7 @@ public class DinoGame extends AbstractGame {
         private boolean frozen;
         private List<double[]> clouds; // {x}
         private long lastRender;
+        private Boolean bedrock;
 
         DinoPlayer(CustomFishingHook hook, GameSetting setting) {
             super(hook, setting);
@@ -588,6 +589,11 @@ public class DinoGame extends AbstractGame {
                 rows.get(row).add(sprite(x, gi, null, 1));
             }
 
+            if (bedrock == null) bedrock = Bedrock.is(getPlayer());
+            if (bedrock) {
+                bedrockBoard(now, g, v);
+                return;
+            }
             updateRunner(now, g);
 
             int total = lanes * CELL;
@@ -613,6 +619,68 @@ public class DinoGame extends AbstractGame {
             }
             display.text(MM.deserialize(status + board));
             if (tip != null && !tip.isEmpty()) getPlayer().sendActionBar(MM.deserialize(tip));
+        }
+
+        /**
+         * Bedrock (Geyser shows the TextDisplay as a nametag: no scale, background, transformation or exact spacing):
+         * the whole board, runner included, as three rows of fixed-width tiles in the board display's text.
+         */
+        private void bedrockBoard(long now, long g, double v) {
+            int cols = lanes * CELL / Bedrock.TILE_PX;
+            int[][] rows = new int[3][cols];
+            for (int[] r : rows) java.util.Arrays.fill(r, -1);
+            for (double[] cl : clouds) place(rows[ROW_SKY], cl[0], Bedrock.S_CLOUD);
+            for (long[] o : obstacles) {
+                double x = playerLane + v * (o[0] - now) / 1000.0;
+                if (x > lanes) break;
+                int type = (int) o[1];
+                place(rows[type == CACTUS ? ROW_GROUND : type == BIRD ? ROW_HEAD : ROW_SKY], x,
+                        type == CACTUS ? Bedrock.S_CACTUS : type == BIRD ? Bedrock.S_BIRD : Bedrock.S_HIGH);
+            }
+            boolean ducking = ducking(g);
+            boolean blinking = now - hitAt < invulnMs && ((now - hitAt) / 150) % 2 == 0;
+            int s = ducking ? (blinking ? Bedrock.S_DUCK_HIT : Bedrock.S_DUCK) : (blinking ? Bedrock.S_RUNNER_HIT : Bedrock.S_RUNNER);
+            place(rows[!ducking && lift(g) >= 0.5f ? ROW_HEAD : ROW_GROUND], playerLane, s);
+
+            StringBuilder board = new StringBuilder();
+            for (int r = ROW_SKY; r >= ROW_GROUND; r--) {
+                board.append('\n');
+                int gr = r == ROW_GROUND ? 1 : 0;
+                for (int c = 0; c < cols; c++) {
+                    int cell = rows[r][c];
+                    int slot = cell < 0 ? (gr == 1 ? Bedrock.GROUND : Bedrock.AIR)
+                            : Bedrock.SPRITE + (cell >> 1) * 4 + (cell & 1) * 2 + gr;
+                    board.append(Bedrock.glyph(slot));
+                }
+            }
+            String status;
+            if (now < firstArrival - (long) ((lanes - 1 - playerLane) / startSpeed * 1000)) {
+                status = textReady;
+            } else {
+                StringBuilder hearts = new StringBuilder();
+                for (int i = 0; i < lives; i++) hearts.append(i < livesLeft ? lifeFull : lifeEmpty);
+                status = statusFormat.replace("{lives}", hearts.toString())
+                        .replace("{cleared}", String.valueOf(cleared))
+                        .replace("{total}", String.valueOf(obstacles.size()));
+            }
+            status = status.replaceAll("[\\x{10000}-\\x{10FFFF}]", "");  // Bedrock has no emoji font
+            display.text(MM.deserialize(status).append(Component.text(board.toString(), net.kyori.adventure.text.format.NamedTextColor.WHITE)));
+            if (runnerText == null || !runnerText.isEmpty()) {
+                runner.text(Component.empty());
+                runnerText = "";
+            }
+            if (tip != null && !tip.isEmpty()) getPlayer().sendActionBar(MM.deserialize(tip));
+        }
+
+        /** Sprite centred on course position x (cells), snapped to the 4px tile grid; first one placed wins a tile. */
+        private void place(int[] row, double x, int sprite) {
+            int px = (int) Math.round(x * CELL + (CELL - 8) / 2.0);
+            int start = Math.floorDiv(px + Bedrock.TILE_PX / 2, Bedrock.TILE_PX);
+            for (int part = 0; part < 2; part++) {
+                int c = start + part;
+                if (c >= 0 && c < row.length && (row[c] < 0 || sprite == Bedrock.S_RUNNER || sprite == Bedrock.S_DUCK
+                        || sprite >= Bedrock.S_RUNNER_HIT)) row[c] = sprite * 2 + part;
+            }
         }
 
         private void finish(boolean success) {
