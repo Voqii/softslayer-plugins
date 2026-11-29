@@ -1,0 +1,22 @@
+{
+  "parent": "boats:item/jet_engine",
+  "display": {
+    "ground": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        -4.1,
+        -10.86
+      ],
+      "scale": [
+        1.402,
+        1.402,
+        1.402
+      ]
+    }
+  }
+}

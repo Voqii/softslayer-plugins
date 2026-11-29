@@ -1,0 +1,3 @@
+# Item model the invisible carrier holds. Size and position live in the resource pack
+# (boats:jet_engine_mount, "ground" display transform).
+model: boats:jet_engine_mount

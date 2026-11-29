@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Boat cosmetics: jet engine + rainbow boat",
+    "min_format": 97,
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}

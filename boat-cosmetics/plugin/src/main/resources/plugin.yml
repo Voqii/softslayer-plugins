@@ -1,0 +1,14 @@
+name: BoatFX
+version: ${project.version}
+main: com.voqii.boatfx.BoatFX
+api-version: '1.21'
+description: Boat cosmetics (display models attached to boats). Prototype.
+author: Voqii
+commands:
+  boatfx:
+    description: Boat cosmetics
+    usage: /boatfx <jet|off>
+    permission: boatfx.use
+permissions:
+  boatfx.use:
+    default: op
