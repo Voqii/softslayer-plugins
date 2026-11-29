@@ -1,0 +1,34 @@
+# ClassPvP class "Fighter", converted from its command blocks (room plate [48, -15, 21])
+Kit:
+  Permission: kp.kit.fighter
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'leather_helmet[enchantments={"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"besides the Cockpit it also hold the Bombardier"}],dyed_color=1583872,trim={material:"minecraft:quartz",pattern:"minecraft:rib"},custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"B-17 Cockpit"},enchantment_glint_override=false]'
+    Chestplate:
+      Item: 'elytra[enchantments={"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"Tattered Wings with 4x Wright Cyclone Model engines"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"B-17 Wings"},enchantment_glint_override=false,attribute_modifiers=[{id:"scale",type:"scale",amount:0.5,operation:"add_value",slot:"chest"},{id:"max_health",type:"max_health",amount:-6,operation:"add_value",slot:"chest"},{id:"armor",type:"armor",amount:3,operation:"add_value",slot:"chest"}]]'
+    Leggings:
+      Item: 'leather_leggings[enchantments={"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"The magic Place where the Bombs and Bullets are Stored"}],dyed_color=1583872,trim={material:"minecraft:quartz",pattern:"minecraft:rib"},custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"B-17 Bowel Section"},enchantment_glint_override=false]'
+    Boots:
+      Item: 'leather_boots[enchantments={"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"In this Tattered Tail full of Holes it reads 666"}],dyed_color=1583872,trim={material:"minecraft:quartz",pattern:"minecraft:rib"},custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"B-17 Tail"},enchantment_glint_override=false]'
+  Items:
+    0:
+      Item: 'crossbow[enchantments={"minecraft:flame":10,"minecraft:power":2,"minecraft:punch":5,"minecraft:quick_charge":10,"minecraft:multishot":2,"minecraft:piercing":10,"minecraft:infinity":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"A, To whom it Concerns Present"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"Bombardier''s Regards"},enchantment_glint_override=false,use_cooldown={seconds:5}]'
+    1:
+      Item: 'crossbow[enchantments={"minecraft:flame":10,"minecraft:power":2,"minecraft:punch":5,"minecraft:quick_charge":10,"minecraft:multishot":2,"minecraft:piercing":10,"minecraft:infinity":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"A, To whom it Concerns Present"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"Bombardier''s Regards"},enchantment_glint_override=false,use_cooldown={seconds:5}]'
+    2:
+      Item: 'crossbow[enchantments={"minecraft:flame":10,"minecraft:power":2,"minecraft:punch":5,"minecraft:quick_charge":10,"minecraft:multishot":2,"minecraft:piercing":10,"minecraft:infinity":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"A, To whom it Concerns Present"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"Bombardier''s Regards"},enchantment_glint_override=false,use_cooldown={seconds:5}]'
+    3:
+      Item: 'lightning_rod[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"Spit out Cork Screws"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"Eat Nails"},enchantment_glint_override=false,use_cooldown={seconds:5},consumable={consume_seconds:2,animation:"drink",sound:"block.grindstone.use",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:slow_falling",amplifier:4,duration:400,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"entity.generic.explode"}]},food={nutrition:3,saturation:3,can_always_eat:true},max_stack_size=99]'
+      Amount: 99
+    4:
+      Item: 'lingering_potion[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"Goodbye Bunker, Hello Crater"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"50lb Bombs"},enchantment_glint_override=false,max_stack_size=99,potion_contents={custom_color:3035648,custom_effects:[{id:"minecraft:mining_fatigue",amplifier:2,duration:300,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:weakness",amplifier:2,duration:300,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:nausea",amplifier:2,duration:300,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:wither",amplifier:1,duration:200,show_particles:1b,show_icon:1b,ambient:1b}]}]'
+      Amount: 99
+    5:
+      Item: 'firework_rocket[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"Flyin High and Fast"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"Boosters"},enchantment_glint_override=false,max_stack_size=99,fireworks={flight_duration:1}]'
+      Amount: 99
+    Offhand:
+      Item: 'firework_rocket[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},lore=[{"color":"#2E5200","shadow_color":-1692914944,"text":"Flyin Screamers"}],custom_name={"color":"#2E5200","shadow_color":-1692914944,"text":"M8 Rockets"},enchantment_glint_override=false,max_stack_size=99,fireworks={flight_duration:1,explosions:[{shape:"burst",has_trail:true,colors:[I;16757507],fade_colors:[I;14063104]},{shape:"large_ball",colors:[I;5851722],fade_colors:[I;3353130]},{shape:"burst",has_trail:true,colors:[I;16757507],fade_colors:[I;14063104]},{shape:"large_ball",colors:[I;5851722],fade_colors:[I;3353130]},{shape:"burst",has_trail:true,colors:[I;16757507],fade_colors:[I;14063104]},{shape:"large_ball",has_trail:true,colors:[I;5851722],fade_colors:[I;3353130]},{shape:"burst",has_trail:true,colors:[I;16757507],fade_colors:[I;14063104]},{shape:"large_ball",has_trail:true,colors:[I;5851722],fade_colors:[I;3353130]}]}]'
+      Amount: 99

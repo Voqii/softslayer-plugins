@@ -1,0 +1,118 @@
+From 7f54099b235b2f41a728416d00f2a6e293a18a77 Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Sat, 21 Nov 2026 07:57:00 +0000
+Subject: [PATCH 07/12] 2.3.19-voqii: deaths in an arena respawn in that world,
+ never through another world
+
+---
+ pom.xml                                       |  2 +-
+ .../com/planetgallium/kitpvp/game/Arena.java  |  9 ++++++
+ .../kitpvp/listener/DeathListener.java        | 31 +++++++++++++++++++
+ 3 files changed, 41 insertions(+), 1 deletion(-)
+
+diff --git a/pom.xml b/pom.xml
+index e19fecc..7371872 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -6,7 +6,7 @@
+ 
+     <groupId>com.planetgallium</groupId>
+     <artifactId>KitPvP</artifactId>
+-    <version>2.3.18-voqii</version>
++    <version>2.3.19-voqii</version>
+     <packaging>jar</packaging>
+ 
+     <name>${project.artifactId}</name>
+diff --git a/src/main/java/com/planetgallium/kitpvp/game/Arena.java b/src/main/java/com/planetgallium/kitpvp/game/Arena.java
+index abb5786..80b16c5 100644
+--- a/src/main/java/com/planetgallium/kitpvp/game/Arena.java
++++ b/src/main/java/com/planetgallium/kitpvp/game/Arena.java
+@@ -5,6 +5,7 @@ import java.util.*;
+ import com.planetgallium.kitpvp.util.*;
+ import org.bukkit.Bukkit;
+ import org.bukkit.GameMode;
++import org.bukkit.Location;
+ import org.bukkit.configuration.ConfigurationSection;
+ import org.bukkit.entity.Player;
+ import org.bukkit.inventory.ItemStack;
+@@ -211,6 +212,14 @@ public class Arena {
+ 		}
+ 	}
+ 
++	/** voqii: a random spawn point of this arena world, or null if it has none. */
++	public Location getSpawnLocation(String arenaName) {
++		if (!config.contains("Arenas." + arenaName)) {
++			return null;
++		}
++		return Toolkit.getLocationFromResource(config, "Arenas." + arenaName + "." + generateRandomArenaSpawn(arenaName));
++	}
++
+ 	public void toSpawn(Player p, String arenaName) {
+ 		if (config.contains("Arenas." + arenaName)) {
+ 			p.teleport(Toolkit.getLocationFromResource(config,
+diff --git a/src/main/java/com/planetgallium/kitpvp/listener/DeathListener.java b/src/main/java/com/planetgallium/kitpvp/listener/DeathListener.java
+index 8cf4fdc..1ae809f 100644
+--- a/src/main/java/com/planetgallium/kitpvp/listener/DeathListener.java
++++ b/src/main/java/com/planetgallium/kitpvp/listener/DeathListener.java
+@@ -11,6 +11,7 @@ import org.bukkit.Sound;
+ import org.bukkit.World;
+ import org.bukkit.entity.*;
+ import org.bukkit.event.EventHandler;
++import org.bukkit.event.EventPriority;
+ import org.bukkit.event.Listener;
+ import org.bukkit.event.entity.EntityDamageByEntityEvent;
+ import org.bukkit.event.entity.EntityDamageEvent;
+@@ -33,6 +34,8 @@ public class DeathListener implements Listener {
+ 	private final Resources resources;
+ 	private final Resource config;
+ 	
++	private final java.util.Map<java.util.UUID, Location> arenaDeaths = new java.util.HashMap<>();
++
+ 	public DeathListener(Game plugin) {
+ 		this.plugin = plugin;
+ 		this.arena = plugin.getArena();
+@@ -47,6 +50,7 @@ public class DeathListener implements Listener {
+ 
+ 			Player victim = e.getEntity();
+ 			e.setDeathMessage("");
++			arenaDeaths.put(victim.getUniqueId(), victim.getLocation());
+ 
+ 			if (config.getBoolean("Arena.PreventDeathDrops")) {
+ 				e.getDrops().clear();
+@@ -77,6 +81,33 @@ public class DeathListener implements Listener {
+ 
+ 	}
+ 
++	/**
++	 * voqii 2.3.19: someone who died in an arena respawns in that same world, no matter what Multiverse or
++	 * EssentialsSpawn would pick. Otherwise the vanilla respawn lands in the main world for a tick and FancyDeath (or the
++	 * spawn teleport) pulls them back, and with Multiverse-Inventories that round trip swaps inventories twice: the
++	 * kit survived the death and the lobby items never came. MONITOR so it runs after every other plugin's choice.
++	 */
++	@EventHandler(priority = EventPriority.MONITOR)
++	public void keepRespawnInArena(PlayerRespawnEvent e) {
++		Location died = arenaDeaths.remove(e.getPlayer().getUniqueId());
++		if (died == null || died.getWorld() == null) {
++			return;
++		}
++		Location to = died;
++		if (!config.getBoolean("Arena.FancyDeath")) {
++			Location spawn = arena.getSpawnLocation(died.getWorld().getName());
++			if (spawn != null) {
++				to = spawn;
++			}
++		}
++		e.setRespawnLocation(to);
++	}
++
++	@EventHandler
++	public void onQuitClearDeath(org.bukkit.event.player.PlayerQuitEvent e) {
++		arenaDeaths.remove(e.getPlayer().getUniqueId());
++	}
++
+ 	@EventHandler
+ 	public void onRespawn(PlayerRespawnEvent e) {
+ 		if (Toolkit.inArena(e.getPlayer())) {
+-- 
+2.43.0
+

@@ -1,0 +1,28 @@
+# ClassPvP class "Reaper", converted from its command blocks (room plate [72, -15, 43])
+Kit:
+  Permission: kp.kit.reaper
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'leather_helmet[unbreakable={},lore=[{"color":"#7E2B82","shadow_color":-1690101947,"text":"Empty"}],enchantments={"minecraft:feather_falling":2,"minecraft:projectile_protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#7E2B82","shadow_color":-1690101947,"text":"Nothing"},dyed_color=1443361,trim={material:"minecraft:amethyst",pattern:"minecraft:bolt"}]'
+    Chestplate:
+      Item: 'leather_chestplate[unbreakable={},lore=[{"color":"#7E2B82","shadow_color":-1690101947,"text":"Grave"}],enchantments={"minecraft:feather_falling":2,"minecraft:projectile_protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#7E2B82","shadow_color":-1690101947,"text":"Forgot"},dyed_color=1443361,trim={material:"minecraft:amethyst",pattern:"minecraft:dune"}]'
+    Leggings:
+      Item: 'leather_leggings[unbreakable={},lore=[{"color":"#7E2B82","shadow_color":-1690101947,"text":"Grave"}],enchantments={"minecraft:feather_falling":2,"minecraft:projectile_protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#7E2B82","shadow_color":-1690101947,"text":"Forgot"},dyed_color=1443361,trim={material:"minecraft:amethyst",pattern:"minecraft:silence"}]'
+    Boots:
+      Item: 'netherite_boots[unbreakable={},lore=[{"color":"#7E2B82","shadow_color":-1690101947,"text":"Gone"}],enchantments={"minecraft:feather_falling":2,"minecraft:projectile_protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#7E2B82","shadow_color":-1690101947,"text":"Silent"},trim={material:"minecraft:amethyst",pattern:"minecraft:flow"}]'
+  Items:
+    0:
+      Item: 'netherite_hoe[attribute_modifiers=[{id:"attack_damage",type:"attack_damage",amount:5,operation:"add_value"},{id:"water_movement_efficiency",type:"water_movement_efficiency",amount:1,operation:"add_value"}],custom_name={"color":"#7E2B82","shadow_color":-1688198813,"text":"Goodbye..."},enchantments={"minecraft:knockback":3,"minecraft:sharpness":6,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#7E2B82","shadow_color":-1688198813,"text":"Enough for s Single Lifetime"}],unbreakable={}]'
+    1:
+      Item: 'ghast_tear[consumable={consume_seconds:3,animation:"drink",sound:"block.soul_sand.fall",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:speed",amplifier:0,duration:300,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"particle.soul_escape"}]},custom_name={"color":"#D04FFF","shadow_color":-1691085760,"text":"Souls"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},food={nutrition:6,saturation:6,can_always_eat:true},lore=[{"color":"#D04FFF","shadow_color":-1691085760,"text":"Lost and Consumed"}],max_stack_size=99,use_cooldown={seconds:20}]'
+      Amount: 99
+    Offhand:
+      Item: 'ender_pearl[custom_name={"color":"#7E2B82","shadow_color":-1688198813,"text":"Here..."},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#7E2B82","shadow_color":-1688198813,"text":" Now, There..."}],unbreakable={},use_cooldown={seconds:1},max_stack_size=99]'
+      Amount: 99
+Effects:
+  SATURATION:
+    Amplifier: 1
+    Duration: -1

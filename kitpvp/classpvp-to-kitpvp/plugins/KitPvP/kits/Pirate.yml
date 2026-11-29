@@ -1,0 +1,26 @@
+# ClassPvP class "Pirate", converted from its command blocks (room plate [64, -15, 43])
+Kit:
+  Permission: kp.kit.pirate
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'black_banner[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Jolly Roger"},enchantments={"minecraft:blast_protection":4,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"All hands on Deck"}],unbreakable={},banner_patterns=[{"pattern":"minecraft:triangles_bottom","color":"light_gray"},{"pattern":"minecraft:triangles_top","color":"light_gray"},{"pattern":"minecraft:rhombus","color":"red"},{"pattern":"minecraft:flower","color":"red"},{"pattern":"minecraft:skull","color":"white"}]]'
+    Chestplate:
+      Item: 'leather_chestplate[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Pirate Coat"},enchantments={"minecraft:blast_protection":4,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"Belonging to John Paul Jones"}],unbreakable={},dyed_color=10354688,trim={material:"minecraft:copper",pattern:"minecraft:vex"}]'
+    Leggings:
+      Item: 'leather_leggings[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Pirate Pants"},enchantments={"minecraft:blast_protection":4,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"Deep Pockets for Gold"}],unbreakable={},dyed_color=5383938,trim={material:"minecraft:copper",pattern:"minecraft:eye"}]'
+    Boots:
+      Item: 'leather_boots[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Pirate Boot & Peg-leg "},enchantments={"minecraft:blast_protection":4,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"Got to Keep Balance Somehow"}],unbreakable={},dyed_color=1641473,trim={material:"minecraft:netherite",pattern:"minecraft:eye"}]'
+  Items:
+    0:
+      Item: 'golden_sword[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Midas Sword"},enchantments={"minecraft:fire_aspect":1,"minecraft:sharpness":7,"minecraft:sweeping_edge":10,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"Best way to Slay and get Blunder in Return"}],unbreakable={}]'
+    1:
+      Item: 'crossbow[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Loose Cannon"},enchantments={"minecraft:flame":1,"minecraft:power":2,"minecraft:punch":1,"minecraft:quick_charge":2,"minecraft:infinity":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"Get those Double-Donks!"}],unbreakable={}]'
+    2:
+      Item: 'tropical_fish[consumable={animation:"eat",sound:"entity.tropical_fish.flop",on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:dolphins_grace",amplifier:4,duration:160,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"entity.puffer_fish.hurt"}]},custom_name={"color":"#FF950A","shadow_color":-1680573432,"text":"Rare Fish"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},food={nutrition:4,saturation:4,can_always_eat:true},lore=[{"color":"#FF950A","shadow_color":-1680573432,"text":"Stolen from the Merchants"}],max_stack_size=99]'
+      Amount: 99
+    Offhand:
+      Item: 'firework_rocket[custom_name={"color":"#FFE817","shadow_color":-1680753133,"text":"Donk"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFE817","shadow_color":-1680753133,"text":"Explodes on Impact"}],unbreakable={},fireworks={flight_duration:2,explosions:[{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]},{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]},{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]},{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]},{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]},{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]},{shape:"star",has_twinkle:true,has_trail:true,colors:[I;16762117],fade_colors:[I;5719841]}]},max_stack_size=99]'
+      Amount: 99

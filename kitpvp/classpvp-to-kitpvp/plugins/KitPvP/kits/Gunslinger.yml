@@ -1,0 +1,26 @@
+# ClassPvP class "Gun- slinger", converted from its command blocks (room plate [40, -15, 43])
+Kit:
+  Permission: kp.kit.gunslinger
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'leather_helmet[trim={material:"minecraft:netherite",pattern:"minecraft:rib"},custom_name={"color":"#633E07","shadow_color":929431552,"text":"Cowboy Brim"},enchantments={"minecraft:fire_protection":3,"minecraft:protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#633E07","shadow_color":929431552,"text":"Worn Hat, Full of Bullet Holes"}],unbreakable={},dyed_color=5517576]'
+    Chestplate:
+      Item: 'chainmail_chestplate[trim={material:"minecraft:redstone",pattern:"minecraft:silence"},custom_name={"color":"#8A0000","shadow_color":929431552,"text":"Tattered Poncho"},enchantments={"minecraft:blast_protection":3,"minecraft:fire_protection":3,"minecraft:protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#8A0000","shadow_color":929431552,"text":"Now Revealing, Concealed Hidden"}],unbreakable={}]'
+    Leggings:
+      Item: 'leather_leggings[trim={material:"minecraft:netherite",pattern:"minecraft:rib"},custom_name={"color":"#633E07","shadow_color":929431552,"text":"Chaps"},enchantments={"minecraft:fire_protection":3,"minecraft:protection":3,"minecraft:thorns":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#633E07","shadow_color":929431552,"text":"With Embed Cacti & Thorns "}],unbreakable={},dyed_color=5517576]'
+    Boots:
+      Item: 'leather_boots[trim={material:"minecraft:netherite",pattern:"minecraft:rib"},custom_name={"color":"#633E07","shadow_color":929431552,"text":"Roper Boots with Spurs"},enchantments={"minecraft:fire_protection":3,"minecraft:protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#633E07","shadow_color":929431552,"text":"Designed for Durability and ease of Horse Riding"}],unbreakable={},dyed_color=5517576]'
+  Items:
+    0:
+      Item: 'stone_sword[custom_name={"color":"#5E3E07","shadow_color":934836237,"text":"Worn Bowie"},enchantments={"minecraft:breach":2,"minecraft:knockback":1,"minecraft:sharpness":5,"minecraft:sweeping_edge":10,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#5E3E07","shadow_color":934836237,"text":"passed down from Rezin Bowie"}],unbreakable={}]'
+    1:
+      Item: 'pumpkin_pie[custom_name=[{"bold":true,"color":"dark_red","italic":true,"text":"Ap"},{"bold":true,"color":"white","italic":true,"text":"p"},{"bold":true,"color":"dark_blue","italic":true,"text":"le"},{"bold":true,"color":"dark_red","italic":true,"text":" P"},{"bold":true,"color":"white","italic":true,"text":"i"},{"color":"dark_blue","text":"e"}],enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[[{"color":"dark_red","text":"Just as "},{"color":"white","text":"American like "},{"color":"dark_blue","text":"Apple Pie"}]],unbreakable={},consumable={consume_seconds:3,animation:"eat",sound:"block.sand.idle",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:wind_charged",amplifier:1,duration:-20,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:health_boost",amplifier:4,duration:300,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:instant_health",amplifier:2,duration:20,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"entity.breeze.deflect"}]},food={nutrition:9,saturation:9,can_always_eat:true},max_stack_size=99,use_cooldown={seconds:25}]'
+      Amount: 99
+    8:
+      Item: 'tipped_arrow[custom_name={"color":"#FFF570","shadow_color":-1677730973,"text":"Deadeye Tipped"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFF570","shadow_color":-1677730973,"text":"Deadeye Poison, Used by The Gunslingers"}],max_stack_size=99,potion_contents={custom_color:16774512,custom_effects:[{id:"minecraft:glowing",amplifier:4,duration:520,show_particles:1b,show_icon:1b,ambient:1b}]},unbreakable={}]'
+      Amount: 99
+    Offhand:
+      Item: 'crossbow[enchantments={"minecraft:quick_charge":10,"minecraft:piercing":10,"minecraft:infinity":10,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#B8780D","shadow_color":-1684249831,"text":"Wild Showdown"},lore=[{"color":"#B8780D","shadow_color":-1684249831,"text":"Gunslinger''s trait of Prefection"}],unbreakable={}]'

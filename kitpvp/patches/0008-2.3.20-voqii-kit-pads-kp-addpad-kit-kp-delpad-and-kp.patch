@@ -1,0 +1,231 @@
+From dcb75ad8923ba172f6d3a5cc4a801e910888c2aa Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Sun, 22 Nov 2026 22:54:28 +0000
+Subject: [PATCH 08/12] 2.3.20-voqii: kit pads (/kp addpad <kit>, /kp delpad)
+ and /kp kit <kit> @p from command blocks
+
+---
+ pom.xml                                       |  2 +-
+ .../java/com/planetgallium/kitpvp/Game.java   |  1 +
+ .../kitpvp/command/MainCommand.java           | 68 +++++++++++++++++
+ .../kitpvp/listener/KitPadListener.java       | 76 +++++++++++++++++++
+ 4 files changed, 146 insertions(+), 1 deletion(-)
+ create mode 100644 src/main/java/com/planetgallium/kitpvp/listener/KitPadListener.java
+
+diff --git a/pom.xml b/pom.xml
+index 7371872..f94248d 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -6,7 +6,7 @@
+ 
+     <groupId>com.planetgallium</groupId>
+     <artifactId>KitPvP</artifactId>
+-    <version>2.3.19-voqii</version>
++    <version>2.3.20-voqii</version>
+     <packaging>jar</packaging>
+ 
+     <name>${project.artifactId}</name>
+diff --git a/src/main/java/com/planetgallium/kitpvp/Game.java b/src/main/java/com/planetgallium/kitpvp/Game.java
+index e4a3d2e..16a5183 100644
+--- a/src/main/java/com/planetgallium/kitpvp/Game.java
++++ b/src/main/java/com/planetgallium/kitpvp/Game.java
+@@ -65,6 +65,7 @@ public class Game extends JavaPlugin implements Listener {
+ 		pm.registerEvents(new SoupListener(this), this);
+ 		pm.registerEvents(new ChatListener(this), this);
+ 		pm.registerEvents(new SignListener(this), this);
++		pm.registerEvents(new com.planetgallium.kitpvp.listener.KitPadListener(this), this);
+ 		pm.registerEvents(new AliasCommand(this), this);
+ 		pm.registerEvents(new AbilityListener(this), this);
+ 		pm.registerEvents(new TrackerListener(this), this);
+diff --git a/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java b/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java
+index d4d721c..41dfef4 100644
+--- a/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java
++++ b/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java
+@@ -135,6 +135,10 @@ public class MainCommand implements CommandExecutor {
+                     executeDeleteDropsCommand(p);
+                     return true;
+ 
++                } else if (isCommand(args, sender, "delpad", "kp.command.kitpad")) {
++                    executeDeletePadCommand(p);
++                    return true;
++
+                 } else {
+                     sendUnknownCommand(sender, alias, args);
+                     return true;
+@@ -151,6 +155,10 @@ public class MainCommand implements CommandExecutor {
+                     executePreviewCommand(p, args);
+                     return true;
+ 
++                } else if (isCommand(args, sender, "addpad", "kp.command.kitpad")) {
++                    executeAddPadCommand(p, args);
++                    return true;
++
+                 } else if (isCommand(args, sender, "create", "kp.command.create")) {
+                     executeCreateKitCommand(p, args);
+                     return true;
+@@ -197,6 +205,8 @@ public class MainCommand implements CommandExecutor {
+         sender.sendMessage(Toolkit.translate("&7- &b/kp arena <arena> &7Teleports you to a different arena."));
+         sender.sendMessage(Toolkit.translate("&7- &b/kp delarena &7Removes an arena."));
+         sender.sendMessage(Toolkit.translate("&7- &b/kp adddrop &7Adds a point players are sent to after picking a kit."));
++        sender.sendMessage(Toolkit.translate("&7- &b/kp addpad <kit> &7Makes the pressure plate you look at give that kit."));
++        sender.sendMessage(Toolkit.translate("&7- &b/kp delpad &7Turns the kit pad you look at back into a plain plate."));
+         sender.sendMessage(Toolkit.translate("&7- &b/kp deldrops &7Removes this arena's kit drop points."));
+         sender.sendMessage(Toolkit.translate("&7- &b/kp spawn &7Teleports you to the local arena spawn."));
+         sender.sendMessage(Toolkit.translate("&7- &b/kp create <kitName> &7Creates a kit from your inventory."));
+@@ -307,6 +317,25 @@ public class MainCommand implements CommandExecutor {
+         String kitName = args[1];
+         String playerName = args[2];
+ 
++        // command blocks: /kp kit <kit> @p
++        if (playerName.startsWith("@")) {
++            List<org.bukkit.entity.Entity> found;
++            try {
++                found = Bukkit.selectEntities(sender, playerName);
++            } catch (IllegalArgumentException ex) {
++                sender.sendMessage(messages.fetchString("Messages.Error.Offline"));
++                return;
++            }
++            Kit kitToGive = arena.getKits().getKitByName(kitName);
++            for (org.bukkit.entity.Entity entity : found) {
++                if (entity instanceof Player && Toolkit.inArena((Player) entity)) {
++                    Player target = (Player) entity;
++                    arena.getKits().attemptToGiveKitToPlayer(target, kitToGive);
++                }
++            }
++            return;
++        }
++
+         Player target = Bukkit.getPlayer(playerName);
+ 
+         if (target != null && Toolkit.inArena(target)) {
+@@ -460,6 +489,45 @@ public class MainCommand implements CommandExecutor {
+         Toolkit.playSoundToPlayer(p, "ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR", 1);
+     }
+ 
++    private org.bukkit.block.Block padBlock(Player p) {
++        org.bukkit.block.Block target = p.getTargetBlockExact(6);
++        if (com.planetgallium.kitpvp.listener.KitPadListener.isPad(target)) return target;
++        org.bukkit.block.Block feet = p.getLocation().getBlock();
++        if (com.planetgallium.kitpvp.listener.KitPadListener.isPad(feet)) return feet;
++        return null;
++    }
++
++    private void executeAddPadCommand(Player p, String[] args) {
++        Kit kit = arena.getKits().getKitByName(args[1]);
++        if (kit == null) {
++            p.sendMessage(Toolkit.translate("%prefix% &cNo kit called &f" + args[1] + "&c."));
++            return;
++        }
++        org.bukkit.block.Block pad = padBlock(p);
++        if (pad == null) {
++            p.sendMessage(Toolkit.translate("%prefix% &cLook at (or stand on) a pressure plate."));
++            return;
++        }
++        config.set(com.planetgallium.kitpvp.listener.KitPadListener.path(pad), kit.getName());
++        config.save();
++        p.sendMessage(Toolkit.translate("%prefix% &7Kit pad set: &b" + kit.getName() + " &7at &f"
++                + pad.getX() + " " + pad.getY() + " " + pad.getZ() + "&7."));
++        Toolkit.playSoundToPlayer(p, "ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR", 1);
++    }
++
++    private void executeDeletePadCommand(Player p) {
++        org.bukkit.block.Block pad = padBlock(p);
++        String path = pad == null ? null : com.planetgallium.kitpvp.listener.KitPadListener.path(pad);
++        if (path == null || !config.contains(path)) {
++            p.sendMessage(Toolkit.translate("%prefix% &cThat isn't a kit pad."));
++            return;
++        }
++        config.set(path, null);
++        config.save();
++        p.sendMessage(Toolkit.translate("%prefix% &7Kit pad removed."));
++        Toolkit.playSoundToPlayer(p, "ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR", 1);
++    }
++
+     private void executeDeleteDropsCommand(Player p) {
+         String arenaName = p.getWorld().getName();
+ 
+diff --git a/src/main/java/com/planetgallium/kitpvp/listener/KitPadListener.java b/src/main/java/com/planetgallium/kitpvp/listener/KitPadListener.java
+new file mode 100644
+index 0000000..aa337ba
+--- /dev/null
++++ b/src/main/java/com/planetgallium/kitpvp/listener/KitPadListener.java
+@@ -0,0 +1,76 @@
++package com.planetgallium.kitpvp.listener;
++
++import com.planetgallium.kitpvp.Game;
++import com.planetgallium.kitpvp.api.Kit;
++import com.planetgallium.kitpvp.game.Arena;
++import com.planetgallium.kitpvp.util.Resource;
++import com.planetgallium.kitpvp.util.Toolkit;
++import org.bukkit.block.Block;
++import org.bukkit.event.EventHandler;
++import org.bukkit.event.EventPriority;
++import org.bukkit.event.Listener;
++import org.bukkit.event.block.Action;
++import org.bukkit.event.player.PlayerInteractEvent;
++import org.bukkit.event.player.PlayerQuitEvent;
++import org.bukkit.entity.Player;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
++
++/**
++ * Kit pads: stepping on a registered pressure plate in the arena picks that kit, the way ClassPvP's
++ * pressure plate + command block did it. Pads live in config.yml under KitPads.<world>.<x>_<y>_<z>: <kit>
++ * and are set with /kp addpad <kit> and /kp delpad while looking at (or standing on) the plate.
++ */
++public class KitPadListener implements Listener {
++
++	private static final long RETRY_MS = 1500;
++
++	private final Arena arena;
++	private final Resource config;
++	/** Last time a pad tried to give this player a kit; plates fire every few ticks while stood on. */
++	private final Map<UUID, Long> lastTry = new HashMap<>();
++
++	public KitPadListener(Game plugin) {
++		this.arena = plugin.getArena();
++		this.config = plugin.getResources().getConfig();
++	}
++
++	public static boolean isPad(Block block) {
++		return block != null && block.getType().name().endsWith("PRESSURE_PLATE");
++	}
++
++	public static String path(Block block) {
++		return "KitPads." + block.getWorld().getName() + "." + block.getX() + "_" + block.getY() + "_" + block.getZ();
++	}
++
++	@EventHandler(priority = EventPriority.HIGH)
++	public void onStep(PlayerInteractEvent e) {
++		if (e.getAction() != Action.PHYSICAL) return;
++		Block block = e.getClickedBlock();
++		if (!isPad(block)) return;
++
++		String kitName = config.getString(path(block));
++		if (kitName == null || kitName.isEmpty()) return;
++
++		Player p = e.getPlayer();
++		if (!Toolkit.inArena(p)) return;
++		// already kitted: stay quiet, the plate keeps firing while they stand on it
++		if (arena.getKits().playerHasKit(p.getName())) return;
++
++		long now = System.currentTimeMillis();
++		Long last = lastTry.get(p.getUniqueId());
++		if (last != null && now - last < RETRY_MS) return;
++		lastTry.put(p.getUniqueId(), now);
++
++		Kit kit = arena.getKits().getKitByName(kitName);
++		arena.getKits().attemptToGiveKitToPlayer(p, kit);
++	}
++
++	@EventHandler
++	public void onQuit(PlayerQuitEvent e) {
++		lastTry.remove(e.getPlayer().getUniqueId());
++	}
++
++}
+-- 
+2.43.0
+

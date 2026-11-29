@@ -1,0 +1,23 @@
+# ClassPvP class "Guardian", converted from its command blocks (room plate [56, -15, 21])
+Kit:
+  Permission: kp.kit.guardian
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'leather_helmet[custom_name={"color":"#00A4BD","shadow_color":-1680577532,"text":"Guardian''s Eye"},lore=[{"color":"#00A4BD","shadow_color":-1680577532,"text":"See All"}],enchantments={"minecraft:blast_protection":2,"minecraft:projectile_protection":5,"minecraft:thorns":3,"minecraft:depth_strider":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},trim={material:"minecraft:resin",pattern:"minecraft:tide"},dyed_color=42173]'
+    Chestplate:
+      Item: 'diamond_chestplate[custom_name={"color":"#00A4BD","shadow_color":-1680577532,"text":"Guardian''s Rank"},lore=[{"color":"#00A4BD","shadow_color":-1680577532,"text":"Still Young"}],enchantments={"minecraft:blast_protection":2,"minecraft:projectile_protection":5,"minecraft:thorns":3,"minecraft:depth_strider":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},trim={material:"minecraft:resin",pattern:"minecraft:tide"}]'
+    Leggings:
+      Item: 'leather_leggings[custom_name={"color":"#00A4BD","shadow_color":-1680577532,"text":"Guardian''s Tail"},lore=[{"color":"#00A4BD","shadow_color":-1680577532,"text":"Slap the Squids"}],enchantments={"minecraft:blast_protection":2,"minecraft:projectile_protection":5,"minecraft:thorns":3,"minecraft:depth_strider":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},trim={material:"minecraft:resin",pattern:"minecraft:tide"},dyed_color=42173]'
+    Boots:
+      Item: 'diamond_boots[custom_name={"color":"#00A4BD","shadow_color":-1680577532,"text":"Guardian''s Fins"},lore=[{"color":"#00A4BD","shadow_color":-1680577532,"text":"Fast Movers"}],enchantments={"minecraft:blast_protection":2,"minecraft:projectile_protection":5,"minecraft:thorns":3,"minecraft:depth_strider":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},trim={material:"minecraft:resin",pattern:"minecraft:tide"}]'
+  Items:
+    0:
+      Item: 'trident[custom_name={"color":"#00A4BD","shadow_color":-1680577532,"text":"Trident pulled from the Aquatic Horror"},lore=[{"color":"#00A4BD","shadow_color":-1680577532,"text":"It was Stuck in the Belly of the Beast"}],enchantments={"minecraft:knockback":1,"minecraft:sharpness":5,"minecraft:sweeping_edge":10,"minecraft:riptide":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},use_cooldown={seconds:3},attribute_modifiers=[{id:"entity_interaction_range",type:"entity_interaction_range",amount:1.5,operation:"add_value",slot:"mainhand"}],blocks_attacks={block_delay_seconds:0.5,disable_cooldown_scale:3,bypassed_by:"#bypasses_invulnerability",damage_reductions:[{base:5,factor:5,horizontal_blocking_angle:180,type:["fireworks","indirect_magic","player_attack"]}],item_damage:{threshold:5,base:5,factor:5},block_sound:"entity.elder_guardian.ambient",disable_sound:"entity.elder_guardian.curse"}]'
+    1:
+      Item: 'glow_ink_sac[custom_name={"color":"#00A4BD","shadow_color":-1680577532,"text":"Guardians Delicacy"},lore=[{"color":"#00A4BD","shadow_color":-1680577532,"text":"Rare Meal prized by the Guardians"}],enchantments={"minecraft:sweeping_edge":10,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},use_cooldown={seconds:3},consumable={consume_seconds:2.6,animation:"eat",sound:"entity.guardian.flop",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:absorption",amplifier:2,duration:200}]},{type:"minecraft:play_sound",sound:"entity.guardian.death"}]},food={nutrition:8,saturation:8,can_always_eat:true},max_stack_size=99]'
+      Amount: 99
+    Offhand:
+      Item: 'trident[custom_name={"color":"#0091CF","shadow_color":-1680443121,"text":"Arch Drowns Trident"},lore=[{"color":"#0091CF","shadow_color":-1680443121,"text":"From the Ruler of the Underwater Grave"}],enchantments={"minecraft:knockback":1,"minecraft:channeling":10,"minecraft:loyalty":10,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},use_cooldown={seconds:0.6},unbreakable={},custom_data={lightning:true}]'

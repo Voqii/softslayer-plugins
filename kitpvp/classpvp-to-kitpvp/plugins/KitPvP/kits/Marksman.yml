@@ -1,0 +1,24 @@
+# ClassPvP class "Marksman", converted from its command blocks (room plate [80, -15, 43])
+Kit:
+  Permission: kp.kit.marksman
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'chainmail_helmet[unbreakable={},lore=[{"color":"#3D4545","shadow_color":-1691075781,"text":"Steel"}],enchantments={"blast_protection":2,"projectile_protection":2,"protection":3,"binding_curse":10,"vanishing_curse":10},custom_name={"color":"#3D4545","shadow_color":-1691075781,"text":"Chained"},trim={material:"minecraft:iron",pattern:"minecraft:bolt"}]'
+    Leggings:
+      Item: 'chainmail_leggings[unbreakable={},lore=[{"color":"#3D4545","shadow_color":-1691075781,"text":"Threads"}],enchantments={"minecraft:blast_protection":2,"minecraft:projectile_protection":2,"minecraft:protection":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#3D4545","shadow_color":-1691075781,"text":"Iron"},trim={material:"minecraft:iron",pattern:"minecraft:bolt"}]'
+    Boots:
+      Item: 'chainmail_boots[unbreakable={},lore=[{"color":"#3D4545","shadow_color":-1691075781,"text":"Forged"}],enchantments={"blast_protection":2,"projectile_protection":2,"protection":3,"binding_curse":10,"vanishing_curse":10},custom_name={"color":"#3D4545","shadow_color":-1691075781,"text":"Plates"},trim={material:"minecraft:iron",pattern:"minecraft:bolt"}]'
+  Items:
+    0:
+      Item: 'iron_sword[unbreakable={},lore=[{"color":"#3D4545","shadow_color":-1691075781,"text":"Sharp"}],enchantments={"knockback":1,"sharpness":2,"sweeping_edge":3,"binding_curse":10,"vanishing_curse":10},custom_name={"color":"#3D4545","shadow_color":-1691075781,"text":"Knife"}]'
+    1:
+      Item: 'cooked_porkchop[unbreakable={},lore=[{"color":"#3D4545","shadow_color":-1691075781,"text":"Package Food"}],enchantments={"binding_curse":10,"vanishing_curse":10},custom_name={"color":"#3D4545","shadow_color":-1691075781,"text":"MRE"},max_stack_size=99,consumable={consume_seconds:2,animation:"drink",sound:"block.powder_snow.break",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:invisibility",amplifier:4,duration:600,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"entity.snow_golem.shear"}]},food={nutrition:6,saturation:6,can_always_eat:true}]'
+      Amount: 99
+    8:
+      Item: 'tipped_arrow[custom_name={"color":"#A3A3A3","shadow_color":-1686077312,"text":"Armor Penetrator"},enchantments={"binding_curse":10,"vanishing_curse":10},lore=[{"color":"#A3A3A3","shadow_color":-1686077312,"text":"Made to Punch wholes through Refined Rocks"}],max_stack_size=99,potion_contents={custom_color:10724259,custom_effects:[{id:"minecraft:weakness",amplifier:2,duration:640,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:mining_fatigue",amplifier:1,duration:32}]},unbreakable={}]'
+      Amount: 99
+    Offhand:
+      Item: 'bow[unbreakable={},lore=[{"color":"#3D4545","shadow_color":-1691075781,"text":"Penetration "}],enchantments={"power":10,"punch":3,"quick_charge":1,"infinity":1,"binding_curse":10,"vanishing_curse":10},custom_name={"color":"#3D4545","shadow_color":-1691075781,"text":"Ballista"},use_cooldown={seconds:2}]'

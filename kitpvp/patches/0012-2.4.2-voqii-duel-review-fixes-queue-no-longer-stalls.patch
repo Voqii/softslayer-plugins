@@ -1,0 +1,232 @@
+From c1732de65e3c8b160db599970cd10dcaa6208b86 Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 08:27:39 +0000
+Subject: [PATCH 12/12] 2.4.2-voqii: duel review fixes: queue no longer stalls
+ other sizes when one has no free arena, queued groups that can't play wait
+ instead of breaking a match, failed teleport into an arena cancels cleanly,
+ nothing is restored onto a dead player, forfeit in the first ticks isn't
+ re-kitted, arena Icon kept on save, clear message when no arena fits
+
+---
+ pom.xml                                       |  2 +-
+ .../planetgallium/kitpvp/duel/DuelArena.java  |  2 +
+ .../com/planetgallium/kitpvp/duel/Duels.java  | 67 +++++++++++++++----
+ 3 files changed, 56 insertions(+), 15 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index 7f0ade6..9190894 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -6,7 +6,7 @@
+ 
+     <groupId>com.planetgallium</groupId>
+     <artifactId>KitPvP</artifactId>
+-    <version>2.4.1-voqii</version>
++    <version>2.4.2-voqii</version>
+     <packaging>jar</packaging>
+ 
+     <name>${project.artifactId}</name>
+diff --git a/src/main/java/com/planetgallium/kitpvp/duel/DuelArena.java b/src/main/java/com/planetgallium/kitpvp/duel/DuelArena.java
+index 4d343e2..59e8623 100644
+--- a/src/main/java/com/planetgallium/kitpvp/duel/DuelArena.java
++++ b/src/main/java/com/planetgallium/kitpvp/duel/DuelArena.java
+@@ -18,6 +18,8 @@ public class DuelArena {
+     /** Team sizes this arena takes (1, 2, 4). Empty = all. */
+     final Set<Integer> sizes = new HashSet<>();
+     boolean enabled = true;
++    /** Optional menu icon (material name) set by hand in duels.yml, kept when arenas are saved. */
++    String icon;
+     /** The match running here right now, or null. */
+     Match match;
+ 
+diff --git a/src/main/java/com/planetgallium/kitpvp/duel/Duels.java b/src/main/java/com/planetgallium/kitpvp/duel/Duels.java
+index 67672ae..7a94db6 100644
+--- a/src/main/java/com/planetgallium/kitpvp/duel/Duels.java
++++ b/src/main/java/com/planetgallium/kitpvp/duel/Duels.java
+@@ -63,8 +63,9 @@ import java.util.stream.Collectors;
+  * moved, and given back after, also after a crash or a disconnect (on their next join). That works whether the
+  * arenas share a Multiverse-Inventories group with where the players came from or not.
+  *
+- * Nobody really dies in a duel: a hit that would kill makes you a spectator until the match ends, so there are no
+- * death drops, no respawn trip, no death message and no KitPvP stats. Duel wins/losses/kills go in duel-stats.yml.
++ * Nobody really dies in a duel: a hit that would kill sends you straight home with your own things (no spectating),
++ * so there are no death drops, no respawn trip, no death message and no KitPvP stats. Duel wins/losses/kills go in
++ * duel-stats.yml.
+  */
+ public class Duels implements Listener, CommandExecutor, TabCompleter {
+ 
+@@ -122,6 +123,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         for (String name : sec.getKeys(false)) {
+             DuelArena a = new DuelArena(name);
+             a.enabled = sec.getBoolean(name + ".Enabled", true);
++            a.icon = sec.getString(name + ".Icon");
+             a.sizes.addAll(sec.getIntegerList(name + ".Sizes"));
+             for (String s : sec.getStringList(name + ".Team1")) addIfValid(a.team1, a.unloaded1, s);
+             for (String s : sec.getStringList(name + ".Team2")) addIfValid(a.team2, a.unloaded2, s);
+@@ -147,6 +149,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             String p = "Arenas." + a.name;
+             config.set(p + ".Enabled", a.enabled);
+             config.set(p + ".Sizes", new ArrayList<>(a.sizes));
++            if (a.icon != null) config.set(p + ".Icon", a.icon);
+             config.set(p + ".Team1", spawnStrings(a.team1, a.unloaded1));
+             config.set(p + ".Team2", spawnStrings(a.team2, a.unloaded2));
+         }
+@@ -253,11 +256,14 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+     }
+ 
+     private void tryQueue() {
++        sizes:
+         for (int size : SIZES) {
+             boolean started = true;
+             while (started) {
+                 started = false;
+-                List<QueueEntry> pool = queue.stream().filter(q -> q.size == size).collect(Collectors.toList());
++                // groups that can't play right now (in KitPvP, in combat...) wait in the queue without breaking a match
++                List<QueueEntry> pool = queue.stream().filter(q -> q.size == size)
++                        .filter(q -> q.members.stream().allMatch(u -> blocker(u) == null)).collect(Collectors.toList());
+                 for (int i = 0; i < pool.size() && !started; i++) {
+                     String kit = pool.get(i).kit;
+                     List<QueueEntry> a = new ArrayList<>(), b = new ArrayList<>();
+@@ -274,13 +280,14 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+                     }
+                     if (na != size || nb != size) continue;
+                     DuelArena arena = freeArena(size, null);
+-                    if (arena == null) return; // nothing free for this size; others still may be
++                    if (arena == null) continue sizes; // nothing free for this size; other sizes still may be
+                     List<UUID> ta = new ArrayList<>(), tb = new ArrayList<>();
+                     for (QueueEntry q : a) ta.addAll(q.members);
+                     for (QueueEntry q : b) tb.addAll(q.members);
+                     queue.removeAll(a);
+                     queue.removeAll(b);
+                     started = start(ta, tb, kit, arena, null);
++                    if (!started) continue sizes;
+                 }
+             }
+         }
+@@ -350,13 +357,27 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             for (UUID id : team == 1 ? t1 : t2) {
+                 Player p = Bukkit.getPlayer(id);
+                 saveStash(p);
+-                moveTo(p, spawns.get(i++ % spawns.size()));
++                if (!moveTo(p, spawns.get(i++ % spawns.size()))) {
++                    // something refused the teleport: call it off and put everyone back as they were
++                    m.state = Match.State.ENDING;
++                    arena.match = null;
++                    for (UUID o : everyone) {
++                        inMatch.remove(o);
++                        Player op = Bukkit.getPlayer(o);
++                        if (op != null) restore(op);
++                        msg(o, "&cDuel cancelled: " + p.getName() + " couldn't be moved to the arena.");
++                    }
++                    msg(asker, "&cDuel cancelled: " + p.getName() + " couldn't be moved to the arena.");
++                    return false;
++                }
+             }
+         }
+ 
+         // next tick: the world change (and a Multiverse-Inventories swap) is done, now dress them
+         Bukkit.getScheduler().runTaskLater(plugin, () -> {
+-            for (Player p : m.online()) prepare(p, kit);
++            for (Player p : m.online()) {
++                if (m.alive.contains(p.getUniqueId()) && inMatch.get(p.getUniqueId()) == m) prepare(p, kit);
++            }
+         }, 2L);
+ 
+         String line = "&f" + m.teamNames(1) + " &7vs &f" + m.teamNames(2) + " &8(&7" + m.mode() + ", " + kitName + ", " + arena.name + "&8)";
+@@ -396,7 +417,11 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         p.getInventory().setArmorContents(null);
+         p.getInventory().setItemInOffHand(null);
+         for (PotionEffect e : p.getActivePotionEffects()) p.removePotionEffect(e.getType());
+-        p.setGameMode(GameMode.valueOf(config.getString("GameMode", "SURVIVAL").toUpperCase(Locale.ROOT)));
++        try {
++            p.setGameMode(GameMode.valueOf(config.getString("GameMode", "SURVIVAL").toUpperCase(Locale.ROOT)));
++        } catch (IllegalArgumentException e) {
++            p.setGameMode(GameMode.SURVIVAL);
++        }
+         p.setFireTicks(0);
+         p.setFallDistance(0);
+         p.setFoodLevel(20);
+@@ -409,10 +434,12 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         p.updateInventory();
+     }
+ 
+-    private void moveTo(Player p, Location to) {
++    private boolean moveTo(Player p, Location to) {
++        if (p.isInsideVehicle()) p.leaveVehicle();
++        p.eject();
+         movingByUs.add(p.getUniqueId());
+         try {
+-            p.teleport(to);
++            return p.teleport(to);
+         } finally {
+             movingByUs.remove(p.getUniqueId());
+         }
+@@ -430,8 +457,10 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         p.getInventory().setItemInOffHand(null);
+         for (PotionEffect e : p.getActivePotionEffects()) p.removePotionEffect(e.getType());
+         p.setFireTicks(0);
+-        Toolkit.setMaxHealth(p, 20);
+-        p.setHealth(20);
++        if (!p.isDead()) {
++            Toolkit.setMaxHealth(p, 20);
++            p.setHealth(20);
++        }
+         String text;
+         if (killer != null && m.all().contains(killer) && !killer.equals(p.getUniqueId())) {
+             m.kills.merge(killer, 1, Integer::sum);
+@@ -509,6 +538,8 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+     private void restore(Player p) {
+         String id = p.getUniqueId().toString();
+         if (!stash.contains(id)) return;
++        // dead: anything given now is gone on respawn, so onRespawn restores them instead
++        if (p.isDead()) return;
+         String b = id + ".";
+         p.getInventory().clear();
+         p.getInventory().setArmorContents(null);
+@@ -521,10 +552,14 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         }
+         Location back = parseLocation(stash.getString(b + "Location"));
+         if (back == null) back = Bukkit.getWorlds().get(0).getSpawnLocation();
+-        moveTo(p, back);
++        if (!moveTo(p, back) && p.getWorld() != back.getWorld()) {
++            // still in the duel world (its inventory group): hand nothing back here, try again in a second
++            if (plugin.isEnabled()) Bukkit.getScheduler().runTaskLater(plugin, () -> { if (p.isOnline()) restore(p); }, 20L);
++            return;
++        }
+         // a moment later, after any Multiverse-Inventories swap that teleport caused (right away when shutting down)
+         Runnable apply = () -> {
+-            if (!p.isOnline() || !stash.contains(id)) return;
++            if (!p.isOnline() || p.isDead() || !stash.contains(id)) return;
+             List<?> raw = stash.getList(b + "Inventory");
+             ItemStack[] items = new ItemStack[p.getInventory().getContents().length];
+             if (raw != null) {
+@@ -781,6 +816,8 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+                 if (inMatch.get(id) == m && m.state != Match.State.ENDING) {
+                     inMatch.remove(id);
+                     restore(p);
++                } else if (m.state == Match.State.ENDING && inMatch.get(id) == m) {
++                    msg(p, "The duel is over; you'll be sent back in a moment.");
+                 }
+                 return true;
+             }
+@@ -823,6 +860,8 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             return;
+         }
+         if (noRequests(them) || noRequests(target.getUniqueId())) { msg(p, "&c" + target.getName() + " isn't taking duel requests."); return; }
++        for (UUID u : group(them)) if (inMatch.containsKey(u)) { msg(p, "&c" + name(u) + " is in a duel right now."); return; }
++        if (arenas.values().stream().noneMatch(a -> a.ready() && a.takes(size))) { msg(p, "&cThere's no " + size + "v" + size + " arena set up."); return; }
+         for (UUID u : group(me)) { String why = blocker(u); if (why != null) { msg(p, "&c" + why + "."); return; } }
+         if (args.length == 1) { openKitMenu(p, DuelMenu.Kind.CHALLENGE_KIT, target.getName()); return; }
+         String kit = null, arenaName = null;
+@@ -924,7 +963,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         List<String> values = new ArrayList<>();
+         for (DuelArena a : arenas.values()) {
+             if (!a.ready() || !a.takes(size) || items.size() >= 53) continue;
+-            Material m = Material.matchMaterial(config.getString("Arenas." + a.name + ".Icon", "FILLED_MAP"));
++            Material m = Material.matchMaterial(a.icon != null ? a.icon : "FILLED_MAP");
+             items.add(icon(m, "&f" + a.name, a.match == null ? "&aFree" : "&eIn use right now", "&7Click to pick"));
+             values.add(a.name);
+         }
+-- 
+2.43.0
+

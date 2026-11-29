@@ -1,0 +1,491 @@
+From 34393329712baa8681406bb2db3c8ef077ac038d Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 03:52:11 +0000
+Subject: [PATCH 11/12] 2.4.1-voqii: duel menus (kit/arena/queue), clickable
+ accept/deny, /duel toggle, /duel top, PAPI duel placeholders; eliminated
+ players go home instead of spectating
+
+---
+ pom.xml                                       |   2 +-
+ .../java/com/planetgallium/kitpvp/Game.java   |   2 +
+ .../planetgallium/kitpvp/duel/DuelMenu.java   |  30 ++
+ .../com/planetgallium/kitpvp/duel/Duels.java  | 261 ++++++++++++++++--
+ .../kitpvp/util/Placeholders.java             |   4 +
+ 5 files changed, 280 insertions(+), 19 deletions(-)
+ create mode 100644 src/main/java/com/planetgallium/kitpvp/duel/DuelMenu.java
+
+diff --git a/pom.xml b/pom.xml
+index 190aa1a..7f0ade6 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -6,7 +6,7 @@
+ 
+     <groupId>com.planetgallium</groupId>
+     <artifactId>KitPvP</artifactId>
+-    <version>2.4.0-voqii</version>
++    <version>2.4.1-voqii</version>
+     <packaging>jar</packaging>
+ 
+     <name>${project.artifactId}</name>
+diff --git a/src/main/java/com/planetgallium/kitpvp/Game.java b/src/main/java/com/planetgallium/kitpvp/Game.java
+index c8ceab4..20e8563 100644
+--- a/src/main/java/com/planetgallium/kitpvp/Game.java
++++ b/src/main/java/com/planetgallium/kitpvp/Game.java
+@@ -190,6 +190,8 @@ public class Game extends JavaPlugin implements Listener {
+ 	
+ 	public Arena getArena() { return arena; }
+ 
++	public com.planetgallium.kitpvp.duel.Duels getDuels() { return duels; }
++
+ 	public Infobase getDatabase() { return database; }
+ 	
+ 	public static String getPrefix() { return prefix; }
+diff --git a/src/main/java/com/planetgallium/kitpvp/duel/DuelMenu.java b/src/main/java/com/planetgallium/kitpvp/duel/DuelMenu.java
+new file mode 100644
+index 0000000..6430bbe
+--- /dev/null
++++ b/src/main/java/com/planetgallium/kitpvp/duel/DuelMenu.java
+@@ -0,0 +1,30 @@
++package com.planetgallium.kitpvp.duel;
++
++import org.bukkit.inventory.Inventory;
++import org.bukkit.inventory.InventoryHolder;
++
++import java.util.HashMap;
++import java.util.Map;
++
++/** A duel picker (kit, arena, queue size). Clicking a slot continues the command with that slot's value. */
++public class DuelMenu implements InventoryHolder {
++
++    enum Kind { CHALLENGE_KIT, CHALLENGE_ARENA, QUEUE_SIZE, QUEUE_KIT }
++
++    final Kind kind;
++    /** The command so far, e.g. ["Steve"] or ["Steve", "Axe"]; the clicked value is appended. */
++    final String[] sofar;
++    final Map<Integer, String> values = new HashMap<>();
++    Inventory inventory;
++
++    DuelMenu(Kind kind, String... sofar) {
++        this.kind = kind;
++        this.sofar = sofar;
++    }
++
++    @Override
++    public Inventory getInventory() {
++        return inventory;
++    }
++
++}
+diff --git a/src/main/java/com/planetgallium/kitpvp/duel/Duels.java b/src/main/java/com/planetgallium/kitpvp/duel/Duels.java
+index d58c421..67672ae 100644
+--- a/src/main/java/com/planetgallium/kitpvp/duel/Duels.java
++++ b/src/main/java/com/planetgallium/kitpvp/duel/Duels.java
+@@ -418,8 +418,13 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         }
+     }
+ 
+-    private void eliminate(Player p, Match m, UUID killer, String how) {
++    /**
++     * Out of the duel. No spectating (arenas are facades in the air, nobody should fly around them): the player is
++     * sent home with their own things right away (sendHome), or on respawn / their next join when that can't happen now.
++     */
++    private void eliminate(Player p, Match m, UUID killer, String how, boolean sendHome) {
+         if (m.state == Match.State.ENDING || !m.alive.remove(p.getUniqueId())) return;
++        if (inMatch.get(p.getUniqueId()) == m) inMatch.remove(p.getUniqueId());
+         p.getInventory().clear();
+         p.getInventory().setArmorContents(null);
+         p.getInventory().setItemInOffHand(null);
+@@ -427,7 +432,6 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         p.setFireTicks(0);
+         Toolkit.setMaxHealth(p, 20);
+         p.setHealth(20);
+-        if (p.isOnline()) p.setGameMode(GameMode.SPECTATOR);
+         String text;
+         if (killer != null && m.all().contains(killer) && !killer.equals(p.getUniqueId())) {
+             m.kills.merge(killer, 1, Integer::sum);
+@@ -436,6 +440,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             text = "&f" + p.getName() + " &7" + how + ".";
+         }
+         for (Player o : m.online()) msg(o, text);
++        if (sendHome && p.isOnline() && !p.isDead()) restore(p);
+         boolean a = m.teamAlive(1), b = m.teamAlive(2);
+         if (!a && !b) end(m, 0);
+         else if (!a) end(m, 2);
+@@ -611,8 +616,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         if (voidDeath || (lethal && !holdsTotem(p))) {
+             e.setCancelled(true);
+             UUID killer = attacker != null ? attacker : recentHitter(p.getUniqueId());
+-            eliminate(p, m, killer, voidDeath ? "fell out of the arena" : "died");
+-            if (voidDeath) moveTo(p, m.arena.spawns(m.teamOf(p.getUniqueId())).get(0));
++            eliminate(p, m, killer, voidDeath ? "fell out of the arena" : "died", true);
+         }
+     }
+ 
+@@ -629,7 +633,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         e.getDrops().clear();
+         e.setDroppedExp(0);
+         e.setDeathMessage(null);
+-        eliminate(e.getEntity(), m, recentHitter(e.getEntity().getUniqueId()), "died");
++        eliminate(e.getEntity(), m, recentHitter(e.getEntity().getUniqueId()), "died", false);
+     }
+ 
+     @EventHandler(priority = EventPriority.HIGHEST)
+@@ -638,8 +642,9 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         Match m = inMatch.get(p.getUniqueId());
+         if (m != null) {
+             e.setRespawnLocation(m.arena.spawns(Math.max(1, m.teamOf(p.getUniqueId()))).get(0));
+-            Bukkit.getScheduler().runTask(plugin, () -> { if (inMatch.get(p.getUniqueId()) == m) p.setGameMode(GameMode.SPECTATOR); });
+         } else if (stash.contains(p.getUniqueId().toString())) {
++            Location back = parseLocation(stash.getString(p.getUniqueId() + ".Location"));
++            if (back != null) e.setRespawnLocation(back);
+             Bukkit.getScheduler().runTaskLater(plugin, () -> restore(p), 2L);
+         }
+     }
+@@ -703,7 +708,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         UUID id = e.getPlayer().getUniqueId();
+         Match m = inMatch.get(id);
+         if (m != null) {
+-            eliminate(e.getPlayer(), m, recentHitter(id), "left the duel");
++            eliminate(e.getPlayer(), m, recentHitter(id), "left the duel", false);
+             inMatch.remove(id);
+         }
+         dropQueue(id);
+@@ -753,6 +758,10 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             listArenas(sender);
+             return true;
+         }
++        if (sub.equals("top")) {
++            topCommand(sender, args.length > 1 ? args[1] : null);
++            return true;
++        }
+         if (!(sender instanceof Player)) { msg(sender, "Players only."); return true; }
+         Player p = (Player) sender;
+         if (!p.hasPermission("kp.duel")) { msg(p, "&cNo permission."); return true; }
+@@ -768,7 +777,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             case "leave": case "forfeit": {
+                 Match m = inMatch.get(id);
+                 if (m == null) { msg(p, "You're not in a duel."); return true; }
+-                if (m.alive.contains(id)) eliminate(p, m, recentHitter(id), "forfeited");
++                if (m.alive.contains(id)) eliminate(p, m, recentHitter(id), "forfeited", true);
+                 if (inMatch.get(id) == m && m.state != Match.State.ENDING) {
+                     inMatch.remove(id);
+                     restore(p);
+@@ -776,16 +785,25 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+                 return true;
+             }
+             case "party": partyCommand(p, args); return true;
++            case "toggle": {
++                boolean off = !noRequests(id);
++                stats.set("Players." + id + ".Name", p.getName());
++                stats.set("Players." + id + ".NoRequests", off ? true : null);
++                save(stats, statsFile);
++                msg(p, off ? "You won't get duel or party requests now. &f/duel toggle &7to turn them back on." : "Duel requests are on again.");
++                return true;
++            }
+             default: challenge(p, args); return true;
+         }
+     }
+ 
+     private void help(CommandSender s) {
+-        msg(s, "&f/duel <player> [kit] [arena] &7challenge a player (or their party)");
++        msg(s, "&f/duel <player> &7challenge a player or their party (menus pick kit + arena; or type &f[kit] [arena]&7)");
+         msg(s, "&f/duel accept|deny [player] &7answer a challenge");
+-        msg(s, "&f/duel queue <1v1|2v2|4v4> [kit] &7find a random match, &f/duel leavequeue");
++        msg(s, "&f/duel queue &7find a random match (or &f/duel queue <1v1|2v2|4v4> [kit]&7), &f/duel leavequeue");
+         msg(s, "&f/duel party invite|accept|leave|kick|list &7team up for 2v2 / 4v4");
+-        msg(s, "&f/duel leave &7forfeit, &f/duel kits&7, &f/duel arenas&7, &f/duel stats [player]");
++        msg(s, "&f/duel leave &7forfeit, &f/duel toggle &7requests on/off, &f/duel top [wins|kills|1v1|2v2|4v4]");
++        msg(s, "&f/duel stats [player]&7, &f/duel kits&7, &f/duel arenas");
+         if (s.hasPermission("kp.duel.admin")) {
+             msg(s, "&f/duel arena create|delete|setspawn|clearspawns|sizes|enable|disable|tp|list");
+         }
+@@ -804,12 +822,15 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+             msg(p, "&c" + target.getName() + "'s side has " + group(them).size() + " player(s), yours has " + size + ".");
+             return;
+         }
++        if (noRequests(them) || noRequests(target.getUniqueId())) { msg(p, "&c" + target.getName() + " isn't taking duel requests."); return; }
++        for (UUID u : group(me)) { String why = blocker(u); if (why != null) { msg(p, "&c" + why + "."); return; } }
++        if (args.length == 1) { openKitMenu(p, DuelMenu.Kind.CHALLENGE_KIT, target.getName()); return; }
+         String kit = null, arenaName = null;
+-        if (args.length > 1) {
++        if (args.length > 1 && !args[1].equals("*")) {
+             kit = resolveKit(args[1]);
+             if (kit == null) { msg(p, "&cNo duel kit called &f" + args[1] + "&c. &7/duel kits"); return; }
+         }
+-        if (args.length > 2) {
++        if (args.length > 2 && !args[2].equals("*")) {
+             DuelArena a = arenas.get(args[2].toLowerCase(Locale.ROOT));
+             if (a == null || !a.ready() || !a.takes(size)) { msg(p, "&cNo usable " + size + "v" + size + " arena called &f" + args[2] + "&c. &7/duel arenas"); return; }
+             arenaName = a.name;
+@@ -820,8 +841,210 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         challenges.computeIfAbsent(them, k -> new HashMap<>()).put(me, c);
+         String what = "&f" + size + "v" + size + (kit != null ? " &7with &f" + kit : "") + (arenaName != null ? " &7in &f" + arenaName : "");
+         for (UUID u : group(me)) msg(u, "Challenged &f" + name(them) + "&7's side to a " + what + "&7.");
+-        for (UUID u : group(them)) msg(u, "&f" + p.getName() + " &7challenges you to a " + what + "&7. "
+-                + (u.equals(them) ? "&a/duel accept " + p.getName() + " &7or &c/duel deny " + p.getName() : "&7(your leader decides)"));
++        for (UUID u : group(them)) {
++            Player to = Bukkit.getPlayer(u);
++            if (to == null) continue;
++            msg(to, "&f" + p.getName() + " &7challenges you to a " + what + "&7." + (u.equals(them) ? "" : " &7(your leader decides)"));
++            if (u.equals(them)) sendChoice(to, p.getName());
++        }
++    }
++
++    /** [Accept] [Deny] buttons under a challenge; the typed commands still work too. */
++    private void sendChoice(Player to, String from) {
++        net.md_5.bungee.api.chat.TextComponent line = new net.md_5.bungee.api.chat.TextComponent(Toolkit.translate("&8 » "));
++        net.md_5.bungee.api.chat.TextComponent yes = new net.md_5.bungee.api.chat.TextComponent(Toolkit.translate("&a&l[Accept]"));
++        yes.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, "/duel accept " + from));
++        yes.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
++                new net.md_5.bungee.api.chat.hover.content.Text(Toolkit.translate("&7/duel accept " + from))));
++        net.md_5.bungee.api.chat.TextComponent gap = new net.md_5.bungee.api.chat.TextComponent("  ");
++        net.md_5.bungee.api.chat.TextComponent no = new net.md_5.bungee.api.chat.TextComponent(Toolkit.translate("&c&l[Deny]"));
++        no.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.RUN_COMMAND, "/duel deny " + from));
++        no.setHoverEvent(new net.md_5.bungee.api.chat.HoverEvent(net.md_5.bungee.api.chat.HoverEvent.Action.SHOW_TEXT,
++                new net.md_5.bungee.api.chat.hover.content.Text(Toolkit.translate("&7/duel deny " + from))));
++        to.spigot().sendMessage(line, yes, gap, no);
++    }
++
++    // ------------------------------------------------------------------ menus
++
++    private org.bukkit.inventory.ItemStack icon(Material m, String name, String... lore) {
++        ItemStack it = new ItemStack(m == null || m == Material.AIR ? Material.PAPER : m);
++        org.bukkit.inventory.meta.ItemMeta meta = it.getItemMeta();
++        if (meta != null) {
++            meta.setDisplayName(Toolkit.translate(name));
++            List<String> l = new ArrayList<>();
++            for (String x : lore) l.add(Toolkit.translate(x));
++            meta.setLore(l);
++            meta.addItemFlags(org.bukkit.inventory.ItemFlag.values());
++            it.setItemMeta(meta);
++        }
++        return it;
++    }
++
++    private Material kitIcon(String kitName) {
++        String set = config.getString("KitIcons." + kitName);
++        if (set != null) { Material m = Material.matchMaterial(set); if (m != null) return m; }
++        Kit kit = plugin.getArena().getKits().getKitByName(kitName);
++        if (kit != null) {
++            ItemStack first = kit.getInventory().get(0);
++            if (first != null && first.getType() != Material.AIR) return first.getType();
++            if (kit.getHelmet() != null) return kit.getHelmet().getType();
++            if (kit.getChestplate() != null) return kit.getChestplate().getType();
++        }
++        return Material.IRON_SWORD;
++    }
++
++    private void open(Player p, DuelMenu menu, String title, List<ItemStack> items, List<String> values) {
++        int rows = Math.max(1, Math.min(6, (items.size() + 8) / 9));
++        org.bukkit.inventory.Inventory inv = Bukkit.createInventory(menu, rows * 9, Toolkit.translate(title));
++        for (int i = 0; i < items.size() && i < rows * 9; i++) {
++            inv.setItem(i, items.get(i));
++            menu.values.put(i, values.get(i));
++        }
++        menu.inventory = inv;
++        p.openInventory(inv);
++    }
++
++    private void openKitMenu(Player p, DuelMenu.Kind kind, String... sofar) {
++        List<ItemStack> items = new ArrayList<>();
++        List<String> values = new ArrayList<>();
++        for (String k : allowedKits()) {
++            if (items.size() >= 53) break;
++            items.add(icon(kitIcon(k), "&f" + k, "&7Click to pick"));
++            values.add(k);
++        }
++        items.add(icon(Material.ENDER_EYE, kind == DuelMenu.Kind.QUEUE_KIT ? "&eAny kit" : "&eRandom kit",
++                kind == DuelMenu.Kind.QUEUE_KIT ? "&7Fight with whatever kit you get matched on" : "&7A random kit is picked when the duel starts"));
++        values.add("*");
++        open(p, new DuelMenu(kind, sofar), kind == DuelMenu.Kind.QUEUE_KIT ? "Queue " + sofar[sofar.length - 1] + ": pick a kit"
++                : "Duel " + sofar[0] + ": pick a kit", items, values);
++    }
++
++    private void openArenaMenu(Player p, String target, String kit, int size) {
++        List<ItemStack> items = new ArrayList<>();
++        List<String> values = new ArrayList<>();
++        for (DuelArena a : arenas.values()) {
++            if (!a.ready() || !a.takes(size) || items.size() >= 53) continue;
++            Material m = Material.matchMaterial(config.getString("Arenas." + a.name + ".Icon", "FILLED_MAP"));
++            items.add(icon(m, "&f" + a.name, a.match == null ? "&aFree" : "&eIn use right now", "&7Click to pick"));
++            values.add(a.name);
++        }
++        if (items.size() <= 1) { challenge(p, new String[]{target, kit, items.isEmpty() ? "*" : values.get(0)}); return; }
++        items.add(icon(Material.COMPASS, "&eAny arena", "&7Whichever arena is free"));
++        values.add("*");
++        open(p, new DuelMenu(DuelMenu.Kind.CHALLENGE_ARENA, target, kit), "Duel " + target + ": pick an arena", items, values);
++    }
++
++    private void openSizeMenu(Player p) {
++        List<ItemStack> items = new ArrayList<>();
++        List<String> values = new ArrayList<>();
++        Material[] icons = {Material.IRON_SWORD, Material.DIAMOND_SWORD, Material.NETHERITE_SWORD};
++        for (int i = 0; i < SIZES.size(); i++) {
++            int n = SIZES.get(i);
++            final int size = n;
++            long waiting = queue.stream().filter(q -> q.size == size).mapToLong(q -> q.members.size()).sum();
++            boolean any = arenas.values().stream().anyMatch(a -> a.ready() && a.takes(size));
++            items.add(icon(icons[i], "&f" + n + "v" + n, any ? "&7" + waiting + " waiting" : "&cNo arena for this yet", "&7Click to queue"));
++            values.add(n + "v" + n);
++        }
++        open(p, new DuelMenu(DuelMenu.Kind.QUEUE_SIZE, "queue"), "Duel queue", items, values);
++    }
++
++    @EventHandler
++    public void onMenuClick(org.bukkit.event.inventory.InventoryClickEvent e) {
++        if (!(e.getView().getTopInventory().getHolder() instanceof DuelMenu)) return;
++        e.setCancelled(true);
++        if (!(e.getWhoClicked() instanceof Player) || e.getRawSlot() < 0 || e.getRawSlot() >= e.getView().getTopInventory().getSize()) return;
++        DuelMenu menu = (DuelMenu) e.getView().getTopInventory().getHolder();
++        String value = menu.values.get(e.getRawSlot());
++        if (value == null) return;
++        Player p = (Player) e.getWhoClicked();
++        Bukkit.getScheduler().runTask(plugin, () -> {
++            p.closeInventory();
++            switch (menu.kind) {
++                case CHALLENGE_KIT: {
++                    Player t = Bukkit.getPlayerExact(menu.sofar[0]);
++                    if (t == null) { msg(p, "&c" + menu.sofar[0] + " went offline."); return; }
++                    openArenaMenu(p, menu.sofar[0], value, group(p.getUniqueId()).size());
++                    return;
++                }
++                case CHALLENGE_ARENA: challenge(p, new String[]{menu.sofar[0], menu.sofar[1], value}); return;
++                case QUEUE_SIZE: openKitMenu(p, DuelMenu.Kind.QUEUE_KIT, "queue", value); return;
++                case QUEUE_KIT: queueCommand(p, value.equals("*") ? new String[]{"queue", menu.sofar[1]} : new String[]{"queue", menu.sofar[1], value});
++            }
++        });
++    }
++
++    @EventHandler
++    public void onMenuDrag(org.bukkit.event.inventory.InventoryDragEvent e) {
++        if (e.getView().getTopInventory().getHolder() instanceof DuelMenu) e.setCancelled(true);
++    }
++
++    // ------------------------------------------------------------------ toggle, top, placeholders
++
++    private boolean noRequests(UUID id) {
++        return stats.getBoolean("Players." + id + ".NoRequests", false);
++    }
++
++    private long topCachedAt;
++    private final Map<String, List<Map.Entry<String, Integer>>> topCache = new HashMap<>();
++
++    /** stat: wins, losses, kills, or 1v1/2v2/4v4 (wins in that size). Top first. */
++    private List<Map.Entry<String, Integer>> top(String stat) {
++        if (System.currentTimeMillis() - topCachedAt > 30000) { topCache.clear(); topCachedAt = System.currentTimeMillis(); }
++        return topCache.computeIfAbsent(stat, k -> {
++            String key = k.equals("wins") ? "Wins" : k.equals("losses") ? "Losses" : k.equals("kills") ? "Kills" : k + ".Wins";
++            List<Map.Entry<String, Integer>> out = new ArrayList<>();
++            ConfigurationSection sec = stats.getConfigurationSection("Players");
++            if (sec != null) for (String id : sec.getKeys(false)) {
++                int v = sec.getInt(id + "." + key);
++                if (v > 0) out.add(new java.util.AbstractMap.SimpleEntry<>(sec.getString(id + ".Name", "?"), v));
++            }
++            out.sort((a, b) -> b.getValue() - a.getValue());
++            return out;
++        });
++    }
++
++    private static final List<String> TOP_STATS = Arrays.asList("wins", "losses", "kills", "1v1", "2v2", "4v4");
++
++    private void topCommand(CommandSender s, String stat) {
++        stat = stat == null ? "wins" : stat.toLowerCase(Locale.ROOT);
++        if (!TOP_STATS.contains(stat)) { msg(s, "&c/duel top [wins|kills|losses|1v1|2v2|4v4]"); return; }
++        List<Map.Entry<String, Integer>> list = top(stat);
++        String what = stat.contains("v") ? stat + " wins" : stat;
++        msg(s, "Top duelists by &f" + what + "&7:");
++        if (list.isEmpty()) { msg(s, "Nobody yet."); return; }
++        for (int i = 0; i < Math.min(10, list.size()); i++) {
++            s.sendMessage(Toolkit.translate("&8 " + (i + 1) + ". &f" + list.get(i).getKey() + " &7- &f" + list.get(i).getValue()));
++        }
++    }
++
++    /**
++     * PlaceholderAPI, after %kitpvp_duel_...%: wins, losses, kills, wins_1v1 / losses_2v2 ..., in_duel,
++     * top_<wins|losses|kills|1v1|2v2|4v4>_name_<n>, top_<...>_value_<n>.
++     */
++    public String placeholder(org.bukkit.OfflinePlayer p, String id) {
++        if (id.startsWith("top_")) {
++            String[] q = id.split("_");
++            if (q.length != 4) return "";
++            List<Map.Entry<String, Integer>> list = top(q[1]);
++            int n;
++            try { n = Integer.parseInt(q[3]); } catch (NumberFormatException e) { return ""; }
++            if (n < 1 || n > list.size()) return q[2].equals("name") ? "---" : "0";
++            return q[2].equals("name") ? list.get(n - 1).getKey() : String.valueOf(list.get(n - 1).getValue());
++        }
++        if (p == null) return "";
++        if (id.equals("in_duel")) return String.valueOf(inMatch.containsKey(p.getUniqueId()));
++        String b = "Players." + p.getUniqueId() + ".";
++        switch (id) {
++            case "wins": return String.valueOf(stats.getInt(b + "Wins"));
++            case "losses": return String.valueOf(stats.getInt(b + "Losses"));
++            case "kills": return String.valueOf(stats.getInt(b + "Kills"));
++        }
++        String[] q = id.split("_");
++        if (q.length == 2 && (q[0].equals("wins") || q[0].equals("losses"))) {
++            return String.valueOf(stats.getInt(b + q[1] + "." + (q[0].equals("wins") ? "Wins" : "Losses")));
++        }
++        return null;
+     }
+ 
+     private Challenge pending(UUID me, String from) {
+@@ -863,7 +1086,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+     private void queueCommand(Player p, String[] args) {
+         UUID me = p.getUniqueId();
+         if (!leaderOf(me).equals(me)) { msg(p, "&cOnly your party leader can queue."); return; }
+-        if (args.length < 2) { msg(p, "&c/duel queue <1v1|2v2|4v4> [kit]"); return; }
++        if (args.length < 2) { openSizeMenu(p); return; }
+         int parsed;
+         try { parsed = Integer.parseInt(args[1].toLowerCase(Locale.ROOT).split("v")[0]); } catch (NumberFormatException e) { parsed = -1; }
+         final int size = parsed;
+@@ -871,7 +1094,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+         List<UUID> g = group(me);
+         if (g.size() > size) { msg(p, "&cYour party (" + g.size() + ") is too big for " + size + "v" + size + "."); return; }
+         String kit = null;
+-        if (args.length > 2) {
++        if (args.length > 2 && !args[2].equals("*")) {
+             kit = resolveKit(args[2]);
+             if (kit == null) { msg(p, "&cNo duel kit called &f" + args[2] + "&c. &7/duel kits"); return; }
+         }
+@@ -896,6 +1119,7 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+                 if (t == null || t.equals(p)) { msg(p, "&cThat player isn't online."); return; }
+                 if (!leaderOf(me).equals(me)) { msg(p, "&cOnly the party leader can invite."); return; }
+                 if (partyOf.containsKey(t.getUniqueId())) { msg(p, "&c" + t.getName() + " is already in a party."); return; }
++                if (noRequests(t.getUniqueId())) { msg(p, "&c" + t.getName() + " isn't taking duel requests."); return; }
+                 if (group(me).size() >= 4) { msg(p, "&cParties are 4 players at most."); return; }
+                 partyInvites.put(t.getUniqueId(), me);
+                 partyInviteTime.put(t.getUniqueId(), System.currentTimeMillis());
+@@ -1024,12 +1248,13 @@ public class Duels implements Listener, CommandExecutor, TabCompleter {
+     public List<String> onTabComplete(CommandSender s, Command c, String alias, String[] a) {
+         List<String> out = new ArrayList<>();
+         if (a.length == 1) {
+-            out.addAll(Arrays.asList("accept", "deny", "queue", "leavequeue", "leave", "party", "kits", "arenas", "stats", "help"));
++            out.addAll(Arrays.asList("accept", "deny", "queue", "leavequeue", "leave", "party", "kits", "arenas", "stats", "top", "toggle", "help"));
+             if (s.hasPermission("kp.duel.admin")) { out.add("arena"); out.add("reload"); }
+             for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
+         } else if (a.length == 2) {
+             switch (a[0].toLowerCase(Locale.ROOT)) {
+                 case "queue": out.addAll(Arrays.asList("1v1", "2v2", "4v4")); break;
++                case "top": out.addAll(TOP_STATS); break;
+                 case "party": out.addAll(Arrays.asList("invite", "accept", "leave", "kick", "list")); break;
+                 case "arena": if (s.hasPermission("kp.duel.admin")) out.addAll(Arrays.asList("create", "delete", "setspawn", "clearspawns", "sizes", "enable", "disable", "tp", "list")); break;
+                 case "accept": case "deny": case "stats": for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName()); break;
+diff --git a/src/main/java/com/planetgallium/kitpvp/util/Placeholders.java b/src/main/java/com/planetgallium/kitpvp/util/Placeholders.java
+index 1e50656..7c9b64d 100644
+--- a/src/main/java/com/planetgallium/kitpvp/util/Placeholders.java
++++ b/src/main/java/com/planetgallium/kitpvp/util/Placeholders.java
+@@ -35,6 +35,10 @@ public class Placeholders extends PlaceholderExpansion {
+ 	
+ 	@Override
+ 	public String onPlaceholderRequest(Player p, @NotNull String identifier) {
++		if (identifier.startsWith("duel_") && Game.getInstance().getDuels() != null) {
++			String v = Game.getInstance().getDuels().placeholder(p, identifier.substring(5));
++			if (v != null) return v;
++		}
+ 		if (identifier.contains("top")) {
+ 			return handleLeaderboardPlaceholder(identifier);
+ 		}
+-- 
+2.43.0
+

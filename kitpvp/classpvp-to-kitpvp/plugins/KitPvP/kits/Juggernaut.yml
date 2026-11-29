@@ -1,0 +1,26 @@
+# ClassPvP class "Jugger- naut", converted from its command blocks (room plate [40, -15, 65])
+Kit:
+  Permission: kp.kit.juggernaut
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'iron_helmet[trim={material:"minecraft:quartz",pattern:"minecraft:silence"},unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Fortress"}],enchantments={"minecraft:blast_protection":2,"minecraft:fire_protection":2,"minecraft:projectile_protection":3,"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Wall"}]'
+    Chestplate:
+      Item: 'netherite_chestplate[trim={material:"minecraft:quartz",pattern:"minecraft:silence"},unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Gates"}],enchantments={"minecraft:blast_protection":3,"minecraft:fire_protection":3,"minecraft:projectile_protection":4,"minecraft:protection":3,"minecraft:thorns":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Kingdom"},attribute_modifiers=[{id:"attack_knockback",type:"attack_knockback",amount:1,operation:"add_value",slot:"chest"},{id:"max_health",type:"max_health",amount:10,operation:"add_value",slot:"chest"},{id:"explosion_knockback_resistance",type:"explosion_knockback_resistance",amount:3,operation:"add_value",slot:"chest"},{id:"scale",type:"scale",amount:0.2,operation:"add_value",slot:"chest"},{id:"movement_efficiency",type:"movement_efficiency",amount:1,operation:"add_value"}]]'
+    Leggings:
+      Item: 'iron_leggings[trim={material:"minecraft:quartz",pattern:"minecraft:silence"},unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Tower"}],enchantments={"minecraft:blast_protection":2,"minecraft:fire_protection":2,"minecraft:projectile_protection":3,"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Citadel "}]'
+    Boots:
+      Item: 'iron_boots[trim={material:"minecraft:quartz",pattern:"minecraft:silence"},unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Buster"}],enchantments={"minecraft:blast_protection":2,"minecraft:fire_protection":2,"minecraft:projectile_protection":3,"minecraft:protection":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Bunker"}]'
+  Items:
+    0:
+      Item: 'iron_sword[unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Devotion"}],enchantments={"minecraft:breach":3,"minecraft:fire_aspect":1,"minecraft:sharpness":3,"minecraft:sweeping_edge":10,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Oath"}]'
+    1:
+      Item: 'cooked_chicken[unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Winner"}],enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Dinner"},consumable={consume_seconds:1.9,animation:"eat",sound:"block.blastfurnace.fire_crackle",on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:regeneration",amplifier:0,duration:60,show_particles:0b,show_icon:0b,ambient:0b}]},{type:"minecraft:play_sound",sound:"entity.generic.extinguish_fire"}]},food={nutrition:8,saturation:8,can_always_eat:true},max_stack_size=99]'
+      Amount: 99
+    2:
+      Item: 'splash_potion[unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Grace"}],enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Purity"},max_stack_size=99,potion_contents={custom_color:8025931,custom_effects:[{id:"minecraft:slowness",amplifier:4,duration:60,show_particles:1b,show_icon:1b,ambient:1b}]},use_cooldown={seconds:12}]'
+      Amount: 99
+    Offhand:
+      Item: 'shield[unbreakable={},lore=[{"color":"#FFBE0A","shadow_color":-1680236024,"text":"Guard"}],enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FFBE0A","shadow_color":-1680236024,"text":"Sturdy"},banner_patterns=[{"pattern":"minecraft:cross","color":"white"},{"pattern":"minecraft:guster","color":"white"},{"pattern":"minecraft:border","color":"light_gray"}]]'

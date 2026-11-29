@@ -1,0 +1,29 @@
+# ClassPvP class "Arch Seraph", converted from its command blocks (room plate [80, -15, 65])
+Kit:
+  Permission: kp.kit.archseraph
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'leather_helmet[dyed_color=16712686,trim={material:"minecraft:amethyst",pattern:"minecraft:flow"},unbreakable={},item_name={"color":"yellow","text":"Divine Hood"},lore=[{"color":"yellow","italic":true,"text":"Made of Magic Thread"}],enchantments={"minecraft:blast_protection":3,"minecraft:fire_protection":3,"minecraft:projectile_protection":1,"minecraft:protection":1,"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]'
+    Chestplate:
+      Item: 'leather_chestplate[dyed_color=16712686,trim={material:"minecraft:amethyst",pattern:"minecraft:flow"},unbreakable={},item_name={"color":"yellow","text":"God''s Protection"},lore=[{"color":"yellow","italic":true,"text":"Demons Grace"}],enchantments={"minecraft:blast_protection":3,"minecraft:fire_protection":3,"minecraft:projectile_protection":1,"minecraft:protection":1,"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]'
+    Leggings:
+      Item: 'leather_leggings[dyed_color=16712686,trim={material:"minecraft:amethyst",pattern:"minecraft:flow"},unbreakable={},item_name={"color":"yellow","text":"Magic Pants"},lore=[{"color":"yellow","italic":true,"text":"They''re Magical"}],enchantments={"minecraft:blast_protection":3,"minecraft:fire_protection":3,"minecraft:projectile_protection":1,"minecraft:protection":1,"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]'
+    Boots:
+      Item: 'leather_boots[dyed_color=16712686,trim={material:"minecraft:amethyst",pattern:"minecraft:flow"},unbreakable={},item_name={"color":"yellow","text":"Angel Boots"},lore=[{"color":"yellow","italic":true,"text":"Light Enough to Glide on Air"}],enchantments={"minecraft:blast_protection":3,"minecraft:fire_protection":3,"minecraft:projectile_protection":1,"minecraft:protection":1,"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]'
+  Items:
+    0:
+      Item: 'diamond_sword[unbreakable={},item_name={"color":"light_purple","text":"Divine"},lore=[{"color":"dark_purple","italic":true,"text":"Made of a Sharp Crystak"}],enchantments={"minecraft:breach":1,"minecraft:knockback":1,"minecraft:sharpness":2,"minecraft:sweeping_edge":5,"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]'
+    1:
+      Item: 'lingering_potion[unbreakable={},item_name={"color":"#B5FF08","text":"Angels Blood"},lore=[{"color":"#9BFF05","italic":true,"text":"A odd Ailment"}],enchantments={"minecraft:binding_curse":1,"minecraft:vanishing_curse":1},max_stack_size=99,potion_contents={custom_color:10682112,custom_effects:[{id:"minecraft:levitation",amplifier:10,duration:100,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:slow_falling",amplifier:5,duration:300,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:glowing",amplifier:5,duration:300,show_particles:1b,show_icon:1b,ambient:1b}]},custom_name={"color":"#AAFF00","text":"Angel Blood"}]'
+      Amount: 99
+    2:
+      Item: 'cake[consumable={consume_seconds:1,animation:"eat",sound:"entity.allay.ambient_with_item",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:speed",amplifier:3,duration:40,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:instant_health",amplifier:3,duration:20,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"entity.allay.death"}]},food={nutrition:10,saturation:10,can_always_eat:true},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},use_cooldown={seconds:45},custom_name={"color":"#FFF942","shadow_color":-1680060417,"text":"Devil''s Fruit Cake"},lore=[{"color":"#FFF942","shadow_color":-1680060417,"text":"Made of Exotic and Divine Ingredients"}],max_stack_size=99]'
+      Amount: 99
+    8:
+      Item: 'tipped_arrow[custom_name={"color":"#95FF80","shadow_color":-1677752833,"text":"Seraphs Blessing"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#95FF80","shadow_color":-1677752833,"text":"Burning Divinity"}],max_stack_size=99,potion_contents={custom_color:9830272,custom_effects:[{id:"minecraft:mining_fatigue",amplifier:1,duration:960,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:wither",amplifier:0,duration:960,show_particles:1b,show_icon:1b,ambient:1b}]},unbreakable={}]'
+      Amount: 99
+    Offhand:
+      Item: 'bow[unbreakable={},item_name={"color":"#00C3FF","text":"Celeste"},lore=[{"color":"#05ACFF","italic":true,"text":"Forged By Arch Angels & Demons"}],enchantments={"minecraft:power":3,"minecraft:punch":1,"minecraft:quick_charge":1,"minecraft:multishot":1,"minecraft:binding_curse":1,"minecraft:vanishing_curse":1}]'

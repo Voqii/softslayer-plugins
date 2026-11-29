@@ -1,0 +1,86 @@
+From 929bfa9b19cc8211d904f02bdd068b6e56ae1afd Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Mon, 23 Nov 2026 02:10:47 +0000
+Subject: [PATCH 09/12] 2.3.21-voqii: kit items as vanilla item strings (Item:
+ ...), Arena.KitPadsOnly
+
+---
+ pom.xml                                           |  2 +-
+ .../planetgallium/kitpvp/command/MainCommand.java |  6 ++++++
+ .../kitpvp/item/AttributeParser.java              | 15 +++++++++++++++
+ src/main/resources/config.yml                     |  3 +++
+ 4 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/pom.xml b/pom.xml
+index f94248d..51e84fc 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -6,7 +6,7 @@
+ 
+     <groupId>com.planetgallium</groupId>
+     <artifactId>KitPvP</artifactId>
+-    <version>2.3.20-voqii</version>
++    <version>2.3.21-voqii</version>
+     <packaging>jar</packaging>
+ 
+     <name>${project.artifactId}</name>
+diff --git a/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java b/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java
+index 41dfef4..db08097 100644
+--- a/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java
++++ b/src/main/java/com/planetgallium/kitpvp/command/MainCommand.java
+@@ -602,6 +602,12 @@ public class MainCommand implements CommandExecutor {
+ 
+     private void executeKitCommandSelf(Player p, String[] args) {
+         if (Toolkit.inArena(p)) {
++            // Arena.KitPadsOnly: kits come from kit pads (and console / command blocks) only, so nobody picks
++            // a kit in the lobby and skips the walk to the class room and its arena drop
++            if (config.getBoolean("Arena.KitPadsOnly") && !p.hasPermission("kp.arena.bypass")) {
++                p.sendMessage(Toolkit.translate("%prefix% &cStep on a class pad to pick a kit."));
++                return;
++            }
+             String kitName = args[1];
+             Kit kitToGive = arena.getKits().getKitByName(kitName);
+ 
+diff --git a/src/main/java/com/planetgallium/kitpvp/item/AttributeParser.java b/src/main/java/com/planetgallium/kitpvp/item/AttributeParser.java
+index cdd269c..18c0f1b 100644
+--- a/src/main/java/com/planetgallium/kitpvp/item/AttributeParser.java
++++ b/src/main/java/com/planetgallium/kitpvp/item/AttributeParser.java
+@@ -58,6 +58,21 @@ public class AttributeParser {
+             NoSuchMethodException, InvocationTargetException {
+         if (!resource.contains(path)) return null;
+ 
++        // Item: a vanilla item string, exactly what /give or /item replace takes, e.g. diamond_axe[unbreakable={},...].
++        // Lets kits carry every 26.x component (custom names, consumable, blocks_attacks, trims...) as-is.
++        if (resource.isString(path + ".Item")) {
++            String raw = resource.getString(path + ".Item");
++            try {
++                ItemStack item = org.bukkit.Bukkit.getItemFactory().createItemStack(raw);
++                if (resource.contains(path + ".Amount")) item.setAmount(resource.getInt(path + ".Amount"));
++                return item;
++            } catch (IllegalArgumentException e) {
++                com.planetgallium.kitpvp.util.Toolkit.printToConsole("&7[&b&lKIT-PVP&7] &cBad item in "
++                        + resource.getName() + " at " + path + ": " + e.getMessage());
++                return null;
++            }
++        }
++
+         ItemStack item = XMaterial.matchXMaterial(FALLBACK_ITEM_MATERIAL).parseItem();
+         ItemMeta meta = item.getItemMeta();
+ 
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index 0a83371..0c49ee0 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -165,6 +165,9 @@ Arena:
+   # Picking a kit teleports you to one of this world's drop points (set with /kp adddrop) if it has any.
+   # Arena spawns (/kp addspawn) stay where you land on entry, after death and with /kp spawn: your lobby.
+   TeleportOnKit: true
++  # Kits can only be picked by stepping on a kit pad (/kp addpad <kit>) or from the console / command blocks
++  # (/kp kit <kit> @p): /kp kit, the kit menu and kit signs refuse players. kp.arena.bypass ignores this.
++  KitPadsOnly: false
+   # Limit the arena to WorldGuard regions instead of the whole world, so the rest of the world can be used for
+   # other things (boat races...). Outside these regions KitPvP leaves players alone: no spawn teleport, no
+   # inventory clear, no kit rules. Walking or teleporting into a region enters the arena, out of it leaves.
+-- 
+2.43.0
+

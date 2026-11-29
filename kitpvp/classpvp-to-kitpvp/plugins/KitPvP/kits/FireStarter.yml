@@ -1,0 +1,26 @@
+# ClassPvP class "Fire Starter", converted from its command blocks (room plate [56, -15, 43])
+Kit:
+  Permission: kp.kit.firestarter
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'golden_helmet[custom_name={"color":"#FFBB00","shadow_color":-1680573432,"text":"Fire Brigade"},enchantments={"minecraft:projectile_protection":2,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFBB00","shadow_color":-1680573432,"text":"Wee, Woo"}],trim={material:"minecraft:resin",pattern:"minecraft:silence"},unbreakable={}]'
+    Chestplate:
+      Item: 'golden_chestplate[custom_name={"color":"#FFBB00","shadow_color":-1680573432,"text":"FireStarter"},enchantments={"minecraft:projectile_protection":2,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFBB00","shadow_color":-1680573432,"text":"Walkin Match Stick"}],trim={material:"minecraft:resin",pattern:"minecraft:silence"},unbreakable={}]'
+    Leggings:
+      Item: 'golden_leggings[custom_name={"color":"#FFBB00","shadow_color":-1680573432,"text":"Blazing Inferno"},enchantments={"minecraft:projectile_protection":2,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFBB00","shadow_color":-1680573432,"text":"When will this Blaze with Shields get added"}],trim={material:"minecraft:resin",pattern:"minecraft:silence"},unbreakable={}]'
+    Boots:
+      Item: 'golden_boots[custom_name={"color":"#FFBB00","shadow_color":-1680573432,"text":"Magma Walkers"},enchantments={"minecraft:projectile_protection":2,"minecraft:protection":4,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFBB00","shadow_color":-1680573432,"text":"Feel the Burn"}],trim={material:"minecraft:resin",pattern:"minecraft:silence"},unbreakable={}]'
+  Items:
+    0:
+      Item: 'golden_axe[custom_name={"color":"#FFBB00","shadow_color":-1680573432,"text":"Mr. Burns"},enchantments={"minecraft:breach":1,"minecraft:fire_aspect":5,"minecraft:sharpness":3,"minecraft:sweeping_edge":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFBB00","shadow_color":-1680573432,"text":"Get Burnt"}],unbreakable={}]'
+    1:
+      Item: 'dried_kelp[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FF9A17","text":"Burnt Wood"},max_stack_size=99,lore=[{"color":"#FF9A17","text":"Chard to the Core"}],consumable={animation:"drink",sound:"block.fire.ambient",on_consume_effects:[{type:"minecraft:play_sound",sound:"entity.player.hurt_on_fire"}]},food={nutrition:4,saturation:4,can_always_eat:true}]'
+      Amount: 99
+    8:
+      Item: 'tipped_arrow[custom_name={"color":"#B0B0B0","shadow_color":-1681413299,"text":"Carboned Monoxide"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#B0B0B0","shadow_color":-1681413299,"text":"Silent Posion"}],max_stack_size=99,potion_contents={custom_color:13085517,custom_effects:[{id:"minecraft:glowing",amplifier:3,duration:520},{id:"minecraft:levitation",amplifier:24,duration:100}]},unbreakable={}]'
+      Amount: 99
+    Offhand:
+      Item: 'bow[custom_name={"color":"#FFBB00","shadow_color":-1680573432,"text":"Spite Fire"},enchantments={"minecraft:flame":5,"minecraft:power":5,"minecraft:punch":1,"minecraft:piercing":1,"minecraft:infinity":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#FFBB00","shadow_color":-1680573432,"text":"Spread the Happiness"}],unbreakable={}]'

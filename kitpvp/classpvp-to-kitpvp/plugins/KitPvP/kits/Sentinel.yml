@@ -1,0 +1,39 @@
+# ClassPvP class "Sentinel", converted from its command blocks (room plate [48, -15, 43])
+Kit:
+  Permission: kp.kit.sentinel
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'diamond_helmet[enchantments={"minecraft:blast_protection":2,"minecraft:fire_protection":2,"minecraft:projectile_protection":2,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#87FFE3","shadow_color":-1677938886,"text":"Fall"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"Slam"}],trim={material:"minecraft:quartz",pattern:"minecraft:flow"},unbreakable={}]'
+    Chestplate:
+      Item: 'netherite_chestplate[trim={material:"minecraft:copper",pattern:"minecraft:bolt"},attribute_modifiers=[{id:"entity_interaction_range",type:"entity_interaction_range",amount:1,operation:"add_value"},{id:"gravity",type:"gravity",amount:0.2,operation:"add_value"},{id:"jump_strength",type:"jump_strength",amount:0.5,operation:"add_value"},{id:"scale",type:"scale",amount:-0.1,operation:"add_value"}],enchantments={"blast_protection":2,"fire_protection":3,"projectile_protection":4,"binding_curse":1,"vanishing_curse":1},custom_name={"color":"dark_aqua","shadow_color":-1677747689,"text":"Gravity"},lore=[{"color":"dark_aqua","shadow_color":-1677747689,"text":"Friction"}],unbreakable={}]'
+    Leggings:
+      Item: 'diamond_leggings[enchantments={"minecraft:blast_protection":2,"minecraft:fire_protection":2,"minecraft:projectile_protection":2,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#87FFE3","shadow_color":-1677938886,"text":"Sky"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"Ground"}],trim={material:"minecraft:quartz",pattern:"minecraft:flow"},unbreakable={}]'
+    Boots:
+      Item: 'netherite_boots[enchantments={"minecraft:blast_protection":2,"minecraft:fire_protection":2,"minecraft:projectile_protection":2,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Wind"},lore=[{"color":"#FCAF3A","shadow_color":-1685585949,"text":"Earth"}],unbreakable={},trim={material:"minecraft:copper",pattern:"minecraft:bolt"}]'
+  Items:
+    0:
+      Item: 'mace[enchantments={"minecraft:breach":3,"minecraft:density":3,"minecraft:sweeping_edge":3,"minecraft:wind_burst":3,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Gravity"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"Friction"}],unbreakable={},attribute_modifiers=[{id:"jump_strength",type:"jump_strength",amount:0.3,operation:"add_value"}]]'
+    1:
+      Item: 'splash_potion[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Stay"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"Still"}],unbreakable={},potion_contents={custom_color:8912867,custom_effects:[{id:"minecraft:slowness",amplifier:9,duration:160,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:darkness",amplifier:4,duration:160,show_particles:1b,show_icon:1b,ambient:1b}]},use_cooldown={seconds:15},max_stack_size=99]'
+      Amount: 99
+    2:
+      Item: 'breeze_rod[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Yummy Wind"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"Flavor flies around your Mouth"}],unbreakable={},max_stack_size=99,consumable={animation:"drink",sound:"entity.breeze.charge",has_consume_particles:true,on_consume_effects:[{type:"minecraft:play_sound",sound:"entity.breeze.shoot"}]},food={nutrition:6,saturation:6,can_always_eat:true}]'
+      Amount: 99
+    3:
+      Item: 'wind_charge[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Wind Jump"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"a Down grade from Rocket Jumping"}],unbreakable={},max_stack_size=99]'
+      Amount: 99
+    4:
+      Item: 'wind_charge[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Wind Jump"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"a Down grade from Rocket Jumping"}],unbreakable={},max_stack_size=99]'
+      Amount: 99
+    5:
+      Item: 'wind_charge[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Wind Jump"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"a Down grade from Rocket Jumping"}],unbreakable={},max_stack_size=99]'
+      Amount: 99
+    6:
+      Item: 'wind_charge[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Wind Jump"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"a Down grade from Rocket Jumping"}],unbreakable={},max_stack_size=99]'
+      Amount: 99
+    Offhand:
+      Item: 'wind_charge[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},custom_name={"color":"#FCAF3A","shadow_color":-1685585949,"text":"Wind Jump"},lore=[{"color":"#87FFE3","shadow_color":-1677938886,"text":"a Down grade from Rocket Jumping"}],unbreakable={},max_stack_size=99]'
+      Amount: 99

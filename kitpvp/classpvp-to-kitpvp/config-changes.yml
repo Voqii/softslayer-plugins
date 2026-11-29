@@ -1,0 +1,38 @@
+# Changes for plugins/KitPvP/config.yml. Change the 4 settings in place, then add (or replace) the
+# Arenas: world_classpvp section and the KitPads section at the bottom.
+
+# 1) under Items: Kits:      Enabled: false        (no kit selector chest in the lobby, classes come from the rooms)
+# 2) under Arena:            GameModeOnSpawn: ADVENTURE   (ClassPvP's command blocks only target adventure players)
+# 3) under Arena:            KitPadsOnly: true     (new; /kp kit and the kit menu refuse players, only the class plates give kits)
+# 4) under Arena:            TeleportOnKit: true   (default; harmless, world_classpvp has no /kp adddrop points.
+#                                                  ClassPvP's own spreadplayers blocks still drop you in the live arena)
+
+Arenas:
+  world_classpvp:
+    '1':
+      World: world_classpvp
+      X: 56.5
+      Y: 4.0
+      Z: 43.5
+      Yaw: 0.0
+      Pitch: 0.0
+KitPads:
+  world_classpvp:
+    80_-15_65: ArchSeraph
+    40_-15_21: Barbarian
+    80_-15_21: CaptSS
+    48_-15_21: Fighter
+    56_-15_43: FireStarter
+    72_-15_65: GhostlyPain
+    56_-15_21: Guardian
+    40_-15_43: Gunslinger
+    40_-15_65: Juggernaut
+    64_-15_65: Maniac
+    80_-15_43: Marksman
+    48_-15_65: Minimalist
+    64_-15_43: Pirate
+    72_-15_43: Reaper
+    48_-15_43: Sentinel
+    72_-15_21: StickGod
+    56_-15_65: WitchDoctor
+    64_-15_21: Wizard

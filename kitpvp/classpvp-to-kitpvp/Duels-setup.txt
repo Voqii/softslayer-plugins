@@ -1,0 +1,39 @@
+Duels (in the same SlayerPVP jar, 2.4.2-voqii)
+
+Players (kp.duel, everyone by default):
+  /duel <player>                    opens a kit menu, then an arena menu, then sends the challenge
+                                    (or type it: /duel <player> [kit] [arena])
+  click [Accept] / [Deny]           in chat (or /duel accept|deny [player]); the party leader answers for the party
+  /duel queue                       menus: pick 1v1/2v2/4v4, then a kit or "Any kit" (or /duel queue <1v1|2v2|4v4> [kit])
+  /duel leavequeue
+  /duel party invite <player>       team up for 2v2 / 4v4 (max 4); party accept / leave / kick / list
+  /duel leave                       forfeit
+  /duel toggle                      stop (or allow again) duel and party requests
+  /duel top [wins|kills|losses|1v1|2v2|4v4], /duel stats [player], /duel kits, /duel arenas
+
+Staff (kp.duel.admin, op by default) - one time per arena:
+  /duel arena create <name>
+  stand on a team 1 spawn: /duel arena setspawn <name> 1   (repeat for each spawn, 4 for 4v4)
+  stand on a team 2 spawn: /duel arena setspawn <name> 2
+  optional: /duel arena sizes <name> 1v1,2v2   (default: every size)
+  /duel arena list | tp <name> | enable/disable <name> | clearspawns <name> | delete <name>
+
+duels.yml (then /duel reload):
+  Kits: [Axe, Sword, Mace, ...]   your duel kits (empty = every KitPvP kit, which includes the ClassPvP classes)
+  KitIcons: {Axe: DIAMOND_AXE}    optional menu icon per kit (default: the kit's first hotbar item)
+  Arenas.<name>.Icon: MAP         optional menu icon per arena
+
+Placeholders (PlaceholderAPI):
+  %kitpvp_duel_wins%  %kitpvp_duel_losses%  %kitpvp_duel_kills%  %kitpvp_duel_wins_1v1%  %kitpvp_duel_losses_2v2%
+  %kitpvp_duel_in_duel%
+  %kitpvp_duel_top_wins_name_1%  %kitpvp_duel_top_wins_value_1%   (also kills, losses, 1v1, 2v2, 4v4; positions 1+)
+
+How it behaves:
+- Everything you carry (items, armor, xp, health, food, effects, gamemode, where you stood) is saved before the
+  duel and given back after, also after a crash, a restart or a disconnect (on your next join).
+- Nobody really dies and nobody spectates: the killing hit sends you straight home with your own things, your
+  teammates play on. No drops, no death message, no KitPvP stats; duel wins/losses/kills are kept separately.
+- 5 second freeze before the fight, teammates can't hurt each other, no building or item dropping,
+  other commands are blocked (msg/r still work), 10 minute limit then it's a draw. All in duels.yml.
+- Can't start a duel from inside the KitPvP/ClassPvP arena or while combat tagged.
+- Arenas need pvp allowed (WorldGuard) and should be outside the KitPvP arena.

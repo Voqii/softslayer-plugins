@@ -1,0 +1,30 @@
+# ClassPvP class "Wizard", converted from its command blocks (room plate [64, -15, 21])
+Kit:
+  Permission: kp.kit.wizard
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+    Helmet:
+      Item: 'leather_helmet[custom_name={"color":"#5703FF","shadow_color":925699583,"text":"Wizard Hat"},lore=[{"color":"#5703FF","shadow_color":925699583,"text":"Its made to Show mastery of Magic"}],enchantments={"minecraft:blast_protection":5,"minecraft:fire_protection":5,"minecraft:projectile_protection":5,"minecraft:protection":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},dyed_color=5702655,trim={material:"minecraft:amethyst",pattern:"minecraft:coast"}]'
+    Chestplate:
+      Item: 'leather_chestplate[custom_name={"color":"#5703FF","shadow_color":925699583,"text":"Wizard Robe"},lore=[{"color":"#5703FF","shadow_color":925699583,"text":"To carry and conceal Potions and Books"}],enchantments={"minecraft:blast_protection":5,"minecraft:fire_protection":5,"minecraft:projectile_protection":5,"minecraft:protection":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},dyed_color=5702655,trim={material:"minecraft:amethyst",pattern:"minecraft:eye"}]'
+    Leggings:
+      Item: 'leather_leggings[custom_name={"color":"#5703FF","shadow_color":925699583,"text":"Witch Pants"},lore=[{"color":"#5703FF","shadow_color":925699583,"text":"To allow easy Movement around the Swamp"}],enchantments={"minecraft:blast_protection":5,"minecraft:fire_protection":5,"minecraft:projectile_protection":5,"minecraft:protection":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},dyed_color=5702655,trim={material:"minecraft:amethyst",pattern:"minecraft:eye"},attribute_modifiers=[{id:"movement_efficiency",type:"movement_efficiency",amount:3,operation:"add_value",slot:"legs"},{id:"water_movement_efficiency",type:"water_movement_efficiency",amount:3,operation:"add_value",slot:"legs"}]]'
+    Boots:
+      Item: 'leather_boots[custom_name={"color":"#5703FF","shadow_color":925699583,"text":"Witch Boots"},lore=[{"color":"#5703FF","shadow_color":925699583,"text":"Graceful and Fine Thread makes these Boots"}],enchantments={"minecraft:blast_protection":5,"minecraft:fire_protection":5,"minecraft:projectile_protection":5,"minecraft:protection":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},dyed_color=5702655,trim={material:"minecraft:amethyst",pattern:"minecraft:sentry"}]'
+  Items:
+    0:
+      Item: 'carrot_on_a_stick[custom_name={"color":"#5703FF","shadow_color":925699583,"text":"Stick o'' Carrot"},lore=[{"color":"#5703FF","shadow_color":925699583,"text":"Magic Carrot on a Stick"}],enchantments={"minecraft:sharpness":5,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},attribute_modifiers=[{id:"attack_damage",type:"attack_damage",amount:5,operation:"add_value",slot:"mainhand"}]]'
+    1:
+      Item: 'ender_pearl[custom_name={"color":"#5703FF","shadow_color":925699583,"text":"Magic Pearl"},lore=[{"color":"#5703FF","shadow_color":925699583,"text":"Gutted from a Magical Being with Purple Eyes"}],enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},use_cooldown={seconds:25},max_stack_size=99]'
+      Amount: 99
+    2:
+      Item: 'splash_potion[custom_name={"color":"#B00000","shadow_color":-1682617055,"text":"Bottle o'' Food"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#B00000","shadow_color":-1682617055,"text":"Hungry one second, Full the Next"}],max_stack_size=99,unbreakable={},use_cooldown={seconds:30,cooldown_group:"food"},potion_contents={custom_color:11534336,custom_effects:[{id:"minecraft:health_boost",amplifier:1,duration:400,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:saturation",amplifier:2,duration:100,show_particles:1b,show_icon:1b,ambient:1b}]}]'
+      Amount: 99
+    3:
+      Item: 'splash_potion[custom_name={"color":"#B0B0B0","shadow_color":-1681107163,"text":"Bottle o'' Power"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#B0B0B0","shadow_color":-1681107163,"text":"Feel the Strenght and Power"}],max_stack_size=99,unbreakable={},use_cooldown={seconds:55,cooldown_group:"power"},potion_contents={custom_color:13391653,custom_effects:[{id:"minecraft:strength",amplifier:1,duration:300,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:speed",amplifier:0,duration:400,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:haste",amplifier:1,duration:100,show_particles:1b,show_icon:1b,ambient:1b}]}]'
+      Amount: 99
+    4:
+      Item: 'splash_potion[custom_name={"color":"#F0D41F","shadow_color":-1679996696,"text":"Bottle o'' Fortication"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#F0D41F","shadow_color":-1679996696,"text":"Once Weak, Now Strong"}],max_stack_size=99,unbreakable={},use_cooldown={seconds:55,cooldown_group:"armor"},potion_contents={custom_color:15782943,custom_effects:[{id:"minecraft:resistance",amplifier:1,duration:200,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:fire_resistance",amplifier:0,duration:500,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:slowness",amplifier:3,duration:600,show_particles:1b,show_icon:1b,ambient:1b}]}]'
+      Amount: 99

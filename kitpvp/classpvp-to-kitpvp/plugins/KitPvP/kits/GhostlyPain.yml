@@ -1,0 +1,22 @@
+# ClassPvP class "Ghostly Pain", converted from its command blocks (room plate [72, -15, 65])
+Kit:
+  Permission: kp.kit.ghostlypain
+  Cooldown: 0
+  Level: 0
+Inventory:
+  Armor:
+  Items:
+    0:
+      Item: 'crossbow[custom_name={"color":"#BFFFC1","italic":true,"shadow_color":-1681391667,"text":"Specter Menace"},lore=[{"color":"#BFFFC1","italic":true,"shadow_color":-1681391667,"text":"Now, Where did that Thing Come From?"}],enchantments={"minecraft:power":2,"minecraft:punch":1,"minecraft:quick_charge":3,"minecraft:infinity":1,"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},unbreakable={},use_cooldown={seconds:1}]'
+    2:
+      Item: 'apple[consumable={consume_seconds:1,animation:"eat",sound:"entity.ghast.ambient",has_consume_particles:true,on_consume_effects:[{type:"minecraft:remove_effects",effects:["minecraft:glowing"]},{type:"minecraft:apply_effects",effects:[{id:"minecraft:speed",amplifier:3,duration:40,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"entity.ghast.scream"}]},food={nutrition:20,saturation:20,can_always_eat:true},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},use_cooldown={seconds:10},custom_name={"color":"#A4FFA1","shadow_color":-1682702411,"text":"Ghost Apple"},lore=[{"color":"#A4FFA1","shadow_color":-1682702411,"text":"Eat these to Keep the Hunters Away"}],max_stack_size=99]'
+      Amount: 99
+    4:
+      Item: 'tipped_arrow[custom_name={"color":"#C2FFA8","shadow_color":-1684668544,"text":"Phantom Darts"},enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#C2FFA8","shadow_color":-1684668544,"text":"It came from Where..."}],max_stack_size=99,potion_contents={custom_color:12779432,custom_effects:[{id:"minecraft:blindness",amplifier:4,duration:800,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:darkness",amplifier:4,duration:1160,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:slowness",amplifier:4,duration:480,show_particles:1b,show_icon:1b,ambient:1b}]},unbreakable={}]'
+      Amount: 99
+    6:
+      Item: 'enchanted_book[use_cooldown={seconds:12},max_stack_size=99,enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#B5FFC1","italic":true,"shadow_color":-1683750971,"text":"Disclaimer, prolong use will make you a GHOST permanently"}],custom_name={"color":"#B5FFC1","shadow_color":-1683750971,"text":"Book of Invisibility","underlined":true},consumable={consume_seconds:1,animation:"toot_horn",sound:"block.beacon.power_select",has_consume_particles:true,on_consume_effects:[{type:"minecraft:apply_effects",effects:[{id:"minecraft:invisibility",amplifier:1,duration:2400,show_particles:1b,show_icon:1b,ambient:1b},{id:"minecraft:speed",amplifier:2,duration:60,show_particles:1b,show_icon:1b,ambient:1b}]},{type:"minecraft:play_sound",sound:"ui.loom.select_pattern"}]},food={nutrition:0,saturation:0,can_always_eat:true}]'
+      Amount: 99
+    8:
+      Item: 'splash_potion[enchantments={"minecraft:binding_curse":10,"minecraft:vanishing_curse":10},lore=[{"color":"#B3FFAB","shadow_color":-1682702421,"text":"Negative Side effects Included"}],potion_contents={custom_color:11796395,custom_effects:[{id:"minecraft:nausea",amplifier:4,duration:400,show_particles:0b,show_icon:0b,ambient:0b},{id:"minecraft:levitation",amplifier:4,duration:200,show_particles:0b,show_icon:0b,ambient:0b},{id:"minecraft:slowness",amplifier:4,duration:100,show_particles:0b,show_icon:0b,ambient:0b},{id:"minecraft:slow_falling",amplifier:4,duration:400,show_particles:0b,show_icon:0b,ambient:0b},{id:"minecraft:unluck",amplifier:4,duration:-20,show_particles:1b,show_icon:1b,ambient:1b}]},use_cooldown={seconds:3},max_stack_size=99,custom_name={"color":"#B3FFAB","shadow_color":-1683357786,"text":"Splash Potion of Wraith"}]'
+      Amount: 99
