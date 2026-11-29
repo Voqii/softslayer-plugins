@@ -1,0 +1,19 @@
+name: TabTidy
+version: 1.2.1
+main: com.voqii.tabtidy.TabTidy
+api-version: '1.21'
+description: Hides commands from tab-complete when the player can't use them. Rules in rules.yml, /tabtidy reload.
+author: Voqii
+softdepend: [Essentials, EssentialsSpawn, EssentialsChat]
+permissions:
+  tabtidy.bypass:
+    description: See every command in tab-complete, even ones you can't use
+    default: false
+  tabtidy.reload:
+    description: /tabtidy reload
+    default: op
+commands:
+  tabtidy:
+    description: Reload TabTidy's rules.yml
+    usage: /tabtidy reload
+    permission: tabtidy.reload
