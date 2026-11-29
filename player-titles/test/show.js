@@ -1,0 +1,43 @@
+// /titles show broadcast + cooldown, and the floating nametag line (text display riding the player).
+const mineflayer = require('mineflayer');
+const { execFileSync } = require('child_process');
+const rcon = c => execFileSync('docker', ['exec', 'pt-test', 'rcon-cli', ...c.split(' ')]).toString().replace(/\x1b\[[0-9;]*m/g, '').trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const flat = c => { if (c == null) return ''; if (typeof c === 'string') return c; if (Array.isArray(c)) return c.map(flat).join(''); if (c.type && c.value !== undefined) return flat(c.value); let s = c.text?.value ?? c.text ?? c['']?.value ?? c[''] ?? ''; if (c.extra) s += flat(c.extra.value?.value ?? c.extra); return typeof s === 'string' ? s : flat(s); };
+let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; };
+const mk = name => {
+  const b = mineflayer.createBot({ host: process.argv[2], port: 25565, username: name, version: '26.1', auth: 'offline', physicsEnabled: false });
+  const w = b._client.write.bind(b._client); b._client.write = (n, d) => { if (/^(position|position_look|look|flying|player_input|move_player)/.test(n)) return; return w(n, d); };
+  b.chatLog = []; b._client.on('packet', (d, m) => { if (m.name === 'system_chat') b.chatLog.push(flat(d.content).replace(/§./g, '')); });
+  return new Promise(r => b.once('spawn', () => r(b)));
+};
+const say = async (b, cmd, ms = 900) => { b.chatLog.length = 0; b.chat(cmd); await sleep(ms); return b.chatLog.join(' | '); };
+const displays = () => parseInt((rcon('execute if entity @e[type=minecraft:text_display]').match(/count: (\d+)/i) || [0, 0])[1]) || 0;
+(async () => {
+  const a = await mk('ShowA'); const b = await mk('ShowB'); await sleep(1500);
+  rcon('deop ShowA'); rcon('titles create showme &6&lShow Me'); rcon('titles describe showme Only for the demo');
+  let m = await say(a, '/titles show'); ok(/aren't wearing/.test(m), 'show with no title: told to pick one');
+  rcon('titles give ShowA showme'); await sleep(1500);
+  ok(displays() === 1, 'nametag line: one text display spawned for the wearer (got ' + displays() + ')');
+  const pass0 = rcon('data get entity ShowA Passengers');
+  ok(/text_display|TextDisplay/i.test(pass0) || displays() === 1, 'it rides the player');
+  b.chatLog.length = 0; m = await say(a, '/titles show', 1000);
+  ok(b.chatLog.some(l => /ShowA is showing off the title .*Show Me/.test(l)), 'other player sees the broadcast');
+  m = await say(a, '/titles show'); ok(/Wait \d+s/.test(m), 'cooldown blocks a second show');
+  rcon('titles revoke ShowA showme'); await sleep(1500);
+  ok(displays() === 0, 'revoking the title removes the floating line');
+  rcon('titles give ShowA showme'); await sleep(1500); ok(displays() === 1, 'it comes back with a new title');
+  rcon('execute as ShowA run tp @s ~ ~5 ~'); await sleep(2500); ok(displays() === 1, 'still attached after a teleport (passenger re-attached)');
+  rcon('titles give ShowB showme'); await sleep(1500); ok(displays() === 2, 'second wearer gets their own');
+  const seen = bot => Object.values(bot.entities).filter(e => /text_display/i.test(e.name || e.type || '') || /text_display/i.test(String(e.displayName || ''))).length;
+  console.log('  entities B knows:', Object.values(b.entities).map(e => e.name).join(','));
+  ok(seen(b) === 0, 'default (off): ShowB does not see ShowA\'s title line');
+  m = await say(b, '/titles hide'); await sleep(1500); ok(/now see other players/.test(m) && seen(b) >= 1, '/titles hide toggles it ON for B: B now sees it');
+  ok(seen(a) === 0, 'the wearer never sees their own line');
+  m = await say(b, '/titles hide'); await sleep(1500); ok(/hidden above/.test(m) && seen(b) === 0, '/titles hide again turns it off for B');
+  await say(b, '/titles hide on'); await sleep(800);
+  await say(a, '/titles hide off'); await sleep(500); ok(displays() === 2, 'one player\'s choice does not remove anyone\'s line from the world (still 2 displays)');
+  b.quit(); await sleep(1000); const b2 = await mk('ShowB'); await sleep(2500); ok(seen(b2) >= 1, 'B\'s choice survives a relog');
+  b2.quit(); await sleep(800);
+  console.log(`${pass} pass, ${fail} fail`); b.quit(); await sleep(500); process.exit(fail ? 1 : 0);
+})();

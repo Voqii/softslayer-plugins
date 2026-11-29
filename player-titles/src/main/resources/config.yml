@@ -6,3 +6,15 @@ auto-equip-first: true
 notify-on-unlock: true
 # How often (seconds) online players are checked for titles with an "earn" rule. They are also checked a few seconds after joining.
 check-interval-seconds: 60
+# /titles show announces your title in chat. Seconds between uses (admins are exempt).
+show-cooldown-seconds: 30
+
+# A second line above the player's own name showing their title (a text display riding the player).
+# Never shown to the wearer, and not while they are vanished, invisible or in spectator mode. Off by default.
+nametag:
+  enabled: false
+  # Players see other players' titles above their heads only if they turn it on with /titles hide (a toggle). This is the starting choice for players who never used it.
+  default-visible: false
+  height: 0.85        # blocks above the top of the head; raise it if it overlaps the name
+  scale: 1.0
+  view-range: 0.4     # how far away it is drawn (1.0 = 64 blocks)

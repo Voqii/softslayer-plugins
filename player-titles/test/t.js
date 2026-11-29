@@ -58,8 +58,8 @@ const D = process.env.HOME + '/player-titles/test/server/plugins/PlayerTitles';
   if (w) {
     const names = w.slots.slice(0, 45).map((i, n) => i && [n, i.name, i.customName ? flat(i.customName) : '']).filter(Boolean);
     console.log('  gui:', JSON.stringify(names));
-    ok(names.filter(n => n[1] === 'name_tag').length === 2, 'owned titles shown as name tags');
-    ok(names.some(n => n[1] === 'gray_dye'), 'locked titles shown greyed out');
+    ok(names.filter(n => n[1] === 'name_tag').length >= 3, 'owned and locked titles all shown as name tags, in colour');
+    ok(w.slots.slice(0, 45).some(i => i && /LOCKED/.test((i.customLore || []).map(flat).join('|'))), 'locked titles carry a LOCKED line');
     ok(!names.some(n => /Secret/.test(n[2])), 'hidden title not shown until owned');
     const hexSlot = w.slots.findIndex(i => i && i.name === 'name_tag' && /Hexed/.test(flat(i.customName)));
     p1.clickWindow(hexSlot, 0, 0); await sleep(1000);

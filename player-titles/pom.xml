@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.voqii</groupId>
     <artifactId>PlayerTitles</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.2</version>
     <packaging>jar</packaging>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

@@ -59,14 +59,10 @@ public class TitleGui implements Listener {
             if (idx >= all.size()) break;
             Title t = all.get(idx);
             boolean has = plugin.store().has(p.getUniqueId(), t.id());
-            ItemStack it = new ItemStack(has ? Material.NAME_TAG : Material.GRAY_DYE);
+            ItemStack it = new ItemStack(Material.NAME_TAG);
             ItemMeta m = it.getItemMeta();
             List<Component> lore = new ArrayList<>();
-            if (has) {
-                m.displayName(plugin.component(t.display()).decoration(TextDecoration.ITALIC, false));
-            } else {
-                m.displayName(plain(plugin.plain(t.display()), NamedTextColor.DARK_GRAY));
-            }
+            m.displayName(plugin.component(t.display()).decoration(TextDecoration.ITALIC, false));
             if (!t.description().isBlank()) lore.add(plain(t.description(), NamedTextColor.GRAY));
             if (t.unique()) lore.add(plain("One of a kind", NamedTextColor.LIGHT_PURPLE));
             if (!has && t.earnable()) {
@@ -75,7 +71,7 @@ public class TitleGui implements Listener {
             }
             lore.add(Component.empty());
             if (!has) {
-                lore.add(plain("Locked", NamedTextColor.RED));
+                lore.add(plain("LOCKED", NamedTextColor.RED).decoration(TextDecoration.BOLD, true));
             } else if (t.id().equals(wearing)) {
                 lore.add(plain("Equipped (click to remove)", NamedTextColor.GREEN));
                 m.setEnchantmentGlintOverride(true);

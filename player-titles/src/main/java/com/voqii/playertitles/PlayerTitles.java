@@ -34,6 +34,7 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
     private TitleStore store;
     private TitleGui gui;
     private TitleEarner earner;
+    private NametagLine nametag;
     private File titlesFile;
 
     @Override
@@ -55,6 +56,9 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
         getServer().getPluginManager().registerEvents(new SetupCommands(this), this);
         getServer().getPluginManager().registerEvents(earner, this);
         earner.start();
+        nametag = new NametagLine(this);
+        getServer().getPluginManager().registerEvents(nametag, this);
+        nametag.start();
         var cmd = getCommand("titles");
         cmd.setExecutor(this);
         cmd.setTabCompleter(this);
@@ -68,6 +72,7 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
 
     @Override
     public void onDisable() {
+        if (nametag != null) nametag.stop();
         if (store != null) store.close();
     }
 
@@ -196,6 +201,17 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
             case "clear", "unequip", "remove" -> {
                 if (sender instanceof Player p && p.hasPermission("playertitles.use")) unequip(p);
             }
+            case "nametags", "hide", "overhead" -> {
+                if (!(sender instanceof Player p) || !p.hasPermission("playertitles.use")) return true;
+                if (!nametag.enabled()) { p.sendMessage(msg("Titles above heads are turned off on this server.", NamedTextColor.RED)); return true; }
+                boolean on = a.length > 1 ? a[1].equalsIgnoreCase("on") : !nametag.sees(p);
+                nametag.setSees(p, on);
+                p.sendMessage(msg(on ? "You now see other players' titles above their heads. /titles hide to turn it off." : "Other players' titles are hidden above their heads. /titles hide to show them again.", on ? NamedTextColor.GREEN : NamedTextColor.YELLOW));
+            }
+            case "show", "flex" -> {
+                if (!(sender instanceof Player p) || !p.hasPermission("playertitles.use")) return true;
+                show(p);
+            }
             case "list" -> {
                 if (!(sender instanceof Player p)) { sender.sendMessage("Players only."); return true; }
                 List<Title> mine = ownedTitles(p.getUniqueId());
@@ -208,6 +224,29 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
             }
         }
         return true;
+    }
+
+    private final Map<UUID, Long> showedAt = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** /titles show: announce the equipped title to everyone; hover shows how it is earned. */
+    private void show(Player p) {
+        Title t = equippedTitle(p.getUniqueId());
+        if (t == null) { p.sendMessage(msg("You aren't wearing a title. Pick one with /titles.", NamedTextColor.RED)); return; }
+        long cooldown = getConfig().getLong("show-cooldown-seconds", 30) * 1000L, now = System.currentTimeMillis();
+        Long last = showedAt.get(p.getUniqueId());
+        if (last != null && now - last < cooldown && !p.hasPermission("playertitles.admin")) {
+            p.sendMessage(msg("Wait " + ((cooldown - (now - last)) / 1000 + 1) + "s before showing it off again.", NamedTextColor.RED));
+            return;
+        }
+        showedAt.put(p.getUniqueId(), now);
+        Component hover = component(t.display());
+        if (!t.description().isBlank()) hover = hover.append(Component.newline()).append(Component.text(t.description(), NamedTextColor.GRAY));
+        if (t.unique()) hover = hover.append(Component.newline()).append(Component.text("One of a kind", NamedTextColor.LIGHT_PURPLE));
+        hover = hover.append(Component.newline()).append(Component.text(store.holders(t.id()).size() + " player(s) own it", NamedTextColor.DARK_GRAY));
+        Component line = Component.text(p.getName(), NamedTextColor.YELLOW)
+                .append(Component.text(" is showing off the title ", NamedTextColor.GRAY))
+                .append(component(t.display()).hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(hover)));
+        Bukkit.getServer().sendMessage(line);
     }
 
     private void adminCommand(CommandSender s, String sub, String[] a) {
@@ -292,7 +331,7 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
                 for (Title t : titles.values()) s.sendMessage(Component.text(" " + t.id() + (t.unique() ? " [unique]" : "") + (t.hidden() ? " [hidden]" : "") + "  ", NamedTextColor.GRAY)
                         .append(component(t.display())));
             }
-            case "reload" -> { reloadConfig(); loadTitles(); s.sendMessage(msg("Reloaded " + titles.size() + " titles.", NamedTextColor.GREEN)); }
+            case "reload" -> { reloadConfig(); loadTitles(); nametag.restart(); s.sendMessage(msg("Reloaded " + titles.size() + " titles.", NamedTextColor.GREEN)); }
             default -> s.sendMessage(msg("Admin: create, delete, display, describe, unique, hidden, earn, check, give, revoke, who, all, reload", NamedTextColor.GRAY));
         }
     }
@@ -313,10 +352,11 @@ public final class PlayerTitles extends JavaPlugin implements TabExecutor {
         boolean admin = sender.hasPermission("playertitles.admin");
         List<String> out = new ArrayList<>();
         if (a.length == 1) {
-            out.addAll(List.of("equip", "clear", "list"));
+            out.addAll(List.of("equip", "clear", "list", "show", "hide"));
             if (admin) out.addAll(List.of("create", "delete", "display", "describe", "unique", "hidden", "earn", "check", "give", "revoke", "who", "all", "reload"));
         } else if (a.length == 2) {
             switch (a[0].toLowerCase(Locale.ROOT)) {
+                case "nametags", "hide", "overhead" -> out.addAll(List.of("on", "off"));
                 case "equip" -> { if (sender instanceof Player p) ownedTitles(p.getUniqueId()).forEach(t -> out.add(t.id())); }
                 case "check", "give", "revoke" -> { if (admin) Bukkit.getOnlinePlayers().forEach(p -> out.add(p.getName())); }
                 case "delete", "display", "describe", "unique", "hidden", "earn", "who" -> { if (admin) out.addAll(titles.keySet()); }

@@ -1,4 +1,4 @@
-# PlayerTitles 1.1.0
+# PlayerTitles 1.2.2
 
 WoW-style titles. Players collect titles and pick one to wear in `/titles`; the one they wear shows in the
 [InteractiveChat](https://www.spigotmc.org/resources/interactivechat.90025/) hover on their name in chat as
@@ -10,6 +10,9 @@ WoW-style titles. Players collect titles and pick one to wear in `/titles`; the 
   it off. Greyed-out titles are ones you haven't earned yet; they show how to get them and, for automatic ones,
   `Progress: 3 / 10`. Secret (hidden) titles only appear once you own them.
 - `/titles equip <id>`, `/titles clear`, `/titles list`. A player's first title is equipped automatically.
+- `/titles show` (alias `flex`) announces your equipped title in chat, with a hover saying how it's earned
+  (`show-cooldown-seconds`, 30; admins are exempt). In the menu, titles you don't own keep their colours with a bold red LOCKED.
+- `/titles hide [on|off]` turns other players' above-head titles on or off for you (only when `nametag.enabled` is on).
 
 ## For staff (`playertitles.admin`, op by default)
 
@@ -50,19 +53,28 @@ are off). Add one line to the player-name hover in `plugins/InteractiveChat/conf
 IC attaches that hover only to player names inside chat text it rewrites, so it works for a name written in a message
 (`hey Steve`) and for the sender's own name when IC renders it. Placeholders: `%titles_title%` (coloured, `None` text when
 empty, set by `none-text` in `config.yml`), `%titles_title_plain%`, `%titles_id%`, `%titles_has_title%`, `%titles_count%`,
-`%titles_total%`. A one-shot `plugins/PlayerTitles/setup-commands.txt` is run once after startup, then renamed
+`%titles_total%`, `%titles_title_or_empty%` (empty instead of the `None` text, for TAB suffixes and the like). A one-shot `plugins/PlayerTitles/setup-commands.txt` is run once after startup, then renamed
 `.done-<ms>`, for bundles that need a permission line (for example granting `playertitles.admin` to a group).
+
+### Title above the head (1.2.x, off by default)
+
+`nametag.enabled: true` puts a second line with the player's title above their name (a text display riding the player).
+The wearer never sees their own, and it's hidden while they're vanished, invisible or in spectator. Other players see it
+only if they turn it on with `/titles hide`; `nametag.default-visible` is the starting choice for everyone who never used it.
+`height` (0.85 blocks above the head), `scale` and `view-range` tune it. The height wasn't checked on a real client.
 
 ## Build
 
     docker run --rm -u $(id -u):$(id -g) -v "$PWD":/w -w /w maven:3.9-eclipse-temurin-25 mvn -q -B -Dmaven.repo.local=/w/.m2 package
 
-The jar is `target/PlayerTitles-1.1.0.jar`. The Paper API needs a JDK 25 compiler; the bytecode targets Java 21.
+The jar is `target/PlayerTitles-1.2.2.jar`. The Paper API needs a JDK 25 compiler; the bytecode targets Java 21.
 
-## Status (2026-11-12)
+## Status (2026-11-29)
 
 `test/t.js` (30 checks: create/give/equip, menu clicks, unique transfer, offline give, restart persistence, delete) and
 `test/ic.js` (the IC hover shows the title) pass on a throwaway Purpur 26.3 server with scripted bots; `test/boot.sh` starts
-that server. The earn rules were tested end to end against real TimingSystem medals. IC 2026.1.3.0 with PacketEvents works
-on 26.3; 2026.1.1.0 with ProtocolLib doesn't (and wants Vault). Not on the dev server or production yet. If an existing
-title plugin already covers this, prefer it over maintaining this one.
+that server; `test/show.js` (15 checks) covers `/titles show`, the LOCKED look and the above-head line. The earn rules were tested end to end against real TimingSystem medals. IC 2026.1.3.0 with PacketEvents works
+on 26.3; 2026.1.1.0 with ProtocolLib doesn't (and wants Vault). Not on production (the 2026-11-23 production plugin list
+doesn't have it); 1.1.0 was on the staff test server and 1.2.x on a demo server for the team. 1.2.0 to 1.2.2 were built and
+tested but had not been committed in the working copy; this folder is that code, the same as the 1.2.2 jar.
+If an existing title plugin already covers this, prefer it over maintaining this one.

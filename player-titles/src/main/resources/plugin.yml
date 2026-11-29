@@ -8,7 +8,7 @@ author: voqii
 commands:
   titles:
     description: Your titles
-    usage: /titles [equip <title>|clear|list]
+    usage: /titles [equip <title>|clear|list|show|hide [on|off]]
     aliases: [title]
 permissions:
   playertitles.use:
