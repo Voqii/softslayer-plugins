@@ -29,6 +29,7 @@ impl super::DiscordBot {
                             .expect("Unable to make opus decoder"),
                     ),
                     last_audio_received: Mutex::new(None),
+                    playout: Mutex::new(Default::default()),
                 },
             );
         }

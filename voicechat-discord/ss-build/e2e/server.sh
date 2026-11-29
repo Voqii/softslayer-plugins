@@ -25,7 +25,7 @@ start)
   # Several test clients join from one IP within seconds; Bukkit's 4 s connection throttle would reset them.
   if [ -f "$DATA/bukkit.yml" ]; then sed -i 's/connection-throttle: .*/connection-throttle: -1/' "$DATA/bukkit.yml"
   else printf 'settings:\n  connection-throttle: -1\n' > "$DATA/bukkit.yml"; fi
-  docker run -d --name "$NAME" --network "$NET" -u 1000:1000 -v "$DATA":/data \
+  docker run -d --name "$NAME" --network "$NET" --memory 3g -u 1000:1000 -v "$DATA":/data \
     -e EULA=TRUE -e TYPE=PURPUR -e VERSION=26.3 -e PURPUR_BUILD=2642 -e ONLINE_MODE=FALSE \
     -e MEMORY=2G -e ENABLE_RCON=true -e RCON_PASSWORD=e2e \
     -e LEVEL_TYPE=minecraft:flat -e SPAWN_PROTECTION=0 -e ALLOW_FLIGHT=TRUE \

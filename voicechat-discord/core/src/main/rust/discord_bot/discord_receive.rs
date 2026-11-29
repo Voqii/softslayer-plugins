@@ -25,12 +25,25 @@ impl VoiceHandler {
         VoiceHandler {
             vc_id,
             received_audio_tx,
-            encoder: Mutex::new(
-                Encoder::new(SAMPLE_RATE, OPUS_CHANNELS, Application::Voip)
-                    .expect("Unable to make opus encoder"),
-            ),
+            encoder: Mutex::new(new_encoder()),
         }
     }
+}
+
+/// Bitrate for audio going to Simple Voice Chat. 20 ms frames at this rate are 240 bytes, far below any packet
+/// limit. Voice doesn't need it, but music played into Discord (music bots) does.
+const BRIDGE_BITRATE: i32 = 96_000;
+
+/// The encoder for Discord audio going to Simple Voice Chat. Upstream used the VoIP profile at the default
+/// bitrate, which is tuned for speech and turns music to mush; the general-audio profile at a higher bitrate
+/// keeps voices just as clear and music too.
+pub fn new_encoder() -> Encoder {
+    let mut encoder =
+        Encoder::new(SAMPLE_RATE, OPUS_CHANNELS, Application::Audio).expect("Unable to make opus encoder");
+    if let Err(error) = encoder.set_bitrate(opus2::Bitrate::Bits(BRIDGE_BITRATE)) {
+        warn!(?error, "Unable to set the opus bitrate: {error}");
+    }
+    encoder
 }
 
 /// Mixes and encodes one tick. `None` if nobody had audio.
@@ -123,7 +136,7 @@ mod tests {
             .iter()
             .map(|_| Decoder::new(SAMPLE_RATE, OPUS_CHANNELS).unwrap())
             .collect();
-        let mut bridge = Encoder::new(SAMPLE_RATE, OPUS_CHANNELS, Application::Voip).unwrap();
+        let mut bridge = new_encoder();
         let mut svc_decoder = Decoder::new(SAMPLE_RATE, OPUS_CHANNELS).unwrap();
 
         let mut heard = Vec::new();
@@ -163,6 +176,79 @@ mod tests {
             assert!(*p > 50.0 * unrelated, "{f} Hz speaker missing: {p} vs background {unrelated}");
             assert!(loudest / p < 4.0, "{f} Hz speaker drowned out: {p} vs loudest {loudest}");
         }
+    }
+
+    /// Music-like test signal: a chord with harmonics up to ~12 kHz, a little vibrato and noise.
+    fn music(len: usize) -> Vec<f32> {
+        let mut seed = 12345u32;
+        (0..len)
+            .map(|i| {
+                let t = i as f64 / SAMPLE_RATE as f64;
+                let mut x = 0.0;
+                for (k, base) in [220.0, 277.18, 329.63, 440.0].iter().enumerate() {
+                    for h in 1..=24 {
+                        let f = base * h as f64 * (1.0 + 0.002 * (2.0 * std::f64::consts::PI * 5.0 * t + k as f64).sin());
+                        if f < 15000.0 {
+                            x += (2.0 * std::f64::consts::PI * f * t + h as f64).sin() / (h as f64);
+                        }
+                    }
+                }
+                seed = seed.wrapping_mul(1103515245).wrapping_add(12345);
+                x * 0.08 + ((seed >> 16) as f64 / 65536.0 - 0.5) * 0.02
+            })
+            .map(|x| x as f32)
+            .collect()
+    }
+
+    /// SNR (dB) of `out` against `reference`, at the best alignment (codecs add delay).
+    fn snr_db(reference: &[f32], out: &[f32]) -> f64 {
+        let skip = 4800;
+        let n = reference.len() - skip - 2000;
+        let mut best = f64::MIN;
+        for lag in 0..1500 {
+            let (mut sig, mut err) = (0.0f64, 0.0f64);
+            for i in skip..skip + n {
+                let r = reference[i] as f64;
+                let o = out[i + lag] as f64;
+                sig += r * r;
+                err += (r - o) * (r - o);
+            }
+            best = best.max(10.0 * (sig / err).log10());
+        }
+        best
+    }
+
+    /// One music bot through the whole Discord -> Minecraft chain: the bot's own Opus encode (music bots use
+    /// 128 kbps), songbird's decode, our re-encode with `bridge`, and Simple Voice Chat's decode.
+    fn music_through(bridge: &mut Encoder) -> f64 {
+        let frames = 150;
+        let src = music(RAW_AUDIO_SIZE * frames);
+        let mut bot = Encoder::new(SAMPLE_RATE, OPUS_CHANNELS, Application::Audio).unwrap();
+        bot.set_bitrate(opus2::Bitrate::Bits(128_000)).unwrap();
+        let mut songbird = Decoder::new(SAMPLE_RATE, OPUS_CHANNELS).unwrap();
+        let mut svc = Decoder::new(SAMPLE_RATE, OPUS_CHANNELS).unwrap();
+        let mut out = Vec::new();
+        for frame in src.chunks(RAW_AUDIO_SIZE) {
+            let pcm: Vec<i16> = frame.iter().map(|x| (x * 32767.0) as i16).collect();
+            let p = bot.encode_vec(&pcm, MAX_OPUS_PACKET).unwrap();
+            let mut dec = vec![0i16; RAW_AUDIO_SIZE];
+            songbird.decode(&p, &mut dec, false).unwrap();
+            let p = encode_tick(bridge, [dec.as_slice()]).unwrap();
+            let mut heard = vec![0i16; RAW_AUDIO_SIZE];
+            svc.decode(&p, &mut heard, false).unwrap();
+            out.extend(heard.iter().map(|s| *s as f32 / 32767.0));
+        }
+        snr_db(&src, &out)
+    }
+
+    #[test]
+    fn music_comes_through_clearly() {
+        let mut old = Encoder::new(SAMPLE_RATE, OPUS_CHANNELS, Application::Voip).unwrap();
+        let old_snr = music_through(&mut old);
+        let new_snr = music_through(&mut new_encoder());
+        println!("music SNR: upstream VoIP encoder {old_snr:.1} dB, ours {new_snr:.1} dB");
+        assert!(new_snr > old_snr + 6.0, "ours {new_snr:.1} dB vs upstream {old_snr:.1} dB");
+        assert!(new_snr > 15.0, "music SNR only {new_snr:.1} dB");
     }
 
     #[test]

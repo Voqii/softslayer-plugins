@@ -1,7 +1,7 @@
 # SoftSlayer fork of Simple Voice Chat Discord Bridge
 
 Fork of [amsam0/voicechat-discord](https://gitlab.com/amsam0/voicechat-discord) 3.2.1 (MIT), branch `call-mode`.
-Version `3.2.1-call.4`. Only the Paper plugin is built (Fabric/NeoForge are left out of `settings.gradle.kts`).
+Version `3.2.1-call.5`. Only the Paper plugin is built (Fabric/NeoForge are left out of `settings.gradle.kts`).
 
 ## Why
 
@@ -61,6 +61,18 @@ voice channel. Upstream can't do that well:
    **call.4:** with `enable-query=true` the query listener holds UDP on the server port (production does, for the
    status bot), so the default port is taken and the random fallback fails the same way. Joining now warns in the
    console, and the error says which port is taken and to set `udp_port` to a free assigned port.
+6. **Audio quality (call.5).** Two problems heard on the first live call:
+   - *Clicking in Discord while a Minecraft player talks (a few times a second).* Songbird reads the Minecraft mix
+     through symphonia's `MediaSourceStream`, which asks for 1-2 KB at first and, every time its 64 KB ring buffer
+     wraps (~every 340 ms of audio), only for the bytes left before the end. Upstream's `SendersAudioSource::read`
+     wrote a whole 3840-byte frame per call and silently dropped what didn't fit, cutting a chunk out of the audio
+     at every wrap. Now the rest of the frame is kept for the next read. On top of that, each Minecraft sender gets a
+     small jitter buffer (`discord_speak.rs`: starts after 3 frames = 60 ms, skips ahead if more than 10 pile up,
+     2 ms fades when audio stops or restarts) so packets that arrive bunched don't leave gaps mid-word.
+   - *Music bots (Flavibot etc.) turned to mush for SVC players.* Discord audio was re-encoded for SVC with Opus's
+     VoIP profile at the default bitrate (speech-tuned). Now the general-audio profile at 96 kbps
+     (`discord_receive::new_encoder`, 240-byte packets). Measured on a synthetic music signal through the whole
+     chain (bot's 128 kbps encode -> songbird decode -> our encode -> SVC decode): 10.1 dB -> 20.8 dB SNR.
 
 Config:
 
@@ -113,7 +125,7 @@ Run all of these after any change:
 
 | What | How | Covers |
 |---|---|---|
-| Rust | `cargo test --release` in `core/` (same container) | mixing: 2 and 3 people at once come through balanced after a real Opus round trip, silence sends nothing, clipping, odd frame sizes. Mutation-checked: putting upstream's "first speaker only" back fails 4 of 6. |
+| Rust | `cargo test --release` in `core/` (same container) | mixing: 2 and 3 people at once come through balanced after a real Opus round trip, silence sends nothing, clipping, odd frame sizes. Mutation-checked: putting upstream's "first speaker only" back fails 4 of 6. Minecraft -> Discord (`discord_speak`, driven through the real RawAdapter + symphonia `MediaSourceStream` + `RawReader` like songbird's mixer): steady audio is bit-exact and click-free across many ring-buffer wraps, jittery packet timing has no gaps, stopping mid-word fades, delay can't keep growing, odd-sized reads lose nothing. Each safeguard mutation-checked (upstream read fails 4 of 5; no prebuffer, no fade, no skip-ahead each fail one). Music SNR through the full Discord -> SVC chain must beat the old VoIP encoder by 6 dB. 13 tests. |
 | Java | `./gradlew :core:test` | `CallSessionTest` (call lifecycle against a fake Discord + mocked SVC API: joining, connect failures, hanging up mid-connect, audio routing, mute/cancel, isolation bypass, resets), `CallRequestsTest` (asking, let in / deny / no answer, only the first answer counts, cooldowns, remove, stale buttons, cancelling before and after posting, nobody in the channel, no mod, nickname, approval off, Markdown/mention escaping) and `BotConfigTest`. Mutation-checked: skipping approval fails 14 tests. |
 | End to end, no Discord | `ss-build/e2e/run-all.sh <data dir> <gradle cache>` | Throwaway offline Purpur 26.3 + real SVC 2.6.21 + the jar, driven by `svc-client.js`, a headless SVC client (real handshake, AES-GCM UDP, Opus). `no-discord.test.js`: permission, no-mod refusal, names, bad token. `loopback.test.js`: a test-only plugin stands in for Discord (voice and the channel's chat; `/loopback-answer let in\|deny\|remove` clicks as someone in the channel), checking the whole request flow through real commands, mic → call → every participant, outsiders hear nothing, isolated groups, flush, hangup, Remove, quitting, rejoining. |
 | End to end, real Discord | `VC_ID=… BRIDGE_TOKEN=… SPEAKER1_TOKEN=… SPEAKER2_TOKEN=… ss-build/e2e/run-discord.sh <data dir>` | With approval on: bots in the channel don't count, so nothing is posted. Then (config switched to `approval: false` + `/dvc reloadconfig`): two test bots talk at once, and the game must hear both; the game talks and Discord must hear it; the join notice and nickname appear and are undone at hangup; the bot leaves. Needs a test Discord server with three bot apps. Bots can't click buttons, so Let in / Deny / Remove by a real person is only covered by the loopback test. |
