@@ -27,9 +27,9 @@ copying the stack, and each player is checked at most once per tick.
 
 Needs WorldGuard 7 (WorldEdit) on the server. No ProtocolLib or PacketEvents.
 
-## Status (2026-11-12)
+## Status (2026-11-29)
 
-On production (1.0.0; 1.0.1 is the performance fix). Bot-tested on a throwaway Purpur 26.3 server with WorldGuard 7.0.20,
+On production: 1.0.1 since the 2026-11-24 restart (a profile that day showed it at 0.05 ms per tick, down from 0.26). Bot-tested on a throwaway Purpur 26.3 server with WorldGuard 7.0.20,
 WorldGuardExtraFlags 4.2.4, Multiverse-Core and -Inventories, and LuckPerms: strip and restore in an arena and in a
 world-wide parkour region, other enchantments kept, world inventories untouched, bypass works. The action-bar message
 isn't verifiable with a scripted client.

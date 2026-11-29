@@ -40,5 +40,4 @@ Paper/Purpur 26.3, no other plugin needed.
 ## Status
 
 1.0.1 fixes the 5-second "Waiting for server response" screen after leaving the menu with a button. Tested with
-a scripted bot client (`tools/mc-dialog-probe` in softslayer-plugins) and installed on the dev server; not yet on
-production.
+a scripted bot client (`tools/mc-dialog-probe` in softslayer-plugins) and installed on the dev server. On production (1.0.1, seen 2026-11-23).

@@ -17,8 +17,8 @@ visual: it can't change speed or handling, since boats are simulated by the clie
 
     docker run --rm -u $(id -u):$(id -g) -v "$PWD":/w -w /w maven:3.9-eclipse-temurin-25 mvn -q -B -Dmaven.repo.local=/w/.m2 package
 
-## Status (2026-11-12)
+## Status (2026-11-29)
 
 `test/run.js` (14 checks, with the small `test/probe` helper plugin that drives a boat by teleporting it) passes on a
 throwaway Purpur 26.3 server; it's on the dev server. Not verified with a real client: the offset behind and above the
-boat may need tuning. TimingSystem hides other boats during a race, but the particles would still show. Not on production.
+boat may need tuning. TimingSystem hides other boats during a race, but the particles would still show. On production (1.0.0, seen 2026-11-23).
