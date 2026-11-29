@@ -1,5 +1,5 @@
 From a224ca2a738e3afb66d4d297aaa3a81182d5f2f6 Mon Sep 17 00:00:00 2001
-From: Voqii <codylepine4@gmail.com>
+From: Voqii <voqii@users.noreply.github.com>
 Date: Wed, 11 Nov 2026 06:21:27 +0000
 Subject: [PATCH 2/3] 3.5-voqii.6: one-shot setup-commands.txt (runs once after
  startup, then renames itself)

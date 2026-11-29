@@ -1,5 +1,5 @@
 From 9d6f27fff8cd55686d6b9063975a6718ab1d612f Mon Sep 17 00:00:00 2001
-From: Voqii <codylepine4@gmail.com>
+From: Voqii <voqii@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 15:44:12 +0000
 Subject: [PATCH] 2.3.18-voqii: arena can be limited to WorldGuard regions;
  JoinCommands/LeaveCommands

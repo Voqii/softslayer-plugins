@@ -1,5 +1,5 @@
 From e37e9fde756b7278d1c1663fb47957332505994d Mon Sep 17 00:00:00 2001
-From: Voqii <codylepine4@gmail.com>
+From: Voqii <voqii@users.noreply.github.com>
 Date: Fri, 30 Oct 2026 19:08:05 +0000
 Subject: [PATCH 3/3] 3.5-voqii.3: no reset for a stale BoatUtils mode at the
  start of a run
