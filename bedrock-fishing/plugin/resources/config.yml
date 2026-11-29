@@ -1,0 +1,10 @@
+# BedrockFishing: CustomFishing minigame bars for Bedrock players (Geyser + Floodgate).
+# Needs the SlayerShoals Bedrock pack in plugins/Geyser-Spigot/packs/. Nothing to set up.
+
+# Most minigame frames sent to a Bedrock player per second (newest wins, the rest are skipped). Bedrock can't keep
+# up with fast games (accurate click sends up to 150 a second), so without this the pointer lags behind and the game
+# is easier than on Java. 20 = once per game tick. 0 = no limit.
+max-frames-per-second: 20
+
+# Testing only: Java players listed here get the Bedrock version of the bars too (they'll see boxes).
+treat-as-bedrock: []

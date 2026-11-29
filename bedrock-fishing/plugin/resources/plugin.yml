@@ -1,0 +1,6 @@
+name: BedrockFishing
+version: '1.2.0'
+main: dev.voqii.bedrockfishing.BedrockFishing
+api-version: '1.21'
+description: CustomFishing minigame bars for Bedrock (Geyser) players
+softdepend: [floodgate, Geyser-Spigot, CustomFishing]
