@@ -1,0 +1,13 @@
+# ChatClock: hover a chat message (anywhere except a player name, which keeps its own hover)
+# to see when it was sent. Everyone sees UTC until they pick a timezone with /clock.
+
+# Date/time patterns (Java DateTimeFormatter). Players switch between them with /clock 12h or /clock 24h.
+format-12h: "EEE MMM d, h:mm a"
+format-24h: "EEE MMM d, HH:mm"
+# Which one new players get.
+default-24h: false
+
+# Hover text. {time} = the formatted time, {zone} = the timezone's name.
+hover:
+  - "&7Sent &f{time} &7{zone}"
+  - "&8/clock to change your timezone"

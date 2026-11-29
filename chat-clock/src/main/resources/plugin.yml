@@ -1,0 +1,13 @@
+name: ChatClock
+version: '${project.version}'
+main: com.voqii.chatclock.ChatClock
+api-version: '1.21'
+description: Hover any chat message to see when it was sent, in UTC or your own timezone.
+commands:
+  clock:
+    description: Pick the timezone chat timestamps show in
+    usage: /clock [timezone|utc|12h|24h]
+    permission: chatclock.use
+permissions:
+  chatclock.use:
+    default: true

@@ -1,0 +1,30 @@
+const mineflayer = require('mineflayer');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mk = name => {
+  const b = mineflayer.createBot({ host: process.argv[2], port: 25565, username: name, version: '26.1', auth: 'offline', physicsEnabled: false });
+  const w = b._client.write.bind(b._client); b._client.write = (n, d) => { if (/^(position|position_look|look|flying|player_input|move_player)/.test(n)) return; return w(n, d); };
+  b.raw = []; b._client.on('packet', (d, m) => { if (/chat/.test(m.name)) b.raw.push(JSON.stringify(d)); });
+  return new Promise(r => b.once('spawn', () => r(b)));
+};
+const now = new Date();
+const fmt = (tz, h12) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: h12 }).format(now);
+const grab = s => (s.match(/Sent[^"]{0,4}"?[^]{0,200}?(time|UTC[^"]*)/g) || []);
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+(async () => {
+  const a = await mk('P1'); await sleep(1500); const o = await mk('P2'); await sleep(1500);
+  a.chat('/clock saskatchewan'); await sleep(800);
+  a.raw.length = 0; o.raw.length = 0;
+  o.chat('hey P1 how are you'); await sleep(2500);
+  const A = a.raw.join('\n'), O = o.raw.join('\n');
+  console.log('P1 sees:', A.slice(0, 1600)); console.log('---');
+  ok(/Saskatchewan time/.test(A), 'P1 hover says Saskatchewan time');
+  ok(A.includes(fmt('America/Regina', true).replace(' ', '\\u202f')) || A.includes(fmt('America/Regina', true)), 'P1 time = ' + fmt('America/Regina', true));
+  ok(/UTC/.test(O) && !/Saskatchewan/.test(O), 'P2 hover says UTC');
+  ok(O.includes(fmt('UTC', true)), 'P2 time = ' + fmt('UTC', true) + ' UTC');
+  ok(/World:/.test(A) && /World:/.test(O), 'IC name hover still there');
+  o.chat('/clock 24h'); await sleep(500); o.chat('/clock -6'); await sleep(800);
+  o.raw.length = 0; a.chat('second message'); await sleep(2000);
+  const O2 = o.raw.join('\n');
+  ok(/UTC-06:00/.test(O2) && O2.includes(fmt('America/Regina', false).padStart(5, '0')), 'P2 24h + fixed -6: ' + fmt('America/Regina', false));
+  console.log(fails ? `${fails} FAILED` : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();
