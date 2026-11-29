@@ -1,0 +1,15 @@
+name: FishingBag
+version: '1.0.0'
+main: dev.voqii.fishingbag.FishingBag
+api-version: '26.3'
+depend: [CustomFishing]
+description: CustomFishing bag with Fish / Tackle Box / Rods tabs and rod progression; rods only exist in the fishing world.
+commands:
+  tacklebox:
+    description: Open the Tackle Box tab of your fishing bag
+  fishingbagadmin:
+    aliases: [fbadmin]
+    description: FishingBag admin (reload, unlock, reset)
+    permission: fishingbag.admin
+permissions:
+  fishingbag.admin: {default: op}
