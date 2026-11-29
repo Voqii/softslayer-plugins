@@ -1,0 +1,124 @@
+# VPNGate - new accounts must join ONCE from a real (non-VPN, non-hosting) connection.
+# After that one real join they can use a VPN freely. This means every alt shows its real IP at least once,
+# so LiteBans IP bans and /alts catch ban evaders even if they normally hide behind a VPN.
+#
+# Network lookups are done offline from the bundled DB-IP Lite database (IP data by DB-IP, db-ip.com, CC BY 4.0).
+
+# Message shown to a blocked account in prelogin mode (and if the kick-command ever fails in kick mode).
+kick-message: |-
+  &cVPN or proxy detected
+  &7New accounts need to join &fonce&7 without a VPN so we can verify you.
+  &7Turn it off for this first join. After that you can use your VPN again.
+
+# How a blocked account is stopped:
+#   kick     - they get through for a moment and are then silently kicked with kick-command (LiteBans), the same way
+#              AcceptTheRules kicks people who deny the rules. Staff with LiteBans notify perms see
+#              "[Silent] <name> was kicked by Console for <kick-reason>", and it shows in /history.
+#   prelogin - refused before they ever join (kick-message), only vpngate.notify staff get an alert.
+block-mode: kick
+
+# Command run from console in kick mode. %player% and %reason% are filled in.
+kick-command: 'litebans:kick -s %player% %reason%'
+
+# Reason used by kick-command. The player sees it as "Kicked by Console: <reason>", staff see it in the silent alert.
+kick-reason: 'VPN detected - new accounts must join once WITHOUT a VPN. Turn it off for this first join, then you can use it again.'
+
+# Accounts that had already played here before VPNGate was installed are let in on a VPN without verifying.
+# Use /vpngate require <player> to take this away from a specific account.
+grandfather-existing-players: true
+
+# Also message staff (vpngate.notify) every time a verified/grandfathered player joins through a VPN.
+# Blocked joins are always announced.
+notify-vpn-joins: false
+
+# Write every join to plugins/VPNGate/joins.csv (time, name, uuid, ip, network, vpn/real, result).
+log-joins: true
+
+# Download the new monthly database from db-ip.com automatically (checked once a day, keeps the old one on failure).
+auto-update-database: true
+
+# A network whose owner name matches any of these (case-insensitive regex) counts as VPN/hosting.
+vpn-network-keywords:
+  - 'vpn'
+  - 'proxy'
+  - 'hosting'
+  - '\bhost'
+  - 'cloud'
+  - 'data ?cent(er|re)'
+  - '\bvps\b'
+  - 'server'
+  - 'colo(cation)?\b'
+  - 'datacamp'
+  - 'cdn77'
+  - 'datapacket'
+  - 'm247'
+  - 'proton'
+  - 'mullvad'
+  - 'nord ?security|tefincom'
+  - 'surfshark'
+  - 'express ?vpn'
+  - 'private internet access'
+  - 'cyberghost'
+  - 'ipvanish'
+  - 'windscribe'
+  - 'hide\.me'
+  - 'digitalocean'
+  - 'linode|akamai'
+  - 'amazon'
+  - 'google llc'
+  - 'microsoft'
+  - 'oracle'
+  - '\bovh'
+  - 'hetzner'
+  - 'contabo'
+  - 'vultr|choopa|constant company'
+  - 'leaseweb'
+  - 'scaleway'
+  - 'worldstream'
+  - 'nforce'
+  - 'pfcloud'
+  - 'techties'
+  - '\bi3d'
+  - 'g-?core'
+  - 'zenlayer'
+  - 'psychz'
+  - 'quadranet'
+  - 'colocrossing'
+  - 'frantech|buyvm|ponynet'
+  - 'clouvider'
+  - 'packethub'
+  - 'creanova'
+  - 'uk-?2 limited'
+  - 'netcup'
+  - 'ionos'
+  - 'alibaba|aliyun'
+  - 'tencent'
+  - 'kamatera'
+  - 'latitude\.sh|maxihost'
+  - 'performive'
+  - 'tzulo'
+  - 'global layer'
+  - 'limestone networks'
+  - 'tp global'
+  - 'itp-solutions'
+
+# Network numbers (ASNs) that always count as VPN/hosting, whatever their name.
+# These are the VPN networks seen in SoftSlayer's own logs.
+vpn-asns:
+  - 212238   # Datacamp Limited (used by many VPN providers)
+  - 9009     # M247 Europe
+  - 199218   # Proton AG
+  - 13213    # UK-2 Limited
+  - 49981    # WorldStream
+  - 43350    # NForce Entertainment
+  - 51396    # Pfcloud
+  - 197170   # TechTies
+
+# Network numbers that never count as VPN even if their name matches a keyword (residential ISPs / transit).
+allow-asns:
+  - 16591    # Google Fiber
+  - 174      # Cogent
+
+# Extra IP ranges to treat as VPN (CIDR, e.g. 203.0.113.0/24), and ranges that are always allowed.
+extra-vpn-ranges: []
+allow-ranges: []

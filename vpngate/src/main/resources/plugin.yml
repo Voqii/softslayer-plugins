@@ -1,0 +1,22 @@
+name: VPNGate
+version: ${project.version}
+main: com.voqii.vpngate.VPNGate
+api-version: '1.21'
+folia-supported: true
+description: New accounts must join once without a VPN/proxy before they can use one. IP data by DB-IP (db-ip.com, CC BY 4.0).
+author: voqii
+commands:
+  vpngate:
+    description: VPNGate staff commands
+    permission: vpngate.admin
+    aliases: [vpng]
+permissions:
+  vpngate.admin:
+    description: Use /vpngate
+    default: op
+  vpngate.notify:
+    description: See alerts when a new account is blocked for using a VPN
+    default: op
+  vpngate.seeips:
+    description: See players' real IP addresses in /vpngate check
+    default: op
