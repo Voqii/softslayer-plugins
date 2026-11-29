@@ -1,4 +1,4 @@
-module.paths.push('/home/voqii/mc-dialog-probe/node_modules');
+module.paths.push(require('path').join(__dirname, '../../tools/mc-dialog-probe/node_modules'));
 const mineflayer = require('mineflayer'); const { execFileSync } = require('child_process');
 const rcon = c => execFileSync('docker', ['exec', 'fish-bot', 'rcon-cli', '--', ...c.split(' ')]).toString().replace(/\x1b\[[0-9;]*m/g, '').trim();
 const b = mineflayer.createBot({ host: process.argv[2] || '127.0.0.1', username: 'Probe1', version: '26.1', auth: 'offline', physicsEnabled: false });

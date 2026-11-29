@@ -1,5 +1,5 @@
 // FishingBag bot test against the offline clone (fish-bot). node fb.js <host>
-module.paths.push('/home/voqii/mc-dialog-probe/node_modules');
+module.paths.push(require('path').join(__dirname, '../../tools/mc-dialog-probe/node_modules'));
 const mineflayer = require('mineflayer'); const { execFileSync } = require('child_process');
 const rcon = c => execFileSync('docker', ['exec', 'fish-bot', 'rcon-cli', '--', ...c.split(' ')]).toString().replace(/\x1b\[[0-9;]*m/g, '').trim();
 const sleep = ms => new Promise(r => setTimeout(r, ms));

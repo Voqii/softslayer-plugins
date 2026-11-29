@@ -9,7 +9,7 @@ DDR_VERSION=1.1.0
 DINO_VERSION=1.1.0
 cd "$(dirname "$0")"
 CF_JAR=${CF_JAR:-$HOME/cf-ddr/cf-src/target/CustomFishing-2.3.28.jar}
-LIBS=${LIBS:-/mnt/toshiba/.mcwork/fish-test/data/libraries}
+LIBS=${LIBS:?set LIBS to a Paper/Purpur 26.3 server libraries/ folder}
 rm -rf build && mkdir -p build/ddr build/dino
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/src -v "$CF_JAR":/deps/cf.jar:ro -v "$LIBS":/deps/libs:ro -w /src \
   -e DDR_VERSION="$DDR_VERSION" -e DINO_VERSION="$DINO_VERSION" \

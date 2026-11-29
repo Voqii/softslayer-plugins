@@ -1,7 +1,7 @@
 #!/bin/sh
 # Throwaway offline Purpur 26.3 + SVC 2.6.25 + Via + VCModerate for the e2e test. server.sh start|stop
 set -eu
-NAME=vcmod-e2e; DATA=/mnt/toshiba/.mcwork/vcmod-e2e
+NAME=vcmod-e2e; DATA=${DATA:-/tmp/vcmod-e2e}
 E2E=$HOME/vcd-call/ss-build/e2e
 case "$1" in
 start)

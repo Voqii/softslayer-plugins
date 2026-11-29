@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 V=$(grep "^version" resources/plugin.yml | tr -d "' " | cut -d: -f2)
-LIBS=${LIBS:-/mnt/toshiba/.mcwork/fish-test/data/libraries}
+LIBS=${LIBS:?set LIBS to a Paper/Purpur 26.3 server libraries/ folder}
 rm -rf build && mkdir -p build/classes
 cp ../build/table.json build/classes/
 docker run --rm --memory 2g -u "$(id -u):$(id -g)" -v "$PWD":/src -v "$LIBS":/deps/libs:ro -w /src eclipse-temurin:25-jdk sh -c "
