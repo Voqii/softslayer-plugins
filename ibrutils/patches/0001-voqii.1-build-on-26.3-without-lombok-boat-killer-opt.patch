@@ -1,0 +1,254 @@
+From 8167593d9381b7bcc8ce66e65d1fd51ea8fb5838 Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 20:51:17 +0000
+Subject: [PATCH] voqii.1: build on 26.3 without lombok, boat-killer opt-in
+ (off), rods non-persistent, togglerods perms
+
+---
+ .gitignore                                    |  2 +
+ pom.xml                                       | 72 +++----------------
+ .../com/github/M2B5/ibrUtils/IbrUtils.java    | 20 ++++--
+ .../M2B5/ibrUtils/LightningRodListener.java   |  3 +-
+ .../M2B5/ibrUtils/LightningRodManager.java    |  6 +-
+ src/main/resources/config.yml                 |  9 +++
+ src/main/resources/plugin.yml                 | 10 ++-
+ 7 files changed, 52 insertions(+), 70 deletions(-)
+ create mode 100644 src/main/resources/config.yml
+
+diff --git a/.gitignore b/.gitignore
+index 4788b4b..ecd28a4 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -111,3 +111,5 @@ buildNumber.properties
+ 
+ # Common working directory
+ run/
++lib/
++target/
+diff --git a/pom.xml b/pom.xml
+index 906488d..5e7af21 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -1,78 +1,28 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+-<project xmlns="http://maven.apache.org/POM/4.0.0"
+-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
++<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+     <modelVersion>4.0.0</modelVersion>
+-
+     <groupId>com.github.M2B5</groupId>
+     <artifactId>IbrUtils</artifactId>
+-    <version>1.0.0</version>
+-    <packaging>jar</packaging>
+-
+-    <name>IbrUtils</name>
+-
++    <version>1.0.0-voqii.1</version>
+     <properties>
+-        <java.version>21</java.version>
++        <maven.compiler.release>21</maven.compiler.release>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+     </properties>
+-
+-    <build>
+-        <defaultGoal>clean package</defaultGoal>
+-        <plugins>
+-            <plugin>
+-                <groupId>org.apache.maven.plugins</groupId>
+-                <artifactId>maven-compiler-plugin</artifactId>
+-                <version>3.13.0</version>
+-                <configuration>
+-                    <source>${java.version}</source>
+-                    <target>${java.version}</target>
+-                </configuration>
+-            </plugin>
+-            <plugin>
+-                <groupId>org.apache.maven.plugins</groupId>
+-                <artifactId>maven-shade-plugin</artifactId>
+-                <version>3.5.3</version>
+-                <executions>
+-                    <execution>
+-                        <phase>package</phase>
+-                        <goals>
+-                            <goal>shade</goal>
+-                        </goals>
+-                    </execution>
+-                </executions>
+-            </plugin>
+-        </plugins>
+-        <resources>
+-            <resource>
+-                <directory>src/main/resources</directory>
+-                <filtering>true</filtering>
+-            </resource>
+-        </resources>
+-    </build>
+-
+     <repositories>
+-        <repository>
+-            <id>papermc-repo</id>
+-            <url>https://repo.papermc.io/repository/maven-public/</url>
+-        </repository>
+-        <repository>
+-            <id>jitpack.io</id>
+-            <url>https://www.jitpack.io</url>
+-        </repository>
++        <repository><id>papermc</id><url>https://repo.papermc.io/repository/maven-public/</url></repository>
+     </repositories>
+-
+     <dependencies>
+         <dependency>
+-            <groupId>io.papermc.paper</groupId>
+-            <artifactId>paper-api</artifactId>
+-            <version>1.21.4-R0.1-SNAPSHOT</version>
+-            <scope>provided</scope>
++            <groupId>io.papermc.paper</groupId><artifactId>paper-api</artifactId>
++            <version>26.3.build.181-stable</version><scope>provided</scope>
+         </dependency>
+         <dependency>
+-            <groupId>com.github.FrostHexABG</groupId>
+-            <artifactId>TimingSystem</artifactId>
+-            <version>3.3</version>
+-            <scope>provided</scope>
++            <groupId>me.makkuusen</groupId><artifactId>TimingSystem</artifactId><version>local</version>
++            <scope>system</scope><systemPath>${project.basedir}/lib/TimingSystem.jar</systemPath>
+         </dependency>
+     </dependencies>
++    <build>
++        <finalName>IbrUtils-${project.version}</finalName>
++    </build>
+ </project>
+diff --git a/src/main/java/com/github/M2B5/ibrUtils/IbrUtils.java b/src/main/java/com/github/M2B5/ibrUtils/IbrUtils.java
+index a222189..cd61681 100644
+--- a/src/main/java/com/github/M2B5/ibrUtils/IbrUtils.java
++++ b/src/main/java/com/github/M2B5/ibrUtils/IbrUtils.java
+@@ -1,28 +1,38 @@
+ package com.github.M2B5.ibrUtils;
+ 
+-import lombok.Getter;
+ import org.bukkit.plugin.java.JavaPlugin;
+ 
+ public final class IbrUtils extends JavaPlugin {
+ 
+-    @Getter
+     private static IbrUtils instance;
++    private LightningRodListener rods;
++
++    public static IbrUtils getInstance() {
++        return instance;
++    }
+ 
+     @Override
+     public void onEnable() {
+         instance = this;
++        saveDefaultConfig();
+         registerEvents();
+         registerCommands();
+     }
+ 
+     @Override
+     public void onDisable() {
+-        // Plugin shutdown logic
++        if (rods != null) rods.removeAllRods();
+     }
+ 
+     private void registerEvents() {
+-        getServer().getPluginManager().registerEvents(new BoatKiller(), this);
+-        getServer().getPluginManager().registerEvents(new LightningRodListener(), this);
++        // voqii: BoatKiller deletes EVERY boat without a player (chest boats + items included) in any chunk a player loads.
++        // Off unless boat-killer.enabled is true in config.yml.
++        if (getConfig().getBoolean("boat-killer.enabled", false)) {
++            getServer().getPluginManager().registerEvents(new BoatKiller(), this);
++            getLogger().warning("boat-killer is ON: empty boats are deleted when chunks load");
++        }
++        rods = new LightningRodListener();
++        getServer().getPluginManager().registerEvents(rods, this);
+     }
+ 
+     private void registerCommands() {
+diff --git a/src/main/java/com/github/M2B5/ibrUtils/LightningRodListener.java b/src/main/java/com/github/M2B5/ibrUtils/LightningRodListener.java
+index 16e62b4..05154e5 100644
+--- a/src/main/java/com/github/M2B5/ibrUtils/LightningRodListener.java
++++ b/src/main/java/com/github/M2B5/ibrUtils/LightningRodListener.java
+@@ -113,6 +113,7 @@ public class LightningRodListener implements Listener {
+             entity.setInvulnerable(true);
+             entity.setSilent(true);
+             entity.setGravity(false);
++            entity.setPersistent(false); // voqii: never saved, so a crash can't leave rods in the world
+             entity.setItemStack(new ItemStack(Material.LIGHTNING_ROD));
+             entity.setTransformation(FLIPPED_ROD);
+             entity.getPersistentDataContainer().set(
+@@ -154,7 +155,7 @@ public class LightningRodListener implements Listener {
+         }
+     }
+ 
+-    private void removeAllRods() {
++    void removeAllRods() {
+         for (ItemDisplay rod : playerRods.values()) {
+             if (rod != null && rod.isValid()) {
+                 rod.remove();
+diff --git a/src/main/java/com/github/M2B5/ibrUtils/LightningRodManager.java b/src/main/java/com/github/M2B5/ibrUtils/LightningRodManager.java
+index c67e9f3..7692dee 100644
+--- a/src/main/java/com/github/M2B5/ibrUtils/LightningRodManager.java
++++ b/src/main/java/com/github/M2B5/ibrUtils/LightningRodManager.java
+@@ -1,14 +1,16 @@
+ package com.github.M2B5.ibrUtils;
+ 
+-import lombok.Getter;
+ import java.util.HashMap;
+ import java.util.Map;
+ import java.util.UUID;
+ 
+ public class LightningRodManager {
+ 
+-    @Getter
+     private static boolean lightningRodsEnabled = true;
++
++    public static boolean isLightningRodsEnabled() {
++        return lightningRodsEnabled;
++    }
+     
+     private static final Map<UUID, Boolean> playerToggles = new HashMap<>();
+ 
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+new file mode 100644
+index 0000000..9993f95
+--- /dev/null
++++ b/src/main/resources/config.yml
+@@ -0,0 +1,9 @@
++# IbrUtils (voqii build)
++# The lightning rods need no setup: during a TimingSystem heat each driver gets a rod at their
++# SERVER-side boat position, shown only to drivers in the same heat. /togglerods (personal),
++# /togglerods global (admin).
++
++boat-killer:
++  # Upstream deletes every boat with no player in it, on every world, whenever a player loads the chunk.
++  # That includes parked boats and chest boats with their items. Leave this off on a survival server.
++  enabled: false
+diff --git a/src/main/resources/plugin.yml b/src/main/resources/plugin.yml
+index aa9d9d1..163f795 100644
+--- a/src/main/resources/plugin.yml
++++ b/src/main/resources/plugin.yml
+@@ -1,5 +1,5 @@
+ name: IbrUtils
+-version: '1.0.0'
++version: '1.0.0-voqii.1'
+ main: com.github.M2B5.ibrUtils.IbrUtils
+ api-version: '1.21'
+ 
+@@ -8,3 +8,11 @@ depend: [TimingSystem]
+ commands:
+   togglerods:
+     permission: ibrutils.togglerods
++
++permissions:
++  ibrutils.togglerods:
++    description: Hide/show the lightning rods for yourself (/togglerods)
++    default: true
++  ibrutils.togglerods.global:
++    description: Turn the rods off/on for everyone (/togglerods global)
++    default: op
+-- 
+2.43.0
+
