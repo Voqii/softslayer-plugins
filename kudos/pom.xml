@@ -6,7 +6,7 @@
 
     <groupId>de.urbance</groupId>
     <artifactId>Kudos</artifactId>
-    <version>7.1.1-voqii</version>
+    <version>7.1.2-voqii</version>
     <packaging>jar</packaging>
 
     <name>Kudos</name>

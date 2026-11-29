@@ -1,7 +1,7 @@
-# Kudos 7.1.1-voqii (SoftSlayer fork)
+# Kudos 7.1.2-voqii (SoftSlayer fork)
 
 Fork of [Urbance/Kudos](https://codeberg.org/Urbance/Kudos) 7.1.0 (GPL-3). Upstream moved from GitHub to Codeberg in
-February 2026. The code here is upstream tag `7.1.0` plus two commits, squashed in. `README.md` is still upstream's.
+February 2026. The code here is upstream tag `7.1.0` plus three commits, squashed in. `README.md` is still upstream's.
 
 ## Why it exists
 
@@ -39,22 +39,29 @@ Kudos's own award and `/kudos` messages still query the database directly, so th
 suggested to normal players. Staff who can see vanished players (EssentialsX `essentials.vanish.see`) still get
 everyone. Tested on a throwaway 26.3 server with bot players; 7.1.0 suggested the vanished player there.
 
+## 7.1.2-voqii: vanished players, for real
+
+7.1.1 only cleaned up tab completion: `/kudo <name>` still found the target with `Bukkit.getPlayer`, which matches vanished
+players and also takes name prefixes. Now the target has to be someone the sender can see. An exact name that belongs to a
+hidden player answers "not online" (it never falls through to a longer visible name, e.g. `Staff` to `Staff2`), otherwise
+the prefix match only looks at visible players. Bot-tested on a throwaway 26.3 server.
+
 ## Build
 
     docker run --rm -u $(id -u):$(id -g) -v "$PWD":/w -w /w maven:3.9-eclipse-temurin-25 \
       mvn -q -B -Dmaven.repo.local=/w/.m2 -DskipTests package
 
-Install `target/Kudos-7.1.0-voqii-shaded.jar`. The jar without `-shaded` is missing its bundled libraries.
+Install `target/Kudos-7.1.2-voqii-shaded.jar`. The jar without `-shaded` is missing its bundled libraries.
 
 ## Install
 
 Stop the server, delete the old `Kudos-*.jar`, put the new jar in under its new filename, start. The existing
 database and config work unchanged.
 
-## Status (2026-10-19)
+## Status (2026-11-29)
 
-Running on the dev server. Console tests pass: awards, clears, the top-1/2/3 placeholders, and 30 parallel
-placeholder requests with no database errors. Not yet on production and not yet tested with real players in chat.
+7.1.2-voqii is on production (seen in its plugin list on 2026-11-23). Console tests passed for the cache: awards, clears,
+the top-1/2/3 placeholders, and 30 parallel placeholder requests with no database errors.
 
 ## Upgrading to a new Minecraft version
 
