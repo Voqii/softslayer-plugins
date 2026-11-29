@@ -37,6 +37,8 @@ struct Sender {
     audio_buffer_rx: flume::Receiver<RawAudio>,
     decoder: Mutex<Decoder>,
     last_audio_received: Mutex<Option<Instant>>,
+    /// Jitter-buffer state for playing this sender into Discord (see `discord_speak`).
+    playout: Mutex<discord_speak::Playout>,
 }
 
 struct DiscordBot {
