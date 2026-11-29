@@ -1,0 +1,1158 @@
+menu_title: '&6&lBrimstone &8- &b&lRegular Fish &8(Page 3/4)'
+size: 54
+update_interval: 20
+items:
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0-53
+  home:
+    material: COMPASS
+    slot: 0
+    display_name: '&b&lMain Menu'
+    lore:
+    - '&7Return to category select.'
+    left_click_commands:
+    - '[openguimenu] fishdex_main'
+  switch_regular:
+    material: COD
+    slot: 1
+    display_name: '&b&lRegular Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_regular_1'
+  switch_silver:
+    material: IRON_NUGGET
+    slot: 2
+    display_name: '&7&lSilver Star Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_silver_1'
+  switch_golden:
+    material: GOLD_NUGGET
+    slot: 6
+    display_name: '&6&lGolden Star Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_golden_1'
+  switch_shiny:
+    material: PRISMARINE_CRYSTALS
+    slot: 7
+    display_name: '&d&lShiny Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_shiny_1'
+  category_info:
+    material: WRITABLE_BOOK
+    slot: 4
+    display_name: '&6&lBrimstone Bay &8- &b&lRegular Fish'
+    lore:
+    - '&7Menu: &ffishdex_brimstone_regular_3'
+    - '&7Left click the buttons below to change pages.'
+    - '&7Each fish tracks its own catch count'
+    - '&7and biggest size record.'
+    item_flags:
+    - HIDE_ATTRIBUTES
+  next_page:
+    material: ARROW
+    slot: 53
+    display_name: '&e&lNext Page'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_regular_4'
+  prev_page:
+    material: ARROW
+    slot: 45
+    display_name: '&e&lPrevious Page'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_regular_2'
+  close:
+    material: BARRIER
+    slot: 49
+    display_name: '&c&lClose'
+    left_click_commands:
+    - '[close]'
+  magma_jelly_caught:
+    material: COD
+    model_data: 60454
+    slot: 9
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#D00000M&#D92502a&#E34A03g&#EC7005m&#F69506a &#F69506J&#EC7005e&#E34A03l&#D92502l&#D00000y'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_magma_jelly%'
+    - '&7Biggest: &f%fishingstats_size-record_magma_jelly% cm'
+    - ''
+    - '&8ID: magma_jelly'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_magma_jelly%'
+          output: 'true'
+  magma_jelly_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 9
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  mahi_mahi_caught:
+    material: COD
+    model_data: 60690
+    slot: 10
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8M&#4AB1F8a&#5CA4F8h&#6F98F8i&#818CF8-&#6F98F8M&#5CA4F8a&#4AB1F8h&#38BDF8i'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_mahi_mahi%'
+    - '&7Biggest: &f%fishingstats_size-record_mahi_mahi% cm'
+    - ''
+    - '&8ID: mahi_mahi'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_mahi_mahi%'
+          output: 'true'
+  mahi_mahi_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 10
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  manta_ray_caught:
+    material: COD
+    model_data: 60382
+    slot: 11
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0M&#81E0D6a&#5ACCDCn&#34B8E3t&#0EA5E9a &#5ACCDCR&#81E0D6a&#A7F3D0y'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_manta_ray%'
+    - '&7Biggest: &f%fishingstats_size-record_manta_ray% cm'
+    - ''
+    - '&8ID: manta_ray'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_manta_ray%'
+          output: 'true'
+  manta_ray_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 11
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  mercat_caught:
+    material: COD
+    model_data: 60534
+    slot: 12
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#9D4EDDM&#8F88E5e&#82C2EEr&#82C2EEc&#8F88E5a&#9D4EDDt'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_mercat%'
+    - '&7Biggest: &f%fishingstats_size-record_mercat% cm'
+    - ''
+    - '&8ID: mercat'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_mercat%'
+          output: 'true'
+  mercat_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 12
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  midnight_squid_caught:
+    material: COD
+    model_data: 60390
+    slot: 13
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#C77DFFM&#D082F7i&#D887F0d&#E18CE8n&#E991E0i&#F296D9g&#FB9BD1h&#FB9BD1t &#E991E0S&#E18CE8q&#D887F0u&#D082F7i&#C77DFFd'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_midnight_squid%'
+    - '&7Biggest: &f%fishingstats_size-record_midnight_squid% cm'
+    - ''
+    - '&8ID: midnight_squid'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_midnight_squid%'
+          output: 'true'
+  midnight_squid_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 13
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  moltenjaw_caught:
+    material: COD
+    model_data: 60650
+    slot: 14
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF1E56M&#FF4251o&#FF654Cl&#FF8846t&#FFAC41e&#FF8846n&#FF654Cj&#FF4251a&#FF1E56w'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_moltenjaw%'
+    - '&7Biggest: &f%fishingstats_size-record_moltenjaw% cm'
+    - ''
+    - '&8ID: moltenjaw'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_moltenjaw%'
+          output: 'true'
+  moltenjaw_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 14
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  mooranha_caught:
+    material: COD
+    model_data: 60394
+    slot: 15
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFM&#C978F4o&#DE67E9o&#F457DEr&#F457DEa&#DE67E9n&#C978F4h&#B388FFa'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_mooranha%'
+    - '&7Biggest: &f%fishingstats_size-record_mooranha% cm'
+    - ''
+    - '&8ID: mooranha'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_mooranha%'
+          output: 'true'
+  mooranha_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 15
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  moray_eel_caught:
+    material: COD
+    model_data: 60654
+    slot: 16
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2M&#4CB9F1o&#42A6F0r&#3993EEa&#2F80EDy &#42A6F0E&#4CB9F1e&#56CCF2l'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_moray_eel%'
+    - '&7Biggest: &f%fishingstats_size-record_moray_eel% cm'
+    - ''
+    - '&8ID: moray_eel'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_moray_eel%'
+          output: 'true'
+  moray_eel_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 16
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  mud_shark_caught:
+    material: COD
+    model_data: 60398
+    slot: 17
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0M&#81E0D6u&#5ACCDCd &#0EA5E9S&#34B8E3h&#5ACCDCa&#81E0D6r&#A7F3D0k'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_mud_shark%'
+    - '&7Biggest: &f%fishingstats_size-record_mud_shark% cm'
+    - ''
+    - '&8ID: mud_shark'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_mud_shark%'
+          output: 'true'
+  mud_shark_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 17
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  mussel_caught:
+    material: COD
+    model_data: 60658
+    slot: 18
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2M&#46AEF0u&#378FEEs&#378FEEs&#46AEF0e&#56CCF2l'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_mussel%'
+    - '&7Biggest: &f%fishingstats_size-record_mussel% cm'
+    - ''
+    - '&8ID: mussel'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_mussel%'
+          output: 'true'
+  mussel_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 18
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  nami_fish_caught:
+    material: COD
+    model_data: 60402
+    slot: 19
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFN&#C67AF5a&#D96CECm&#EC5DE2i &#EC5DE2F&#D96CECi&#C67AF5s&#B388FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_nami_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_nami_fish% cm'
+    - ''
+    - '&8ID: nami_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_nami_fish%'
+          output: 'true'
+  nami_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 19
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  natsumi_fish_caught:
+    material: COD
+    model_data: 60406
+    slot: 20
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585N&#EB228Aa&#DF208Et&#D31D93s&#C71B97u&#BB189Cm&#BB189Ci &#D31D93F&#DF208Ei&#EB228As&#F72585h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_natsumi_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_natsumi_fish% cm'
+    - ''
+    - '&8ID: natsumi_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_natsumi_fish%'
+          output: 'true'
+  natsumi_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 20
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  neeko_fish_caught:
+    material: COD
+    model_data: 60410
+    slot: 21
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFN&#C47BF6e&#D56FEEe&#E662E5k&#F755DCo &#E662E5F&#D56FEEi&#C47BF6s&#B388FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_neeko_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_neeko_fish% cm'
+    - ''
+    - '&8ID: neeko_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_neeko_fish%'
+          output: 'true'
+  neeko_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 21
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  neon_tetra_caught:
+    material: COD
+    model_data: 60414
+    slot: 22
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FDE68AN&#FBD66Ee&#F9C652o&#F8B635n &#F6A619T&#F8B635e&#F9C652t&#FBD66Er&#FDE68Aa'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_neon_tetra%'
+    - '&7Biggest: &f%fishingstats_size-record_neon_tetra% cm'
+    - ''
+    - '&8ID: neon_tetra'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_neon_tetra%'
+          output: 'true'
+  neon_tetra_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 22
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  nuptuna_caught:
+    material: COD
+    model_data: 60418
+    slot: 23
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585N&#E1208Du&#CB1C96p&#B5179Et&#CB1C96u&#E1208Dn&#F72585a'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_nuptuna%'
+    - '&7Biggest: &f%fishingstats_size-record_nuptuna% cm'
+    - ''
+    - '&8ID: nuptuna'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_nuptuna%'
+          output: 'true'
+  nuptuna_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 23
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  oni_fish_caught:
+    material: COD
+    model_data: 60554
+    slot: 24
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFO&#C978F4n&#DE67E9i &#F457DEF&#DE67E9i&#C978F4s&#B388FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_oni_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_oni_fish% cm'
+    - ''
+    - '&8ID: oni_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_oni_fish%'
+          output: 'true'
+  oni_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 24
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  ordon_catfish_caught:
+    material: COD
+    model_data: 60426
+    slot: 25
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585O&#EC2389r&#E1208Dd&#D61E92o&#CB1C96n &#B5179EC&#C0199Aa&#CB1C96t&#D61E92f&#E1208Di&#EC2389s&#F72585h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_ordon_catfish%'
+    - '&7Biggest: &f%fishingstats_size-record_ordon_catfish% cm'
+    - ''
+    - '&8ID: ordon_catfish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_ordon_catfish%'
+          output: 'true'
+  ordon_catfish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 25
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  paradisefish_caught:
+    material: COD
+    model_data: 60290
+    slot: 26
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0P&#8BE5D5a&#6FD7D9r&#54C8DEa&#38BAE2d&#1CACE7i&#1CACE7s&#38BAE2e&#54C8DEf&#6FD7D9i&#8BE5D5s&#A7F3D0h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_paradisefish%'
+    - '&7Biggest: &f%fishingstats_size-record_paradisefish% cm'
+    - ''
+    - '&8ID: paradisefish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_paradisefish%'
+          output: 'true'
+  paradisefish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 26
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  parrotfish_caught:
+    material: COD
+    model_data: 60662
+    slot: 27
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8P&#48B2F8a&#58A7F8r&#699CF8r&#7991F8o&#7991F8t&#699CF8f&#58A7F8i&#48B2F8s&#38BDF8h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_parrotfish%'
+    - '&7Biggest: &f%fishingstats_size-record_parrotfish% cm'
+    - ''
+    - '&8ID: parrotfish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_parrotfish%'
+          output: 'true'
+  parrotfish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 27
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  piranha_caught:
+    material: COD
+    model_data: 60430
+    slot: 28
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2P&#49B3F0i&#3C99EFr&#2F80EDa&#3C99EFn&#49B3F0h&#56CCF2a'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_piranha%'
+    - '&7Biggest: &f%fishingstats_size-record_piranha% cm'
+    - ''
+    - '&8ID: piranha'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_piranha%'
+          output: 'true'
+  piranha_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 28
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  potion_fish_caught:
+    material: COD
+    model_data: 60250
+    slot: 29
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFP&#C27DF7o&#D171EFt&#E166E8i&#F05AE0o&#FF4FD8n &#E166E8F&#D171EFi&#C27DF7s&#B388FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_potion_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_potion_fish% cm'
+    - ''
+    - '&8ID: potion_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_potion_fish%'
+          output: 'true'
+  potion_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 29
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  princess_fish_caught:
+    material: COD
+    model_data: 60434
+    slot: 30
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585P&#EC2389r&#E1208Di&#D61E92n&#CB1C96c&#C0199Ae&#B5179Es&#C0199As &#D61E92F&#E1208Di&#EC2389s&#F72585h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_princess_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_princess_fish% cm'
+    - ''
+    - '&8ID: princess_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_princess_fish%'
+          output: 'true'
+  princess_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 30
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  prismite_caught:
+    material: COD
+    model_data: 60438
+    slot: 31
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#C77DFFP&#D786F1r&#E790E2i&#F799D4s&#F799D4m&#E790E2i&#D786F1t&#C77DFFe'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_prismite%'
+    - '&7Biggest: &f%fishingstats_size-record_prismite% cm'
+    - ''
+    - '&8ID: prismite'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_prismite%'
+          output: 'true'
+  prismite_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 31
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  purple_tilefish_caught:
+    material: COD
+    model_data: 60442
+    slot: 32
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8P&#42B6F8u&#4DAFF8r&#57A8F8p&#62A1F8l&#6C9AF8e &#818CF8T&#7793F8i&#6C9AF8l&#62A1F8e&#57A8F8f&#4DAFF8i&#42B6F8s&#38BDF8h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_purple_tilefish%'
+    - '&7Biggest: &f%fishingstats_size-record_purple_tilefish% cm'
+    - ''
+    - '&8ID: purple_tilefish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_purple_tilefish%'
+          output: 'true'
+  purple_tilefish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 32
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  pyro_fish_caught:
+    material: COD
+    model_data: 60446
+    slot: 33
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF4E00P&#FF6C00y&#FF8900r&#FFA600o &#FFA600F&#FF8900i&#FF6C00s&#FF4E00h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_pyro_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_pyro_fish% cm'
+    - ''
+    - '&8ID: pyro_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_pyro_fish%'
+          output: 'true'
+  pyro_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 33
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  rainbow_trout_caught:
+    material: COD
+    model_data: 60450
+    slot: 34
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2R&#50BFF1a&#49B3F0i&#42A6F0n&#3C99EFb&#368DEEo&#2F80EDw &#3C99EFT&#42A6F0r&#49B3F0o&#50BFF1u&#56CCF2t'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_rainbow_trout%'
+    - '&7Biggest: &f%fishingstats_size-record_rainbow_trout% cm'
+    - ''
+    - '&8ID: rainbow_trout'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_rainbow_trout%'
+          output: 'true'
+  rainbow_trout_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 34
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  red_mullet_caught:
+    material: COD
+    model_data: 60458
+    slot: 35
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2R&#4DBBF1e&#45AAF0d &#3388EEM&#3388EEu&#3C99EFl&#45AAF0l&#4DBBF1e&#56CCF2t'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_red_mullet%'
+    - '&7Biggest: &f%fishingstats_size-record_red_mullet% cm'
+    - ''
+    - '&8ID: red_mullet'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_red_mullet%'
+          output: 'true'
+  red_mullet_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 35
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  rustfin_caught:
+    material: COD
+    model_data: 60666
+    slot: 36
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF4E00R&#FF7500u&#FF9D00s&#FFC400t&#FF9D00f&#FF7500i&#FF4E00n'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_rustfin%'
+    - '&7Biggest: &f%fishingstats_size-record_rustfin% cm'
+    - ''
+    - '&8ID: rustfin'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_rustfin%'
+          output: 'true'
+  rustfin_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 36
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  ryuko_fish_caught:
+    material: COD
+    model_data: 60466
+    slot: 37
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#9D4EDDR&#956EE2y&#8E8EE6u&#86AFEBk&#7FCFF0o &#86AFEBF&#8E8EE6i&#956EE2s&#9D4EDDh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_ryuko_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_ryuko_fish% cm'
+    - ''
+    - '&8ID: ryuko_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_ryuko_fish%'
+          output: 'true'
+  ryuko_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 37
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  sauger_caught:
+    material: COD
+    model_data: 60274
+    slot: 38
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0S&#6AD4DAa&#2DB5E4u&#2DB5E4g&#6AD4DAe&#A7F3D0r'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_sauger%'
+    - '&7Biggest: &f%fishingstats_size-record_sauger% cm'
+    - ''
+    - '&8ID: sauger'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_sauger%'
+          output: 'true'
+  sauger_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 38
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  scaly_dragonfish_caught:
+    material: COD
+    model_data: 60602
+    slot: 39
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FDE68AS&#FCDC79c&#FBD368a&#FAC957l&#F9C046y &#F7AC24D&#F6A313r&#F6A313a&#F7AC24g&#F8B635o&#F9C046n&#FAC957f&#FBD368i&#FCDC79s&#FDE68Ah'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_scaly_dragonfish%'
+    - '&7Biggest: &f%fishingstats_size-record_scaly_dragonfish% cm'
+    - ''
+    - '&8ID: scaly_dragonfish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_scaly_dragonfish%'
+          output: 'true'
+  scaly_dragonfish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 39
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  seabass_caught:
+    material: COD
+    model_data: 60474
+    slot: 40
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2S&#49B3F0e&#3C99EFa&#2F80EDb&#3C99EFa&#49B3F0s&#56CCF2s'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_seabass%'
+    - '&7Biggest: &f%fishingstats_size-record_seabass% cm'
+    - ''
+    - '&8ID: seabass'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_seabass%'
+          output: 'true'
+  seabass_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 40
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  shark_caught:
+    material: COD
+    model_data: 60478
+    slot: 41
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8S&#5CA4F8h&#818CF8a&#5CA4F8r&#38BDF8k'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_shark%'
+    - '&7Biggest: &f%fishingstats_size-record_shark% cm'
+    - ''
+    - '&8ID: shark'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_shark%'
+          output: 'true'
+  shark_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 41
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  shimakaze_fish_caught:
+    material: COD
+    model_data: 60482
+    slot: 42
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#9D4EDDS&#9864E0h&#937BE3i&#8D91E7m&#88A7EAa&#83BEEDk&#7ED4F0a&#7ED4F0z&#83BEEDe &#8D91E7F&#937BE3i&#9864E0s&#9D4EDDh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_shimakaze_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_shimakaze_fish% cm'
+    - ''
+    - '&8ID: shimakaze_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_shimakaze_fish%'
+          output: 'true'
+  shimakaze_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 42
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  shinoa_fish_caught:
+    material: COD
+    model_data: 60486
+    slot: 43
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585S&#EA228Ah&#DD1F8Fi&#CF1D94n&#C21A99o&#B5179Ea &#CF1D94F&#DD1F8Fi&#EA228As&#F72585h'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_shinoa_fish%'
+    - '&7Biggest: &f%fishingstats_size-record_shinoa_fish% cm'
+    - ''
+    - '&8ID: shinoa_fish'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_shinoa_fish%'
+          output: 'true'
+  shinoa_fish_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 43
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  shrimp_caught:
+    material: COD
+    model_data: 60490
+    slot: 44
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#7DD3FCS&#4CA9D8h&#1B7EB3r&#1B7EB3i&#4CA9D8m&#7DD3FCp'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_shrimp%'
+    - '&7Biggest: &f%fishingstats_size-record_shrimp% cm'
+    - ''
+    - '&8ID: shrimp'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_shrimp%'
+          output: 'true'
+  shrimp_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 44
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'

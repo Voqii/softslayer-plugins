@@ -1,0 +1,225 @@
+# Staff-only test rods: every catch is the one thing named on the rod (everything else gets weight 0).
+# Need customfishing.staffrod (staff with customfishing.* already have it). Get one: /cfishing items get <id>
+# Fish rods only catch fish that live where you cast (no shiny lives in caves, so the Prismatic Rod catches nothing there).
+# They bite fast and the minigame is easy, cast in water or lava, and never break. Textures: cod-style model data 50101-50104.
+
+prismatic_rod:
+  material: fishing_rod
+  display:
+    name: '<gradient:#FF7AD9:#FFE27A:#7AF0FF:#B98CFF>Prismatic Rod</gradient>'
+    lore:
+      - ''
+      - '<gray>Only catches <light_purple>shiny</light_purple> fish.'
+      - '<dark_gray>Staff test rod'
+  custom-model-data: 50101
+  unbreakable: true
+  enchantment_glint_override: true
+  requirements:
+    staff_only:
+      type: permission
+      value: customfishing.staffrod
+      not-met-actions:
+        no_perm:
+          type: message
+          value: ['<red>This is a staff test rod.']
+  effects:
+    lava:
+      type: lava-fishing
+    fast:
+      type: wait-time-multiplier
+      value: 0.15
+    easy:
+      type: difficulty
+      value: -60
+    only_tiers:
+      type: group-mod
+      value:
+        - 'no_star:*0'
+        - 'silver_star:*0'
+        - 'golden_star:*0'
+    no_junk:
+      type: weight-mod
+      value:
+        - 'cobblestone:*0'
+        - 'diamond:*0'
+        - 'flint:*0'
+        - 'geode:*0'
+        - 'gold_ingot:*0'
+        - 'gold_nugget:*0'
+        - 'kelp:*0'
+        - 'magma_cube:*0'
+        - 'nether_brick:*0'
+        - 'netherrack:*0'
+        - 'obsidian:*0'
+        - 'rainbow_fish:*0'
+        - 'rubbish:*0'
+        - 'seagrass:*0'
+        - 'stick:*0'
+        - 'stone:*0'
+        - 'vanilla:*0'
+
+geode_rod:
+  material: fishing_rod
+  display:
+    name: '<gradient:#B388FF:#7E57C2>Geode Rod</gradient>'
+    lore:
+      - ''
+      - '<gray>Only catches <dark_purple>geodes</dark_purple>, in water or lava.'
+      - '<dark_gray>Staff test rod'
+  custom-model-data: 50102
+  unbreakable: true
+  requirements:
+    staff_only:
+      type: permission
+      value: customfishing.staffrod
+      not-met-actions:
+        no_perm:
+          type: message
+          value: ['<red>This is a staff test rod.']
+  effects:
+    lava:
+      type: lava-fishing
+    fast:
+      type: wait-time-multiplier
+      value: 0.15
+    easy:
+      type: difficulty
+      value: -60
+    only_tiers:
+      type: group-mod
+      value:
+        - 'no_star:*0'
+        - 'silver_star:*0'
+        - 'golden_star:*0'
+        - 'shiny:*0'
+    no_junk:
+      type: weight-mod
+      value:
+        - 'cobblestone:*0'
+        - 'diamond:*0'
+        - 'flint:*0'
+        - 'gold_ingot:*0'
+        - 'gold_nugget:*0'
+        - 'kelp:*0'
+        - 'magma_cube:*0'
+        - 'nether_brick:*0'
+        - 'netherrack:*0'
+        - 'obsidian:*0'
+        - 'rainbow_fish:*0'
+        - 'rubbish:*0'
+        - 'seagrass:*0'
+        - 'stick:*0'
+        - 'stone:*0'
+        - 'vanilla:*0'
+    geode_anywhere:
+      type: weight-mod-ignore-conditions
+      value:
+        - 'geode:+100'
+
+sunforged_rod:
+  material: fishing_rod
+  display:
+    name: '<gradient:#FFE27A:#FFB300>Sunforged Rod</gradient>'
+    lore:
+      - ''
+      - '<gray>Only catches <gold>golden star</gold> fish.'
+      - '<dark_gray>Staff test rod'
+  custom-model-data: 50103
+  unbreakable: true
+  requirements:
+    staff_only:
+      type: permission
+      value: customfishing.staffrod
+      not-met-actions:
+        no_perm:
+          type: message
+          value: ['<red>This is a staff test rod.']
+  effects:
+    lava:
+      type: lava-fishing
+    fast:
+      type: wait-time-multiplier
+      value: 0.15
+    easy:
+      type: difficulty
+      value: -60
+    only_tiers:
+      type: group-mod
+      value:
+        - 'no_star:*0'
+        - 'silver_star:*0'
+        - 'shiny:*0'
+    no_junk:
+      type: weight-mod
+      value:
+        - 'cobblestone:*0'
+        - 'diamond:*0'
+        - 'flint:*0'
+        - 'geode:*0'
+        - 'gold_ingot:*0'
+        - 'gold_nugget:*0'
+        - 'kelp:*0'
+        - 'magma_cube:*0'
+        - 'nether_brick:*0'
+        - 'netherrack:*0'
+        - 'obsidian:*0'
+        - 'rainbow_fish:*0'
+        - 'rubbish:*0'
+        - 'seagrass:*0'
+        - 'stick:*0'
+        - 'stone:*0'
+        - 'vanilla:*0'
+
+moonlit_rod:
+  material: fishing_rod
+  display:
+    name: '<gradient:#FFFFFF:#AFC3E0>Moonlit Rod</gradient>'
+    lore:
+      - ''
+      - '<gray>Only catches <gray>silver star</gray> fish.'
+      - '<dark_gray>Staff test rod'
+  custom-model-data: 50104
+  unbreakable: true
+  requirements:
+    staff_only:
+      type: permission
+      value: customfishing.staffrod
+      not-met-actions:
+        no_perm:
+          type: message
+          value: ['<red>This is a staff test rod.']
+  effects:
+    lava:
+      type: lava-fishing
+    fast:
+      type: wait-time-multiplier
+      value: 0.15
+    easy:
+      type: difficulty
+      value: -60
+    only_tiers:
+      type: group-mod
+      value:
+        - 'no_star:*0'
+        - 'golden_star:*0'
+        - 'shiny:*0'
+    no_junk:
+      type: weight-mod
+      value:
+        - 'cobblestone:*0'
+        - 'diamond:*0'
+        - 'flint:*0'
+        - 'geode:*0'
+        - 'gold_ingot:*0'
+        - 'gold_nugget:*0'
+        - 'kelp:*0'
+        - 'magma_cube:*0'
+        - 'nether_brick:*0'
+        - 'netherrack:*0'
+        - 'obsidian:*0'
+        - 'rainbow_fish:*0'
+        - 'rubbish:*0'
+        - 'seagrass:*0'
+        - 'stick:*0'
+        - 'stone:*0'
+        - 'vanilla:*0'

@@ -1,0 +1,63 @@
+# FishingBag: /fishingbag opens it. /tacklebox (or /fishingbag tacklebox) jumps to the Tackle Box tab, /fishingbag rods to Rods.
+#   Fish        your catches, stored in the CustomFishing bag
+#   Tackle Box  bait, lures, hooks and spare gear (same bag, so bait in here still gets used automatically)
+#   Rods        the rod progression. Rods are "instances": picking one puts it in your hotbar, but only while you
+#               are in a fishing world. It can't be dropped, stored, traded or carried out; leaving the world,
+#               logging out or switching rods takes it away, and coming back gives it back.
+fishing-worlds: [world_fishing]
+hotbar-slot: 9                      # 1-9, where the rod goes (first free slot if that one is taken)
+title: '<dark_aqua>Fishing Bag'
+unbreakable-rods: true              # rods from the bag never wear out (re-equipping is free anyway)
+
+# Fish groups used in the requirements below. A fish counts if it has ANY of the groups listed.
+# Tiers are group tags too: no_star, silver_star, golden_star, shiny.
+areas:
+  halfmoon: [ocean, deep_ocean, warm_ocean, river, swamp, cave]
+  brimstone: [brimstone_salt, brimstone_fresh, lava_general]
+
+# The progression, in order. Each rod needs the one before it.
+#   item:     a CustomFishing rod id (contents/rod), or "vanilla" for a plain fishing rod
+#   requires: every line must be met. catches = how many fish from that area count (any tier unless tiers is set)
+#   cost:     paid once when the player clicks Unlock. scale ids = the custom_data on the item (silver_scale,
+#             golden_scale, iridescent_roe). Leave cost out and the rod unlocks on its own.
+# Special rods (Starlight, Magical) are not in here: they stay with the NPCs as normal items.
+rods:
+  beginner:
+    item: beginner_rod
+    description: ['<gray>Where every angler starts.', '<gray>Easier catches, a little slower to bite.']
+  silver:
+    item: silver_rod
+    description: ['<gray>More silver star fish.']
+    requires:
+      - {area: halfmoon, catches: 50}
+    cost:
+      - {scale: silver_scale, amount: 10, name: Silver Scales}
+  golden:
+    item: golden_rod
+    description: ['<gray>More golden star fish.']
+    requires:
+      - {area: halfmoon, catches: 150}
+      - {area: halfmoon, tiers: [silver_star], catches: 10, label: Halfmoon silver star fish}
+    cost:
+      - {scale: golden_scale, amount: 5, name: Golden Scales}
+  blazing:
+    item: bone_rod
+    description: ['<gray>Casts into lava.', '<gray>Brimstone Bay''s lava pools and geodes open up.']
+    requires:
+      - {area: halfmoon, catches: 300}
+      - {area: halfmoon, tiers: [golden_star], catches: 5, label: Halfmoon golden star fish}
+    cost:
+      - {scale: silver_scale, amount: 20, name: Silver Scales}
+      - {scale: golden_scale, amount: 10, name: Golden Scales}
+  master:
+    item: master_rod
+    description: ['<gray>Faster bites, harder catches,', '<gray>more star fish.']
+    requires:
+      - {area: brimstone, catches: 250}
+      - {area: brimstone, tiers: [golden_star], catches: 10, label: Brimstone golden star fish}
+    cost:
+      - {scale: golden_scale, amount: 25, name: Golden Scales}
+  tier_6:
+    coming-soon: true
+    name: '<gray>???'
+    description: ['<dark_gray>Comes with the next island.']

@@ -1,0 +1,116 @@
+menu_title: '&3&lFishdex'
+size: 54
+update_interval: 20
+open_command:
+- fishdex
+register_command: true
+items:
+  filler:
+    material: GRAY_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0-53
+  title:
+    material: FISHING_ROD
+    slot: 4
+    display_name: '&b&lFishing Log'
+    lore:
+    - '&7Total fish caught: &f%fishingstats_total%'
+    - ''
+    - '&7Choose a category below.'
+    item_flags:
+    - HIDE_ATTRIBUTES
+  regular:
+    material: COD
+    slot: 10
+    display_name: '&b&lRegular Fish'
+    lore:
+    - '&7Halfmoon Harbor'
+    - '&7Browse normal catches.'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_regular_1'
+  silver:
+    material: IRON_NUGGET
+    slot: 12
+    display_name: '&7&lSilver Star Fish'
+    lore:
+    - '&7Halfmoon Harbor'
+    - '&7Browse silver star catches.'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_silver_1'
+  golden:
+    material: GOLD_NUGGET
+    slot: 14
+    display_name: '&6&lGolden Star Fish'
+    lore:
+    - '&7Halfmoon Harbor'
+    - '&7Browse golden star catches.'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_golden_1'
+  shiny:
+    material: PRISMARINE_CRYSTALS
+    slot: 16
+    display_name: '&d&lShiny Fish'
+    lore:
+    - '&7Halfmoon Harbor'
+    - '&7Browse shiny catches.'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_shiny_1'
+  halfmoon_label:
+    material: LILY_PAD
+    slot: 9
+    display_name: '&b&lHalfmoon Harbor'
+    item_flags:
+    - HIDE_ATTRIBUTES
+  brimstone_label:
+    material: MAGMA_BLOCK
+    slot: 27
+    display_name: '&6&lBrimstone Bay'
+    item_flags:
+    - HIDE_ATTRIBUTES
+  brimstone_regular:
+    material: COD
+    slot: 28
+    display_name: '&b&lRegular Fish'
+    lore:
+    - '&6Brimstone Bay'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_regular_1'
+  brimstone_silver:
+    material: IRON_NUGGET
+    slot: 30
+    display_name: '&7&lSilver Star Fish'
+    lore:
+    - '&6Brimstone Bay'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_silver_1'
+  brimstone_golden:
+    material: GOLD_NUGGET
+    slot: 32
+    display_name: '&6&lGolden Star Fish'
+    lore:
+    - '&6Brimstone Bay'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_golden_1'
+  brimstone_shiny:
+    material: PRISMARINE_CRYSTALS
+    slot: 34
+    display_name: '&d&lShiny Fish'
+    lore:
+    - '&6Brimstone Bay'
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_shiny_1'
+  close:
+    material: BARRIER
+    slot: 49
+    display_name: '&c&lClose'
+    left_click_commands:
+    - '[close]'

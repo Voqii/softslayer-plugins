@@ -1,0 +1,67 @@
+# DeluxeMenus 1.14.1-Release main configuration file
+#
+# A full wiki on how to use this plugin can be found at:
+# https://wiki.helpch.at/helpchat-plugins/deluxemenus
+
+check_updates: true
+debug: LOW
+use_admin_commands_in_menus_list: false
+menus_list_page_size: 10
+metas_list_page_size: 15
+gui_menus:
+  basics_menu:
+    file: basics_menu.yml
+  advanced_menu:
+    file: advanced_menu.yml
+  requirements_menu:
+    file: requirements_menu.yml
+  fishdex_main:
+    file: fishdex_main.yml
+  fishdex_regular_1:
+    file: fishdex_regular_1.yml
+  fishdex_regular_2:
+    file: fishdex_regular_2.yml
+  fishdex_silver_1:
+    file: fishdex_silver_1.yml
+  fishdex_silver_2:
+    file: fishdex_silver_2.yml
+  fishdex_golden_1:
+    file: fishdex_golden_1.yml
+  fishdex_golden_2:
+    file: fishdex_golden_2.yml
+  fishdex_shiny_1:
+    file: fishdex_shiny_1.yml
+  fishdex_shiny_2:
+    file: fishdex_shiny_2.yml
+  fishdex_brimstone_regular_1:
+    file: fishdex_brimstone_regular_1.yml
+  fishdex_brimstone_regular_2:
+    file: fishdex_brimstone_regular_2.yml
+  fishdex_brimstone_regular_3:
+    file: fishdex_brimstone_regular_3.yml
+  fishdex_brimstone_regular_4:
+    file: fishdex_brimstone_regular_4.yml
+  fishdex_brimstone_silver_1:
+    file: fishdex_brimstone_silver_1.yml
+  fishdex_brimstone_silver_2:
+    file: fishdex_brimstone_silver_2.yml
+  fishdex_brimstone_silver_3:
+    file: fishdex_brimstone_silver_3.yml
+  fishdex_brimstone_silver_4:
+    file: fishdex_brimstone_silver_4.yml
+  fishdex_brimstone_golden_1:
+    file: fishdex_brimstone_golden_1.yml
+  fishdex_brimstone_golden_2:
+    file: fishdex_brimstone_golden_2.yml
+  fishdex_brimstone_golden_3:
+    file: fishdex_brimstone_golden_3.yml
+  fishdex_brimstone_golden_4:
+    file: fishdex_brimstone_golden_4.yml
+  fishdex_brimstone_shiny_1:
+    file: fishdex_brimstone_shiny_1.yml
+  fishdex_brimstone_shiny_2:
+    file: fishdex_brimstone_shiny_2.yml
+  fishdex_brimstone_shiny_3:
+    file: fishdex_brimstone_shiny_3.yml
+  fishdex_brimstone_shiny_4:
+    file: fishdex_brimstone_shiny_4.yml

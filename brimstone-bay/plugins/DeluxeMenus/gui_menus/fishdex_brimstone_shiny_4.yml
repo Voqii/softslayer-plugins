@@ -1,0 +1,765 @@
+menu_title: '&6&lBrimstone &8- &d&lShiny Fish &8(Page 4/4)'
+size: 54
+update_interval: 20
+items:
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0-53
+  home:
+    material: COMPASS
+    slot: 0
+    display_name: '&b&lMain Menu'
+    lore:
+    - '&7Return to category select.'
+    left_click_commands:
+    - '[openguimenu] fishdex_main'
+  switch_regular:
+    material: COD
+    slot: 1
+    display_name: '&b&lRegular Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_regular_1'
+  switch_silver:
+    material: IRON_NUGGET
+    slot: 2
+    display_name: '&7&lSilver Star Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_silver_1'
+  switch_golden:
+    material: GOLD_NUGGET
+    slot: 6
+    display_name: '&6&lGolden Star Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_golden_1'
+  switch_shiny:
+    material: PRISMARINE_CRYSTALS
+    slot: 7
+    display_name: '&d&lShiny Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_shiny_1'
+  category_info:
+    material: WRITABLE_BOOK
+    slot: 4
+    display_name: '&6&lBrimstone Bay &8- &d&lShiny Fish'
+    lore:
+    - '&7Menu: &ffishdex_brimstone_shiny_4'
+    - '&7Left click the buttons below to change pages.'
+    - '&7Each fish tracks its own catch count'
+    - '&7and biggest size record.'
+    item_flags:
+    - HIDE_ATTRIBUTES
+  prev_page:
+    material: ARROW
+    slot: 45
+    display_name: '&e&lPrevious Page'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_shiny_3'
+  close:
+    material: BARRIER
+    slot: 49
+    display_name: '&c&lClose'
+    left_click_commands:
+    - '[close]'
+  sir_reginald_shiny_caught:
+    material: COD
+    model_data: 60497
+    slot: 9
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#EFFEBDi&#E6FDCBr &#D4FBE9R&#CBFAF8e&#CBF3FFg&#D3E6FFi&#DBDAFFn&#E2CEFFa&#EAC1FFl&#F2B5FFd'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_sir_reginald_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_sir_reginald_shiny% cm'
+    - ''
+    - '&8ID: sir_reginald_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_sir_reginald_shiny%'
+          output: 'true'
+  sir_reginald_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 9
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  siren_herald_shiny_caught:
+    material: COD
+    model_data: 60501
+    slot: 10
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#EFFEBDi&#E6FDCBr&#DDFCDAe&#D4FBE9n &#CBF3FFH&#D3E6FFe&#DBDAFFr&#E2CEFFa&#EAC1FFl&#F2B5FFd'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_siren_herald_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_siren_herald_shiny% cm'
+    - ''
+    - '&8ID: siren_herald_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_siren_herald_shiny%'
+          output: 'true'
+  siren_herald_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 10
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  sleepy_fish_shiny_caught:
+    material: COD
+    model_data: 60249
+    slot: 11
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#EEFEBEl&#E4FDCEe&#DBFBDFe&#D1FAEFp&#C7F9FFy &#D8DEFFF&#E1D0FFi&#E9C3FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_sleepy_fish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_sleepy_fish_shiny% cm'
+    - ''
+    - '&8ID: sleepy_fish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_sleepy_fish_shiny%'
+          output: 'true'
+  sleepy_fish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 11
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  slimejack_shiny_caught:
+    material: COD
+    model_data: 60509
+    slot: 12
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#ECFEC2l&#E0FCD6i&#D3FAEBm&#C7F9FFe&#D2E8FFj&#DCD7FFa&#E7C6FFc&#F2B5FFk'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_slimejack_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_slimejack_shiny% cm'
+    - ''
+    - '&8ID: slimejack_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_slimejack_shiny%'
+          output: 'true'
+  slimejack_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 12
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  snail_shiny_caught:
+    material: COD
+    model_data: 60673
+    slot: 13
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#E0FCD6n&#C7F9FFa&#DCD7FFi&#F2B5FFl'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_snail_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_snail_shiny% cm'
+    - ''
+    - '&8ID: snail_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_snail_shiny%'
+          output: 'true'
+  snail_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 13
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  snook_shiny_caught:
+    material: COD
+    model_data: 60677
+    slot: 14
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#E0FCD6n&#C7F9FFo&#DCD7FFo&#F2B5FFk'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_snook_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_snook_shiny% cm'
+    - ''
+    - '&8ID: snook_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_snook_shiny%'
+          output: 'true'
+  snook_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 14
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  sprite_fish_shiny_caught:
+    material: COD
+    model_data: 60257
+    slot: 15
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#EEFEBEp&#E4FDCEr&#DBFBDFi&#D1FAEFt&#C7F9FFe &#D8DEFFF&#E1D0FFi&#E9C3FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_sprite_fish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_sprite_fish_shiny% cm'
+    - ''
+    - '&8ID: sprite_fish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_sprite_fish_shiny%'
+          output: 'true'
+  sprite_fish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 15
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  squid_shiny_caught:
+    material: COD
+    model_data: 60517
+    slot: 16
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#E0FCD6q&#C7F9FFu&#DCD7FFi&#F2B5FFd'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_squid_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_squid_shiny% cm'
+    - ''
+    - '&8ID: squid_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_squid_shiny%'
+          output: 'true'
+  squid_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 16
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  stonefish_shiny_caught:
+    material: COD
+    model_data: 60521
+    slot: 17
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#ECFEC2t&#E0FCD6o&#D3FAEBn&#C7F9FFe&#D2E8FFf&#DCD7FFi&#E7C6FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_stonefish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_stonefish_shiny% cm'
+    - ''
+    - '&8ID: stonefish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_stonefish_shiny%'
+          output: 'true'
+  stonefish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 17
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  strawberry_tiger_barb_shiny_caught:
+    material: COD
+    model_data: 60525
+    slot: 18
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAES&#F3FEB6t&#EEFEBEr&#E9FDC6a&#E4FDCEw&#E0FCD6b&#DBFBDFe&#D6FBE7r&#D1FAEFr&#CCFAF7y &#CBF2FFT&#D0EBFFi&#D4E5FFg&#D8DEFFe&#DCD7FFr &#E5C9FFB&#E9C3FFa&#EEBCFFr&#F2B5FFb'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_strawberry_tiger_barb_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_strawberry_tiger_barb_shiny% cm'
+    - ''
+    - '&8ID: strawberry_tiger_barb_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_strawberry_tiger_barb_shiny%'
+          output: 'true'
+  strawberry_tiger_barb_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 18
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  tiger_fish_shiny_caught:
+    material: COD
+    model_data: 60529
+    slot: 19
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAET&#EDFEC0i&#E2FCD2g&#D7FBE4e&#CCFAF6r &#D5E2FFF&#DFD3FFi&#E8C4FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_tiger_fish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_tiger_fish_shiny% cm'
+    - ''
+    - '&8ID: tiger_fish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_tiger_fish_shiny%'
+          output: 'true'
+  tiger_fish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 19
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  tiger_trout_shiny_caught:
+    material: COD
+    model_data: 60533
+    slot: 20
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAET&#EEFEBEi&#E4FDCEg&#DBFBDFe&#D1FAEFr &#D0EBFFT&#D8DEFFr&#E1D0FFo&#E9C3FFu&#F2B5FFt'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_tiger_trout_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_tiger_trout_shiny% cm'
+    - ''
+    - '&8ID: tiger_trout_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_tiger_trout_shiny%'
+          output: 'true'
+  tiger_trout_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 20
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  tohka_fish_shiny_caught:
+    material: COD
+    model_data: 60541
+    slot: 21
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAET&#EDFEC0o&#E2FCD2h&#D7FBE4k&#CCFAF6a &#D5E2FFF&#DFD3FFi&#E8C4FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_tohka_fish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_tohka_fish_shiny% cm'
+    - ''
+    - '&8ID: tohka_fish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_tohka_fish_shiny%'
+          output: 'true'
+  tohka_fish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 21
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  trogdor_shiny_caught:
+    material: COD
+    model_data: 60545
+    slot: 22
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAET&#E8FDC9r&#D7FBE4o&#C7F9FFg&#D5E2FFd&#E4CCFFo&#F2B5FFr'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_trogdor_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_trogdor_shiny% cm'
+    - ''
+    - '&8ID: trogdor_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_trogdor_shiny%'
+          output: 'true'
+  trogdor_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 22
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  unicorn_fish_shiny_caught:
+    material: COD
+    model_data: 60549
+    slot: 23
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEU&#EFFEBDn&#E6FDCBi&#DDFCDAc&#D4FBE9o&#CBFAF8r&#CBF3FFn &#DBDAFFF&#E2CEFFi&#EAC1FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_unicorn_fish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_unicorn_fish_shiny% cm'
+    - ''
+    - '&8ID: unicorn_fish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_unicorn_fish_shiny%'
+          output: 'true'
+  unicorn_fish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 23
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  vampire_squid_shiny_caught:
+    material: COD
+    model_data: 60681
+    slot: 24
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEV&#F0FEBCa&#E8FDC9m&#E0FCD6p&#D7FBE4i&#CFFAF2r&#C7F9FFe &#D5E2FFS&#DCD7FFq&#E4CCFFu&#EBC0FFi&#F2B5FFd'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_vampire_squid_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_vampire_squid_shiny% cm'
+    - ''
+    - '&8ID: vampire_squid_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_vampire_squid_shiny%'
+          output: 'true'
+  vampire_squid_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 24
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  viper_fish_shiny_caught:
+    material: COD
+    model_data: 60553
+    slot: 25
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEV&#EDFEC0i&#E2FCD2p&#D7FBE4e&#CCFAF6r &#D5E2FFF&#DFD3FFi&#E8C4FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_viper_fish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_viper_fish_shiny% cm'
+    - ''
+    - '&8ID: viper_fish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_viper_fish_shiny%'
+          output: 'true'
+  viper_fish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 25
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  wahoo_shiny_caught:
+    material: COD
+    model_data: 60685
+    slot: 26
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEW&#E0FCD6a&#C7F9FFh&#DCD7FFo&#F2B5FFo'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_wahoo_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_wahoo_shiny% cm'
+    - ''
+    - '&8ID: wahoo_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_wahoo_shiny%'
+          output: 'true'
+  wahoo_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 26
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  wobbegong_shiny_caught:
+    material: COD
+    model_data: 60709
+    slot: 27
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEW&#ECFEC2o&#E0FCD6b&#D3FAEBb&#C7F9FFe&#D2E8FFg&#DCD7FFo&#E7C6FFn&#F2B5FFg'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_wobbegong_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_wobbegong_shiny% cm'
+    - ''
+    - '&8ID: wobbegong_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_wobbegong_shiny%'
+          output: 'true'
+  wobbegong_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 27
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  wolffish_shiny_caught:
+    material: COD
+    model_data: 60237
+    slot: 28
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEW&#EAFDC5o&#DCFCDCl&#CEFAF3f&#CDEFFFf&#D9DCFFi&#E6C8FFs&#F2B5FFh'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_wolffish_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_wolffish_shiny% cm'
+    - ''
+    - '&8ID: wolffish_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_wolffish_shiny%'
+          output: 'true'
+  wolffish_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 28
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  yellowfin_tuna_shiny_caught:
+    material: COD
+    model_data: 60697
+    slot: 29
+    priority: 1
+    enchantments:
+    - DURABILITY;1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    - HIDE_ENCHANTS
+    display_name: '&#F8FFAEY&#F0FEBAe&#E9FDC7l&#E1FCD3l&#DAFBE0o&#D2FAECw&#CBF9F9f&#CAF4FFi&#D1E9FFn &#DED4FFT&#E5CAFFu&#EBBFFFn&#F2B5FFa'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_yellowfin_tuna_shiny%'
+    - '&7Biggest: &f%fishingstats_size-record_yellowfin_tuna_shiny% cm'
+    - ''
+    - '&8ID: yellowfin_tuna_shiny'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_yellowfin_tuna_shiny%'
+          output: 'true'
+  yellowfin_tuna_shiny_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 29
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'

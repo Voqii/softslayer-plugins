@@ -1,0 +1,198 @@
+water_loots:
+  conditions:
+    '!region':
+      - brimstone_bay
+    in-water: true
+    environment:
+      - normal
+    '!rod':
+      - magical_rod
+  list:
+    - rubbish:+8
+    - seagrass:+4
+    - vanilla:+100
+  sub-groups:
+    saltwater_loots:
+      conditions:
+        biome:
+          - minecraft:ocean
+          - minecraft:deep_ocean
+          - minecraft:cold_ocean
+          - minecraft:deep_cold_ocean
+          - minecraft:frozen_ocean
+          - minecraft:deep_frozen_ocean
+          - minecraft:lukewarm_ocean
+          - minecraft:deep_lukewarm_ocean
+          - minecraft:warm_ocean
+          - minecraft:stony_shore
+      list:
+        - rubbish:+2
+        - kelp:+25
+        - seagrass:+5
+        - group_for_each:ocean&no_star:+22
+        - group_for_each:ocean&silver_star:+2.25
+        - group_for_each:ocean&golden_star:+0.7
+        - group_for_each:ocean&shiny:+0.025
+      sub-groups:
+        warm_ocean_loots:
+          conditions:
+            biome:
+              - minecraft:warm_ocean
+              - minecraft:lukewarm_ocean
+              - minecraft:beach
+              - minecraft:stony_shore
+          list:
+            - group_for_each:warm_ocean&no_star:+22
+            - group_for_each:warm_ocean&silver_star:+2.25
+            - group_for_each:warm_ocean&golden_star:+0.7
+            - group_for_each:warm_ocean&shiny:+0.018
+        deep_ocean_loots:
+          conditions:
+            biome:
+              - minecraft:deep_ocean
+              - minecraft:deep_cold_ocean
+              - minecraft:deep_frozen_ocean
+              - minecraft:deep_lukewarm_ocean
+          list:
+            - group_for_each:deep_ocean&no_star:+22
+            - group_for_each:deep_ocean&silver_star:+2.25
+            - group_for_each:deep_ocean&golden_star:+0.7
+            - group_for_each:deep_ocean&shiny:+0.018
+    freshwater_loots:
+      conditions:
+        '!biome':
+          - minecraft:ocean
+          - minecraft:deep_ocean
+          - minecraft:cold_ocean
+          - minecraft:deep_cold_ocean
+          - minecraft:frozen_ocean
+          - minecraft:deep_frozen_ocean
+          - minecraft:lukewarm_ocean
+          - minecraft:deep_lukewarm_ocean
+          - minecraft:warm_ocean
+          - minecraft:stony_shore
+      list:
+        - rainbow_fish:+5
+        - stick:+15
+        - group_for_each:river&no_star:+22
+        - group_for_each:river&silver_star:+2.25
+        - group_for_each:river&golden_star:+0.7
+        - group_for_each:river&shiny:+0.025
+      sub-groups:
+        swamp_fish:
+          conditions:
+            biome:
+              - minecraft:swamp
+              - minecraft:mangrove_swamp
+          list:
+            - group_for_each:swamp&no_star:+22
+            - group_for_each:swamp&silver_star:+2.25
+            - group_for_each:swamp&golden_star:+0.7
+            - group_for_each:swamp&shiny:+0.018
+        cave_fish:
+          conditions:
+            ypos:
+              - -64~0
+          list:
+            - group_for_each:cave&no_star:+9
+            - group_for_each:cave&silver_star:+2.5
+            - group_for_each:cave&golden_star:+1
+            # (no cave&shiny line: no shiny cave fish exists, the line was never doing anything)
+lava_loots:
+  conditions:
+    '!world':
+      - world_fishing
+    in-lava: true
+  sub-groups:
+    overworld_loots:
+      conditions:
+        environment:
+          - normal
+      list:
+        - cobblestone:+50
+        - stone:+30
+        - obsidian:+3
+        - diamond:+1
+        - flint:+6
+    nether_loots:
+      conditions:
+        environment:
+          - nether
+      list:
+        - netherrack:+20
+        - nether_brick:+12
+        - obsidian:+5
+        - gold_ingot:+3
+        - gold_nugget:+8
+        - magma_cube:+3
+        - group_for_each:lava&no_star:+15
+        - group_for_each:lava&silver_star:+3
+        - group_for_each:lava&golden_star:+1
+        - group_for_each:lava&shiny:+0.02
+# ============================================================================================
+# Brimstone Bay + lava areas
+# Halfmoon's groups above skip the brimstone_bay WorldGuard region ('!region', from the NotRegion jar)
+# and skip lava in world_fishing ('!world'), so these blocks fully own those spots.
+# A pool is just a group tag on the fish (brimstone_salt, brimstone_fresh, lava_general).
+# New area: copy a block, change region/biome, put the new pool tag in the group_for_each lines.
+# A pool tag no fish carries logs "Invalid group" at startup and does nothing.
+# ============================================================================================
+
+area_brimstone_saltwater:
+  conditions:
+    in-water: true
+    environment:
+      - normal
+    '!rod':
+      - magical_rod
+    region:
+      - brimstone_bay
+    biome:
+      - minecraft:deep_lukewarm_ocean
+  list:
+    - rubbish:+8
+    - seagrass:+4
+    - vanilla:+100
+    - group_for_each:brimstone_salt&no_star:+22
+    - group_for_each:brimstone_salt&silver_star:+2.25
+    - group_for_each:brimstone_salt&golden_star:+0.7
+    - group_for_each:brimstone_salt&shiny:+0.025
+
+area_brimstone_freshwater:
+  conditions:
+    in-water: true
+    environment:
+      - normal
+    '!rod':
+      - magical_rod
+    region:
+      - brimstone_bay
+    '!biome':
+      - minecraft:deep_lukewarm_ocean
+  list:
+    - rubbish:+8
+    - seagrass:+4
+    - vanilla:+100
+    - group_for_each:brimstone_fresh&no_star:+22
+    - group_for_each:brimstone_fresh&silver_star:+2.25
+    - group_for_each:brimstone_fresh&golden_star:+0.7
+    - group_for_each:brimstone_fresh&shiny:+0.025
+
+area_lava:
+  conditions:
+    in-lava: true
+    world:
+      - world_fishing
+    environment:
+      - normal
+  list:
+    - cobblestone:+50
+    - stone:+30
+    - obsidian:+3
+    - diamond:+1
+    - flint:+6
+    - geode:+48                 # about 7.5% of lava catches (Geologist NPC cracks it, BetonQuest package Geodes)
+    - group_for_each:lava_general&no_star:+22
+    - group_for_each:lava_general&silver_star:+2.25
+    - group_for_each:lava_general&golden_star:+0.7
+    - group_for_each:lava_general&shiny:+0.025

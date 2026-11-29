@@ -1,0 +1,44 @@
+# Geologist NPC: cracks Brimstone geodes (CustomFishing item "geode", ~7.5% of lava catches).
+# Odds are exact: one vanilla /random 1..100000 per crack, each find owns a number range (roe 1..20 = 1 in 5000).
+# Not pickrandom on purpose: in BetonQuest 3.3.0-DEV-52 pickrandom removes each picked entry from a shared list and runs dry.
+# To change odds, resize the "matches a..b" ranges in roll_geode so they still cover 1..100000 with no gaps or overlaps.
+npcs:
+  geologist: citizens Geologist byName
+npc_conversations:
+  geologist: Geologist
+items:
+  geode: simple firework_star name:@[minimessage]<!italic><dark_purple>Geode
+conditions:
+  has_geode: item geode:1
+actions:
+  take_geode: take geode:1
+  roll_geode: command scoreboard objectives add geode_roll dummy|execute store result score %player% geode_roll run random value 1..100000|execute if score %player% geode_roll matches 1..20 run minecraft:give %player% prismarine_crystals[custom_name={text:'',extra:[{text:'I',color:'#6FFFE9',italic:false},{text:'r',color:'#8FFFF5',italic:false},{text:'i',color:'#B8FFFF',italic:false},{text:'d',color:'#D6FFFF',italic:false},{text:'e',color:'#B8FFFF',italic:false},{text:'s',color:'#8FFFF5',italic:false},{text:'c',color:'#6FFFE9',italic:false},{text:'e',color:'#8AFFF0',italic:false},{text:'n',color:'#B8FFFF',italic:false},{text:'t',color:'#D6FFFF',italic:false},{text:' ',color:'#D6FFFF',italic:false},{text:'R',color:'#B8FFFF',italic:false},{text:'o',color:'#8FFFF5',italic:false},{text:'e',color:'#6FFFE9',italic:false}]},lore=[{text:'Glimmering with ethereal light.',color:'gray',italic:false},{text:'An extremely rare delicacy from a Shiny Fish.',color:'gray',italic:false}],custom_data={iridescent_roe:1},enchantment_glint_override=true] 1|execute if score %player% geode_roll matches 1..20 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'Iridescent Roe',color:'light_purple'},{text:'! A one in five thousand find!',color:'gray'}]}|execute if score %player% geode_roll matches 1..20 run tellraw @a {text:'%player% cracked a geode and found ',color:'gray',extra:[{text:'Iridescent Roe',color:'light_purple'},{text:'!',color:'gray'}]}|execute if score %player% geode_roll matches 21..120 run give %player% minecraft:netherite_ingot 1|execute if score %player% geode_roll matches 21..120 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'a Netherite Ingot',color:'dark_purple'},{text:'!',color:'gray'}]}|execute if score %player% geode_roll matches 121..370 run give %player% minecraft:netherite_scrap 1|execute if score %player% geode_roll matches 121..370 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'Netherite Scrap',color:'dark_purple'},{text:'!',color:'gray'}]}|execute if score %player% geode_roll matches 371..1370 run give %player% minecraft:diamond 1|execute if score %player% geode_roll matches 371..1370 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'a Diamond',color:'aqua'},{text:'!',color:'gray'}]}|execute if score %player% geode_roll matches 1371..3870 run give %player% minecraft:gold_ingot 1|execute if score %player% geode_roll matches 1371..3870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'a Gold Ingot',color:'gold'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 3871..5870 run give %player% minecraft:iron_ingot 1|execute if score %player% geode_roll matches 3871..5870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'an Iron Ingot',color:'white'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 5871..25870 run give %player% minecraft:iron_nugget 4|execute if score %player% geode_roll matches 5871..25870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'4 Iron Nuggets',color:'white'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 25871..45870 run give %player% minecraft:gold_nugget 3|execute if score %player% geode_roll matches 25871..45870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'3 Gold Nuggets',color:'gold'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 45871..70870 run give %player% minecraft:amethyst_shard 3|execute if score %player% geode_roll matches 45871..70870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'3 Amethyst Shards',color:'light_purple'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 70871..82870 run give %player% minecraft:small_amethyst_bud 1|execute if score %player% geode_roll matches 70871..82870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'a Small Amethyst Bud',color:'light_purple'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 82871..91870 run give %player% minecraft:medium_amethyst_bud 1|execute if score %player% geode_roll matches 82871..91870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'a Medium Amethyst Bud',color:'light_purple'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 91871..96870 run give %player% minecraft:large_amethyst_bud 1|execute if score %player% geode_roll matches 91871..96870 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'a Large Amethyst Bud',color:'light_purple'},{text:'.',color:'gray'}]}|execute if score %player% geode_roll matches 96871..100000 run give %player% minecraft:amethyst_cluster 1|execute if score %player% geode_roll matches 96871..100000 run tellraw %player% {text:'You crack the geode open and find ',color:'gray',extra:[{text:'an Amethyst Cluster',color:'light_purple'},{text:'!',color:'gray'}]}
+conversations:
+  Geologist:
+    quester: Geologist
+    first: greet_has,greet_none
+    NPC_options:
+      greet_has:
+        text: Found a geode in the lava, did you? Hand it over and I'll crack it open.
+        conditions: has_geode
+        pointers: crack,leave
+      greet_none:
+        text: Fish the lava out at Brimstone Bay. Now and then you'll pull up a geode. Bring it to me and I'll crack it open.
+        pointers: bye
+      again:
+        text: Another one?
+        conditions: has_geode
+        pointers: crack,leave
+      done:
+        text: That's all of them. Come back with more.
+        pointers: bye
+    player_options:
+      crack:
+        text: Crack it open.
+        conditions: has_geode
+        actions: take_geode,roll_geode
+        pointers: again,done
+      leave:
+        text: Maybe later.
+      bye:
+        text: See you.

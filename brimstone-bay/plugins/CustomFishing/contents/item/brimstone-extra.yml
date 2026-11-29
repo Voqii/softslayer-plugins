@@ -1,0 +1,62 @@
+# Brimstone Bay extras. The geode comes out of lava fishing (area_lava in loot-conditions.yml) and is cracked by the
+# Geologist NPC (BetonQuest package Geodes). BetonQuest recognises it by its name, so keep the name as is.
+# No minigame (like junk): the odds are still just its weight in area_lava. The catch plays an eruption at the hook
+# instead: lava burst + glow, then purple sparkles as it flies out, then a chime when it lands on you.
+# {other_x} {other_y} {other_z} = the hook's block; every effect runs as commands so people nearby see it too.
+geode:
+  material: firework_star
+  show-in-fishfinder: false
+  disable-game: true
+  display:
+    name: '<dark_purple>Geode'
+    lore:
+      - '<gray>Something glitters inside.'
+      - '<gray>Bring it to the Geologist to crack it open.'
+  # custom-model-data: TODO texture number
+  events:
+    success:
+      eruption:
+        type: command
+        value:
+          - 'execute at {player} positioned {other_x} {other_y} {other_z} run playsound minecraft:block.lava.extinguish block @a ~0.5 ~0.5 ~0.5 1.2 0.6'
+          - 'execute at {player} positioned {other_x} {other_y} {other_z} run playsound minecraft:entity.generic.explode block @a ~0.5 ~0.5 ~0.5 0.5 1.6'
+          - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:lava ~0.5 ~0.8 ~0.5 0.4 0.3 0.4 0 40'
+          - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:flame ~0.5 ~0.8 ~0.5 0.3 0.6 0.3 0.08 50'
+          - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:large_smoke ~0.5 ~1 ~0.5 0.3 0.4 0.3 0.02 15'
+          - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:flash{color:[1.0,0.55,0.15,1.0]} ~0.5 ~1 ~0.5 0 0 0 0 1'
+      label:
+        type: hologram
+        value:
+          text: '<gradient:#B388FF:#FF9ECD><bold>GEODE!</bold></gradient>'
+          duration: 30
+          position: other
+          y: 1.6
+          range: 24
+          use-text-display: true
+      sparkle:
+        type: delay
+        value:
+          delay: 4
+          actions:
+            a:
+              type: command
+              value:
+                - 'execute at {player} positioned {other_x} {other_y} {other_z} run playsound minecraft:block.amethyst_block.resonate block @a ~0.5 ~1 ~0.5 1.5 1.2'
+                - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:dust{color:[0.62,0.32,0.95],scale:1.6} ~0.5 ~1.4 ~0.5 0.5 0.5 0.5 0 40'
+                - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:end_rod ~0.5 ~1.4 ~0.5 0.2 0.3 0.2 0.12 20'
+                - 'execute at {player} positioned {other_x} {other_y} {other_z} run particle minecraft:wax_off ~0.5 ~1.2 ~0.5 0.6 0.6 0.6 0.5 25'
+      landed:
+        type: delay
+        value:
+          delay: 14
+          actions:
+            a:
+              type: command
+              value:
+                - 'execute at {player} run playsound minecraft:block.amethyst_cluster.break player @a ~ ~1 ~ 1 1.4'
+                - 'execute at {player} run playsound minecraft:block.amethyst_block.chime player @a ~ ~1 ~ 1.5 0.8'
+                - 'execute at {player} run particle minecraft:dust{color:[0.62,0.32,0.95],scale:1.2} ~ ~1 ~ 0.4 0.6 0.4 0 30'
+                - 'execute at {player} run particle minecraft:happy_villager ~ ~1 ~ 0.4 0.6 0.4 0 10'
+            b:
+              type: actionbar
+              value: '<dark_purple>You fished up a Geode! <gray>Take it to the Geologist.'

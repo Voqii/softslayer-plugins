@@ -1,0 +1,1152 @@
+menu_title: '&6&lBrimstone &8- &7&lSilver Star Fish &8(Page 1/4)'
+size: 54
+update_interval: 20
+items:
+  filler:
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+    slots:
+    - 0-53
+  home:
+    material: COMPASS
+    slot: 0
+    display_name: '&b&lMain Menu'
+    lore:
+    - '&7Return to category select.'
+    left_click_commands:
+    - '[openguimenu] fishdex_main'
+  switch_regular:
+    material: COD
+    slot: 1
+    display_name: '&b&lRegular Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_regular_1'
+  switch_silver:
+    material: IRON_NUGGET
+    slot: 2
+    display_name: '&7&lSilver Star Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_silver_1'
+  switch_golden:
+    material: GOLD_NUGGET
+    slot: 6
+    display_name: '&6&lGolden Star Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_golden_1'
+  switch_shiny:
+    material: PRISMARINE_CRYSTALS
+    slot: 7
+    display_name: '&d&lShiny Fish'
+    lore:
+    - '&eClick to open.'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_shiny_1'
+  category_info:
+    material: WRITABLE_BOOK
+    slot: 4
+    display_name: '&6&lBrimstone Bay &8- &7&lSilver Star Fish'
+    lore:
+    - '&7Menu: &ffishdex_brimstone_silver_1'
+    - '&7Left click the buttons below to change pages.'
+    - '&7Each fish tracks its own catch count'
+    - '&7and biggest size record.'
+    item_flags:
+    - HIDE_ATTRIBUTES
+  next_page:
+    material: ARROW
+    slot: 53
+    display_name: '&e&lNext Page'
+    left_click_commands:
+    - '[openguimenu] fishdex_brimstone_silver_2'
+  close:
+    material: BARRIER
+    slot: 49
+    display_name: '&c&lClose'
+    left_click_commands:
+    - '[close]'
+  acid_toad_silver_star_caught:
+    material: COD
+    model_data: 60703
+    slot: 9
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#9D4EDDA&#9472E2c&#8C96E8i&#84BBEDd &#84BBEDT&#8C96E8o&#9472E2a&#9D4EDDd &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_acid_toad_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_acid_toad_silver_star% cm'
+    - ''
+    - '&8ID: acid_toad_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_acid_toad_silver_star%'
+          output: 'true'
+  acid_toad_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 9
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  altair_silver_star_caught:
+    material: COD
+    model_data: 60203
+    slot: 10
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585A&#DD1F8Fl&#C21A99t&#C21A99a&#DD1F8Fi&#F72585r &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_altair_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_altair_silver_star% cm'
+    - ''
+    - '&8ID: altair_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_altair_silver_star%'
+          output: 'true'
+  altair_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 10
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  amaterasu_fish_silver_star_caught:
+    material: COD
+    model_data: 60207
+    slot: 11
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#9D4EDDA&#9864E0m&#937BE3a&#8D91E7t&#88A7EAe&#83BEEDr&#7ED4F0a&#7ED4F0s&#83BEEDu &#8D91E7F&#937BE3i&#9864E0s&#9D4EDDh &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_amaterasu_fish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_amaterasu_fish_silver_star% cm'
+    - ''
+    - '&8ID: amaterasu_fish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_amaterasu_fish_silver_star%'
+          output: 'true'
+  amaterasu_fish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 11
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  amphipod_silver_star_caught:
+    material: COD
+    model_data: 60559
+    slot: 12
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8A&#4DAFF8m&#62A1F8p&#7793F8h&#7793F8i&#62A1F8p&#4DAFF8o&#38BDF8d &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_amphipod_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_amphipod_silver_star% cm'
+    - ''
+    - '&8ID: amphipod_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_amphipod_silver_star%'
+          output: 'true'
+  amphipod_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 12
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  angelfish_silver_star_caught:
+    material: COD
+    model_data: 60215
+    slot: 13
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0A&#81E0D6n&#5ACCDCg&#34B8E3e&#0EA5E9l&#34B8E3f&#5ACCDCi&#81E0D6s&#A7F3D0h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_angelfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_angelfish_silver_star% cm'
+    - ''
+    - '&8ID: angelfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_angelfish_silver_star%'
+          output: 'true'
+  angelfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 13
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  ashmaw_silver_star_caught:
+    material: COD
+    model_data: 60563
+    slot: 14
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF1E56A&#FF574Es&#FF9045h&#FF9045m&#FF574Ea&#FF1E56w &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_ashmaw_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_ashmaw_silver_star% cm'
+    - ''
+    - '&8ID: ashmaw_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_ashmaw_silver_star%'
+          output: 'true'
+  ashmaw_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 14
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  atlantic_cod_silver_star_caught:
+    material: COD
+    model_data: 60219
+    slot: 15
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0A&#8BE5D5t&#6FD7D9l&#54C8DEa&#38BAE2n&#1CACE7t&#1CACE7i&#38BAE2c &#6FD7D9C&#8BE5D5o&#A7F3D0d &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_atlantic_cod_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_atlantic_cod_silver_star% cm'
+    - ''
+    - '&8ID: atlantic_cod_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_atlantic_cod_silver_star%'
+          output: 'true'
+  atlantic_cod_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 15
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  ayanami_fish_silver_star_caught:
+    material: COD
+    model_data: 60223
+    slot: 16
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#F72585A&#EB228Ay&#DF208Ea&#D31D93n&#C71B97a&#BB189Cm&#BB189Ci &#D31D93F&#DF208Ei&#EB228As&#F72585h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_ayanami_fish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_ayanami_fish_silver_star% cm'
+    - ''
+    - '&8ID: ayanami_fish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_ayanami_fish_silver_star%'
+          output: 'true'
+  ayanami_fish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 16
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  barracuda_silver_star_caught:
+    material: COD
+    model_data: 60567
+    slot: 17
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#7DD3FCB&#5EB8E5a&#409ECEr&#2284B8r&#0369A1a&#2284B8c&#409ECEu&#5EB8E5d&#7DD3FCa &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_barracuda_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_barracuda_silver_star% cm'
+    - ''
+    - '&8ID: barracuda_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_barracuda_silver_star%'
+          output: 'true'
+  barracuda_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 17
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  barreleye_fish_silver_star_caught:
+    material: COD
+    model_data: 60571
+    slot: 18
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FDE68AB&#FCDB76a&#FBD063r&#F9C54Fr&#F8BA3Ce&#F7AF28l&#F6A415e&#F6A415y&#F7AF28e &#F9C54FF&#FBD063i&#FCDB76s&#FDE68Ah &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_barreleye_fish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_barreleye_fish_silver_star% cm'
+    - ''
+    - '&8ID: barreleye_fish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_barreleye_fish_silver_star%'
+          output: 'true'
+  barreleye_fish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 18
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  bashful_angler_silver_star_caught:
+    material: COD
+    model_data: 60227
+    slot: 19
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF1E56B&#FF3453a&#FF4A50s&#FF604Ch&#FF7549f&#FF8B46u&#FFA143l &#FF8B46A&#FF7549n&#FF604Cg&#FF4A50l&#FF3453e&#FF1E56r &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_bashful_angler_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_bashful_angler_silver_star% cm'
+    - ''
+    - '&8ID: bashful_angler_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_bashful_angler_silver_star%'
+          output: 'true'
+  bashful_angler_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 19
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  berry_fishy_silver_star_caught:
+    material: COD
+    model_data: 60231
+    slot: 20
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#C77DFFB&#D284F5e&#DD8AEBr&#E991E1r&#F497D7y &#F497D7F&#E991E1i&#DD8AEBs&#D284F5h&#C77DFFy &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_berry_fishy_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_berry_fishy_silver_star% cm'
+    - ''
+    - '&8ID: berry_fishy_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_berry_fishy_silver_star%'
+          output: 'true'
+  berry_fishy_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 20
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  black_manta_silver_star_caught:
+    material: COD
+    model_data: 60267
+    slot: 21
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#6EE7B7B&#64D3C4l&#5ABFD0a&#4FAADDc&#4596E9k &#4596E9M&#4FAADDa&#5ABFD0n&#64D3C4t&#6EE7B7a &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_black_manta_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_black_manta_silver_star% cm'
+    - ''
+    - '&8ID: black_manta_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_black_manta_silver_star%'
+          output: 'true'
+  black_manta_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 21
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  blackfin_tuna_silver_star_caught:
+    material: COD
+    model_data: 60239
+    slot: 22
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0B&#8EE6D4l&#74D9D8a&#5ACCDCc&#41BFE1k&#28B2E5f&#0EA5E9i&#28B2E5n &#5ACCDCT&#74D9D8u&#8EE6D4n&#A7F3D0a &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_blackfin_tuna_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_blackfin_tuna_silver_star% cm'
+    - ''
+    - '&8ID: blackfin_tuna_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_blackfin_tuna_silver_star%'
+          output: 'true'
+  blackfin_tuna_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 22
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  blightscale_silver_star_caught:
+    material: COD
+    model_data: 60575
+    slot: 23
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF6B35B&#FD7D4Al&#FC8F5Fi&#FAA175g&#F9B38Ah&#F7C59Ft&#F9B38As&#FAA175c&#FC8F5Fa&#FD7D4Al&#FF6B35e &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_blightscale_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_blightscale_silver_star% cm'
+    - ''
+    - '&8ID: blightscale_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_blightscale_silver_star%'
+          output: 'true'
+  blightscale_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 23
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  blobfish_silver_star_caught:
+    material: COD
+    model_data: 60699
+    slot: 24
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0B&#7BDDD7l&#50C6DEo&#24B0E5b&#24B0E5f&#50C6DEi&#7BDDD7s&#A7F3D0h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_blobfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_blobfish_silver_star% cm'
+    - ''
+    - '&8ID: blobfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_blobfish_silver_star%'
+          output: 'true'
+  blobfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 24
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  bone_dart_silver_star_caught:
+    material: COD
+    model_data: 60579
+    slot: 25
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FF1E56B&#FF4251o&#FF654Cn&#FF8846e &#FF8846D&#FF654Ca&#FF4251r&#FF1E56t &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_bone_dart_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_bone_dart_silver_star% cm'
+    - ''
+    - '&8ID: bone_dart_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_bone_dart_silver_star%'
+          output: 'true'
+  bone_dart_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 25
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  bream_silver_star_caught:
+    material: COD
+    model_data: 60243
+    slot: 26
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8B&#5CA4F8r&#818CF8e&#5CA4F8a&#38BDF8m &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_bream_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_bream_silver_star% cm'
+    - ''
+    - '&8ID: bream_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_bream_silver_star%'
+          output: 'true'
+  bream_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 26
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  bubblefish_silver_star_caught:
+    material: COD
+    model_data: 60503
+    slot: 27
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFB&#C47BF6u&#D56FEEb&#E662E5b&#F755DCl&#F755DCe&#E662E5f&#D56FEEi&#C47BF6s&#B388FFh &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_bubblefish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_bubblefish_silver_star% cm'
+    - ''
+    - '&8ID: bubblefish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_bubblefish_silver_star%'
+          output: 'true'
+  bubblefish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 27
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  bulletgill_silver_star_caught:
+    material: COD
+    model_data: 60379
+    slot: 28
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#B388FFB&#C47BF6u&#D56FEEl&#E662E5l&#F755DCe&#F755DCt&#E662E5g&#D56FEEi&#C47BF6l&#B388FFl &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_bulletgill_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_bulletgill_silver_star% cm'
+    - ''
+    - '&8ID: bulletgill_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_bulletgill_silver_star%'
+          output: 'true'
+  bulletgill_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 28
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  butter_sole_silver_star_caught:
+    material: COD
+    model_data: 60323
+    slot: 29
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8B&#47B3F8u&#55A9F8t&#64A0F8t&#7296F8e&#818CF8r &#64A0F8S&#55A9F8o&#47B3F8l&#38BDF8e &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_butter_sole_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_butter_sole_silver_star% cm'
+    - ''
+    - '&8ID: butter_sole_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_butter_sole_silver_star%'
+          output: 'true'
+  butter_sole_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 29
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  butterflyfish_silver_star_caught:
+    material: COD
+    model_data: 60583
+    slot: 30
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0B&#8EE6D4u&#74D9D8t&#5ACCDCt&#41BFE1e&#28B2E5r&#0EA5E9f&#28B2E5l&#41BFE1y&#5ACCDCf&#74D9D8i&#8EE6D4s&#A7F3D0h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_butterflyfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_butterflyfish_silver_star% cm'
+    - ''
+    - '&8ID: butterflyfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_butterflyfish_silver_star%'
+          output: 'true'
+  butterflyfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 30
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  cinder_pike_silver_star_caught:
+    material: COD
+    model_data: 60587
+    slot: 31
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#D00000C&#D92502i&#E34A03n&#EC7005d&#F69506e&#FFBA08r &#EC7005P&#E34A03i&#D92502k&#D00000e &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_cinder_pike_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_cinder_pike_silver_star% cm'
+    - ''
+    - '&8ID: cinder_pike_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_cinder_pike_silver_star%'
+          output: 'true'
+  cinder_pike_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 31
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  clam_silver_star_caught:
+    material: COD
+    model_data: 60591
+    slot: 32
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#6EE7B7C&#4CA4E1l&#4CA4E1a&#6EE7B7m &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_clam_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_clam_silver_star% cm'
+    - ''
+    - '&8ID: clam_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_clam_silver_star%'
+          output: 'true'
+  clam_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 32
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  clownfish_silver_star_caught:
+    material: COD
+    model_data: 60387
+    slot: 33
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#FDE68AC&#FBD46Al&#F9C24Ao&#F7B02Bw&#F59E0Bn&#F7B02Bf&#F9C24Ai&#FBD46As&#FDE68Ah &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_clownfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_clownfish_silver_star% cm'
+    - ''
+    - '&8ID: clownfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_clownfish_silver_star%'
+          output: 'true'
+  clownfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 33
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  coelacanth_silver_star_caught:
+    material: COD
+    model_data: 60211
+    slot: 34
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#7DD3FCC&#62BBE8o&#47A4D4e&#2C8CBFl&#1175ABa&#1175ABc&#2C8CBFa&#47A4D4n&#62BBE8t&#7DD3FCh &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_coelacanth_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_coelacanth_silver_star% cm'
+    - ''
+    - '&8ID: coelacanth_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_coelacanth_silver_star%'
+          output: 'true'
+  coelacanth_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 34
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  colossal_catfish_silver_star_caught:
+    material: COD
+    model_data: 60259
+    slot: 35
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#38BDF8C&#42B6F8o&#4BB0F8l&#55A9F8o&#5FA3F8s&#699CF8s&#7296F8a&#7C8FF8l &#7296F8C&#699CF8a&#5FA3F8t&#55A9F8f&#4BB0F8i&#42B6F8s&#38BDF8h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_colossal_catfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_colossal_catfish_silver_star% cm'
+    - ''
+    - '&8ID: colossal_catfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_colossal_catfish_silver_star%'
+          output: 'true'
+  colossal_catfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 35
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  colossal_squid_silver_star_caught:
+    material: COD
+    model_data: 60263
+    slot: 36
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#56CCF2C&#50C0F1o&#4AB5F0l&#44A9F0o&#3E9DEFs&#3892EEs&#3286EDa&#3286EDl &#3E9DEFS&#44A9F0q&#4AB5F0u&#50C0F1i&#56CCF2d &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_colossal_squid_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_colossal_squid_silver_star% cm'
+    - ''
+    - '&8ID: colossal_squid_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_colossal_squid_silver_star%'
+          output: 'true'
+  colossal_squid_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 36
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  crayfish_silver_star_caught:
+    material: COD
+    model_data: 60595
+    slot: 37
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#6EE7B7C&#5FCAC9r&#51ADDBa&#4290EDy&#4290EDf&#51ADDBi&#5FCAC9s&#6EE7B7h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_crayfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_crayfish_silver_star% cm'
+    - ''
+    - '&8ID: crayfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_crayfish_silver_star%'
+          output: 'true'
+  crayfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 37
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  daemonfin_silver_star_caught:
+    material: COD
+    model_data: 60307
+    slot: 38
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#D00000D&#DC2E02a&#E85D04e&#F38C06m&#FFBA08o&#F38C06n&#E85D04f&#DC2E02i&#D00000n &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_daemonfin_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_daemonfin_silver_star% cm'
+    - ''
+    - '&8ID: daemonfin_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_daemonfin_silver_star%'
+          output: 'true'
+  daemonfin_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 38
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  damselfish_silver_star_caught:
+    material: COD
+    model_data: 60599
+    slot: 39
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#7DD3FCD&#62BBE8a&#47A4D4m&#2C8CBFs&#1175ABe&#1175ABl&#2C8CBFf&#47A4D4i&#62BBE8s&#7DD3FCh &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_damselfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_damselfish_silver_star% cm'
+    - ''
+    - '&8ID: damselfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_damselfish_silver_star%'
+          output: 'true'
+  damselfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 39
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  devils_hole_pupfish_silver_star_caught:
+    material: COD
+    model_data: 60271
+    slot: 40
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#6EE7B7D&#69DCBEe&#63D2C4v&#5EC7CBi&#59BCD2l&#53B2D8''&#4EA7DFs &#4392ECH&#3E87F3o&#3E87F3l&#4392ECe &#4EA7DFP&#53B2D8u&#59BCD2p&#5EC7CBf&#63D2C4i&#69DCBEs&#6EE7B7h &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_devils_hole_pupfish_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_devils_hole_pupfish_silver_star% cm'
+    - ''
+    - '&8ID: devils_hole_pupfish_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_devils_hole_pupfish_silver_star%'
+          output: 'true'
+  devils_hole_pupfish_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 40
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  dorado_octopus_silver_star_caught:
+    material: COD
+    model_data: 60423
+    slot: 41
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#6EE7B7D&#66D7C1o&#5EC8CAr&#56B8D4a&#4FA9DEd&#4799E7o &#3F8AF1O&#4799E7c&#4FA9DEt&#56B8D4o&#5EC8CAp&#66D7C1u&#6EE7B7s &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_dorado_octopus_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_dorado_octopus_silver_star% cm'
+    - ''
+    - '&8ID: dorado_octopus_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_dorado_octopus_silver_star%'
+          output: 'true'
+  dorado_octopus_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 41
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  dumbo_octopus_silver_star_caught:
+    material: COD
+    model_data: 60607
+    slot: 42
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#A7F3D0D&#8EE6D4u&#74D9D8m&#5ACCDCb&#41BFE1o &#0EA5E9O&#28B2E5c&#41BFE1t&#5ACCDCo&#74D9D8p&#8EE6D4u&#A7F3D0s &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_dumbo_octopus_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_dumbo_octopus_silver_star% cm'
+    - ''
+    - '&8ID: dumbo_octopus_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_dumbo_octopus_silver_star%'
+          output: 'true'
+  dumbo_octopus_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 42
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  ebonkoi_silver_star_caught:
+    material: COD
+    model_data: 60279
+    slot: 43
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#9D4EDDE&#927EE4b&#86AFEBo&#7BDFF2n&#86AFEBk&#927EE4o&#9D4EDDi &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_ebonkoi_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_ebonkoi_silver_star% cm'
+    - ''
+    - '&8ID: ebonkoi_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_ebonkoi_silver_star%'
+          output: 'true'
+  ebonkoi_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 43
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
+  ember_carp_silver_star_caught:
+    material: COD
+    model_data: 60611
+    slot: 44
+    priority: 1
+    item_flags:
+    - HIDE_ATTRIBUTES
+    display_name: '&#D00000E&#DA2902m&#E55304b&#EF7C05e&#FAA507r &#EF7C05C&#E55304a&#DA2902r&#D00000p &#DDE3EA★'
+    lore:
+    - '&7Caught: &aYes'
+    - '&7Amount: &f%fishingstats_amount_ember_carp_silver_star%'
+    - '&7Biggest: &f%fishingstats_size-record_ember_carp_silver_star% cm'
+    - ''
+    - '&8ID: ember_carp_silver_star'
+    view_requirement:
+      requirements:
+        has_caught:
+          type: string equals
+          input: '%fishingstats_hascaught_ember_carp_silver_star%'
+          output: 'true'
+  ember_carp_silver_star_uncaught:
+    material: GRAY_STAINED_GLASS_PANE
+    slot: 44
+    priority: 2
+    display_name: '&8???'
+    lore:
+    - '&7You have not caught this variant yet.'
+    - '&7Caught: &cNo'
+    - '&7Amount: &f0'
+    - '&7Biggest: &f-'
