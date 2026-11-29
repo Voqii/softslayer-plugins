@@ -1,0 +1,39 @@
+# Please visit https://github.com/froobynooby/FarmControl/wiki/Profiles for help with making profiles.
+#
+# SoftSlayer: hostile mobs ONLY. The old animal/villager profiles (trim-animal-farms, hard-nerf-animal-farms) killed
+# zoo animals and are deliberately gone from this file so they can't be switched back on by accident.
+
+profiles:
+  # 15+ hostile mobs packed within 5 blocks of each other (a mob farm's collection pit / spawner pile) lose their
+  # awareness: no targeting, no pathfinding, no wandering. That AI is what costs the server.
+  # They still fall, get pushed by water, take damage, die and drop loot + XP normally, so every farm keeps working.
+  # Hitting one wakes it back up. Natural spawns are never packed that tight, so normal mobs are untouched.
+  # Named (name-tagged) mobs, NPCs and leashed mobs are skipped (see exclusion-settings in config.yml).
+  nerf-hostile-farms:
+    group:
+      types:
+        - "zombie"
+        - "husk"
+        - "drowned"
+        - "zombie_villager"
+        - "skeleton"
+        - "stray"
+        - "bogged"
+        - "spider"
+        - "cave_spider"
+        - "creeper"
+        - "witch"
+        - "enderman"
+        - "silverfish"
+        - "slime"
+        - "magma_cube"
+        - "blaze"
+        - "zombified_piglin"
+        - "piglin"
+        - "guardian"
+        - "pillager"
+        - "vindicator"
+      count: 15
+      distance: 5
+    actions:
+      - remove-awareness
