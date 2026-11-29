@@ -29,11 +29,13 @@ bot._client.on('packet', (data, meta) => {
     if (process.env.RAW) console.log('RAW', JSON.stringify(data).slice(0, 3000));
     const d = simplify(data.dialog && data.dialog.data ? data.dialog.data : data.dialog);
     last = d;
+    if (process.env.SAVE) require('fs').appendFileSync(process.env.SAVE, JSON.stringify(d) + '\n');
     if (process.env.DUMP) console.log('DUMP', JSON.stringify({ title: d.title, firstButton: [].concat(d.actions || [])[0], body0: [].concat(d.body || [])[0] }).slice(0, 2500));
     const buttons = [...[].concat(d.actions || []), ...(d.yes ? [d.yes] : []), ...(d.no ? [d.no] : []), ...(d.exit_action ? [d.exit_action] : []), ...(d.action ? [d.action] : [])];
     console.log('DIALOG', JSON.stringify({ type: d.type, title: flat(d.title), body: [].concat(d.body || []).map(b => flat(b.contents) || (b.item ? 'item:' + (b.item.id) : '')).join(' | ').slice(0, 300),
       inputs: [].concat(d.inputs || []).map(i => i.key + ':' + i.type), buttons: buttons.map(b => flat(b.label)) }));
   } else if (meta.name === 'clear_dialog') console.log('CLEAR_DIALOG');
+  else if (/close_window|container_close/.test(meta.name)) console.log('CONTAINER_CLOSE', JSON.stringify(data));
   else if (/effect/.test(meta.name)) console.log('EFFECT', meta.name, JSON.stringify(data));
   else if (meta.name === 'system_chat') { const m = flat(simplify(data.content)); if (m.trim()) console.log('CHAT', m.slice(0, 200)); }
 });

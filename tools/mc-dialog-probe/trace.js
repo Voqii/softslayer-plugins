@@ -1,0 +1,10 @@
+const mineflayer = require('mineflayer');
+const b = mineflayer.createBot({ host: '127.0.0.1', port: 25599, username: 'Tracer', version: '26.1', auth: 'offline', physicsEnabled: false });
+const t0 = Date.now(); const log = (...a) => console.log(String(Date.now() - t0).padStart(5), ...a);
+const w = b._client.write.bind(b._client);
+b._client.write = (n, d) => { if (b._client.state === 'play' && !/keep_alive|chunk_batch|settings|custom_payload|configuration|player_loaded/.test(n)) log('OUT', n, JSON.stringify(d).slice(0, 110)); return w(n, d); };
+b._client.on('packet', (d, m) => { if (/^position$|login|respawn|sync_player_position|player_rotation/.test(m.name)) log('IN ', m.name, JSON.stringify(d).slice(0, 110)); });
+let timer = null;
+b.on('spawn', () => { if (timer) return; log('SPAWN event'); timer = setInterval(() => { const p = b.entity.position; b._client.write('position', { x: p.x, y: p.y, z: p.z, flags: { onGround: true, hasHorizontalCollision: false } }); b._client.write('tick_end', {}); }, 50); });
+b.on('kicked', r => { log('KICKED', JSON.stringify(r).slice(0, 120)); process.exit(0); });
+setTimeout(() => process.exit(0), 8000);

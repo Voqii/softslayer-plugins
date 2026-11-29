@@ -1,0 +1,11 @@
+const mineflayer = require('mineflayer');
+const [name, version, ms] = [process.argv[2], process.argv[3], +(process.argv[4] || 20000)];
+const b = mineflayer.createBot({ host: '127.0.0.1', port: 25599, username: name, version, auth: 'offline' });
+let moves = 0, tp = 0;
+const w = b._client.write.bind(b._client);
+b._client.write = (n, d) => { if (/^(position|position_look|flying|look)$/.test(n)) moves++; return w(n, d); };
+b._client.on('position', () => tp++);
+b.on('spawn', () => { console.log(name, version, 'SPAWNED'); if (process.env.WALK) setTimeout(() => { b.setControlState('forward', true); b.setControlState('sprint', true); setInterval(() => { b.look(Math.random() * 6.28, 0, true); b.setControlState('jump', Math.random() < 0.3); }, 1500); }, 2000); });
+b.on('kicked', r => { console.log(name, version, 'KICKED after', moves, 'move packets,', tp, 'teleports:', JSON.stringify(r).slice(0, 150)); process.exit(2); });
+b.on('error', e => console.log(name, version, 'ERROR', e.message.slice(0, 150)));
+setTimeout(() => { console.log(name, version, 'OK: no kick,', moves, 'move packets,', tp, 'teleports'); b.quit(); setTimeout(() => process.exit(0), 300); }, ms);

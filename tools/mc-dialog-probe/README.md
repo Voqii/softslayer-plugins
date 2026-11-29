@@ -24,3 +24,12 @@ Console commands: `docker exec sg-apptest rcon-cli --port 25598 <command>`. Remo
 Workarounds baked in: physics off and movement packets dropped (else "invalid move" kicks through Via);
 `custom_click_action` payload is written as varint-length-prefixed anonymous NBT (minecraft-data's
 option(nbt) definition is wrong and the server fails to decode it).
+
+`SAVE=<file>` appends every dialog the probe sees to a JSONL file.
+
+Other scripts here are one-off bot clients written for specific tests, kept as examples (same mineflayer setup, offline
+server on 127.0.0.1): `afk.js` (idle bot), `join.js` (join and report spawn or kick), `two.js` (KitPvP combat log: one bot
+hits another, which then quits), `kp.js` (KitPvP), `bounty.js` (SlayerGuilds bounties), `boatpad.js` (drives a boat over a
+BoostPads pad with real `vehicle_move` packets and logs what the server sends back), `vanilla.js` (moves like a vanilla
+26.1 client: position + tick_end every 50 ms, answers teleports; 26.3 kicks bots that don't), `oldver.js` (joins with an
+older client version) and `trace.js` (logs every packet sent).
