@@ -1,0 +1,264 @@
+From ccf2cdc583f88886e93a07766dc5592d7014fa95 Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Sun, 15 Nov 2026 09:26:48 +0000
+Subject: [PATCH 10/13] 3.5-voqii.10: quick race timeouts - a stuck /race
+ create race ends itself
+
+race.maxDuration (10m): a running quick race is ended like /race end after this long, 60s warning to drivers.
+race.finishGrace (2m): once the first driver finishes, the rest get this long, then the race is ended.
+race.maxWait (10m): a created race that never starts is cancelled (never before autoStart + 60s).
+Timers are bound to the current quick-race heat and cancelled on /race end, new create, normal finish
+and plugin disable. QuickRaceAPI races get the same watchdog. /event heats are not affected.
+---
+ pom.xml                                       |   2 +-
+ .../makkuusen/timing/system/TimingSystem.java |   1 +
+ .../timing/system/api/QuickRaceAPI.java       |   2 +
+ .../timing/system/commands/CommandRace.java   | 131 +++++++++++++++++-
+ src/main/resources/config.yml                 |  12 ++
+ 5 files changed, 145 insertions(+), 3 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index 8fdad5a..995d797 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.9</version>
++    <version>3.5-voqii.10</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/TimingSystem.java b/src/main/java/me/makkuusen/timing/system/TimingSystem.java
+index 8c14785..d40e859 100644
+--- a/src/main/java/me/makkuusen/timing/system/TimingSystem.java
++++ b/src/main/java/me/makkuusen/timing/system/TimingSystem.java
+@@ -222,6 +222,7 @@ public class TimingSystem extends JavaPlugin {
+ 
+     @Override
+     public void onDisable() {
++        me.makkuusen.timing.system.commands.CommandRace.cancelTimers();
+         EventDatabase.getHeats().stream().filter(Heat::isActive).forEach(Heat::onShutdown);
+         
+         // Cleanup team system cache
+diff --git a/src/main/java/me/makkuusen/timing/system/api/QuickRaceAPI.java b/src/main/java/me/makkuusen/timing/system/api/QuickRaceAPI.java
+index 3e3ae64..2c693e8 100644
+--- a/src/main/java/me/makkuusen/timing/system/api/QuickRaceAPI.java
++++ b/src/main/java/me/makkuusen/timing/system/api/QuickRaceAPI.java
+@@ -79,6 +79,7 @@ public class QuickRaceAPI {
+             deleteEvent();
+             return false;
+         }
++        me.makkuusen.timing.system.commands.CommandRace.startWatchdog();
+         return true;
+     }
+ 
+@@ -200,6 +201,7 @@ public class QuickRaceAPI {
+     }
+ 
+     private static void deleteEvent() {
++        me.makkuusen.timing.system.commands.CommandRace.cancelTimers();
+         EventDatabase.removeEventHard(event);
+         event = null;
+         round = null;
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java b/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
+index e09863a..05aae1e 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
+@@ -28,6 +28,7 @@ import net.kyori.adventure.text.event.ClickEvent;
+ import org.bukkit.Bukkit;
+ import org.bukkit.Location;
+ import org.bukkit.entity.Player;
++import org.bukkit.scheduler.BukkitRunnable;
+ import org.bukkit.scheduler.BukkitTask;
+ import net.kyori.adventure.text.format.NamedTextColor;
+ 
+@@ -37,6 +38,7 @@ public class CommandRace extends BaseCommand {
+     public static Round round;
+     public static Heat heat;
+     private static BukkitTask autoStartTask;
++    private static BukkitTask watchdogTask;
+ 
+     @Subcommand("start")
+     @CommandPermission("%permissionrace_start")
+@@ -179,11 +181,17 @@ public class CommandRace extends BaseCommand {
+             p.sendMessage(Component.empty());
+         }
+         scheduleAutoStart();
++        startWatchdog();
+     }
+ 
+     /** race.autoStart in config.yml ("60s", "2m", plain number = seconds; 0 = off). */
+     private static int autoStartSeconds() {
+-        String raw = TimingSystem.getPlugin().getConfig().getString("race.autoStart", "0").trim();
++        return configSeconds("race.autoStart", "0");
++    }
++
++    /** A duration option from config.yml in seconds ("90s", "10m", "1h", plain number = seconds; 0/invalid = off). */
++    private static int configSeconds(String path, String def) {
++        String raw = String.valueOf(TimingSystem.getPlugin().getConfig().getString(path, def)).trim();
+         if (raw.matches("\\d+")) return Integer.parseInt(raw);
+         try {
+             return (int) (ApiUtilities.parseDurationToMillis(raw) / 1000);
+@@ -192,6 +200,125 @@ public class CommandRace extends BaseCommand {
+         }
+     }
+ 
++    private static String formatSeconds(long s) {
++        if (s >= 3600 && s % 3600 == 0) return (s / 3600) + "h";
++        if (s >= 60 && s % 60 == 0) return (s / 60) + "m";
++        if (s >= 60) return (s / 60) + "m" + (s % 60) + "s";
++        return s + "s";
++    }
++
++    /** Cancels every quick-race timer (auto start + timeout watchdog). Safe to call any time. */
++    public static void cancelTimers() {
++        cancelAutoStart();
++        cancelWatchdog();
++    }
++
++    private static void cancelWatchdog() {
++        if (watchdogTask != null) {
++            watchdogTask.cancel();
++            watchdogTask = null;
++        }
++    }
++
++    private static void sendToDrivers(Heat target, Component msg) {
++        for (Driver d : target.getDrivers().values()) {
++            Player p = d.getTPlayer().getPlayer();
++            if (p != null) p.sendMessage(msg);
++        }
++    }
++
++    /**
++     * Timeouts for the /race quick race so nobody can hold the race slot forever (race.maxWait,
++     * race.maxDuration, race.finishGrace). Bound to the current heat: if the quick race is replaced,
++     * ended or finishes normally the task stops itself. Only touches CommandRace.heat, never /event heats.
++     */
++    public static void startWatchdog() {
++        cancelWatchdog();
++        if (heat == null || event == null) return;
++        final Heat target = heat;
++        final String trackName = event.getTrack().getDisplayName();
++        final long createdAt = System.currentTimeMillis();
++        watchdogTask = new BukkitRunnable() {
++            long firstFinishAt = 0;
++            boolean warned = false;
++
++            @Override
++            public void run() {
++                if (heat != target || target.isFinished()) {
++                    stop();
++                    return;
++                }
++                long now = System.currentTimeMillis();
++                HeatState state = target.getHeatState();
++                if (state == HeatState.SETUP || state == HeatState.LOADED) {
++                    int maxWait = configSeconds("race.maxWait", "10m");
++                    if (maxWait <= 0) return;
++                    int autoStart = autoStartSeconds();
++                    // never cut in before autoStart has had its go
++                    long limit = autoStart > 0 ? Math.max(maxWait, autoStart + 60L) : maxWait;
++                    if (now - createdAt >= limit * 1000L) {
++                        autoEnd(target, "The race on " + trackName + " was cancelled automatically: it was not started within " + formatSeconds(limit) + ".");
++                    }
++                    return;
++                }
++                if (state != HeatState.RACING || target.getStartTime() == null) return; // STARTING: countdown running
++
++                int finishGrace = configSeconds("race.finishGrace", "2m");
++                if (finishGrace > 0) {
++                    if (firstFinishAt == 0) {
++                        for (Driver d : target.getDrivers().values()) {
++                            if (d.getState() == DriverState.FINISHED && !d.isDisqualified() && d.getEndTime() != null) {
++                                firstFinishAt = now;
++                                Component msg = Component.text(d.getTPlayer().getName() + " finished! Everyone else has " + formatSeconds(finishGrace) + " to finish before the race ends.", NamedTextColor.YELLOW);
++                                for (Driver o : target.getDrivers().values()) {
++                                    Player p = o.getTPlayer().getPlayer();
++                                    if (p != null && o.isRunning()) p.sendMessage(msg);
++                                }
++                                break;
++                            }
++                        }
++                    }
++                    if (firstFinishAt != 0 && now - firstFinishAt >= finishGrace * 1000L) {
++                        autoEnd(target, "The race on " + trackName + " was ended automatically " + formatSeconds(finishGrace) + " after the winner finished.");
++                        return;
++                    }
++                }
++
++                int maxDuration = configSeconds("race.maxDuration", "10m");
++                if (maxDuration > 0) {
++                    long elapsed = java.time.Duration.between(target.getStartTime(), TimingSystem.currentTime).toMillis();
++                    long left = maxDuration * 1000L - elapsed;
++                    if (left <= 0) {
++                        autoEnd(target, "The race on " + trackName + " was ended automatically after " + formatSeconds(maxDuration) + ".");
++                        return;
++                    }
++                    if (!warned && maxDuration > 60 && left <= 60_000L) {
++                        warned = true;
++                        sendToDrivers(target, Component.text("The race on " + trackName + " ends automatically in 60s.", NamedTextColor.YELLOW));
++                    }
++                }
++            }
++
++            private void stop() {
++                cancel();
++                if (watchdogTask != null && watchdogTask.getTaskId() == getTaskId()) watchdogTask = null;
++            }
++        }.runTaskTimer(TimingSystem.getPlugin(), 20L, 20L);
++    }
++
++    /** Ends the quick race like /race end, with a broadcast. Does nothing if it is no longer the current quick race. */
++    private static void autoEnd(Heat target, String message) {
++        if (heat != target) return;
++        cancelTimers();
++        Bukkit.getServer().sendMessage(Component.text(message, NamedTextColor.RED));
++        if (target.getHeatState() == HeatState.RACING) {
++            target.finishHeat();
++        } else if (target.getHeatState() == HeatState.LOADED) {
++            target.resetHeat();
++        }
++        deleteEvent();
++    }
++
+     private static void cancelAutoStart() {
+         if (autoStartTask != null) {
+             autoStartTask.cancel();
+@@ -327,7 +454,7 @@ public class CommandRace extends BaseCommand {
+     }
+ 
+     private static void deleteEvent() {
+-        cancelAutoStart();
++        cancelTimers();
+         EventDatabase.removeEventHard(event);
+         event = null;
+         round = null;
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index 46c37a4..824b280 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -70,6 +70,18 @@ race:
+    autoStart: 0
+    # If fewer drivers than this have joined when the timer runs out, the race is cancelled.
+    autoStartMinDrivers: 1
++   # Timeouts so a /race create race can never block the race slot until staff run /race end.
++   # Durations like autoStart: "90s", "10m", "1h"; a plain number = seconds; 0 = off.
++   # Only the single /race quick race is affected, never /event heats.
++   # Once the race has been running this long it is ended like /race end: finished drivers keep their
++   # result, everyone else is ranked by how far they got. Drivers get a 60s warning.
++   maxDuration: 10m
++   # Once the first driver has finished, the others get this long to finish, then the race is ended
++   # the same way (stops one AFK or lost driver holding up a race everyone else has finished).
++   finishGrace: 2m
++   # A created race that has not been started this long after /race create is cancelled
++   # (e.g. autoStart is 0 and nobody ran /race start, or everyone left). Applies on top of autoStart.
++   maxWait: 10m
+ finals:
+    laps: 5
+    pits: 2
+-- 
+2.43.0
+

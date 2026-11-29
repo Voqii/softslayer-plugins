@@ -1,0 +1,147 @@
+From 8c2d1dfa74e347aa7692d6d3f3a58300e572c3a7 Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 20:41:15 +0000
+Subject: [PATCH 09/13] 3.5-voqii.9: race.autoStart - /race create starts
+ itself after a delay (cancelled if fewer than autoStartMinDrivers joined)
+
+---
+ pom.xml                                       |  2 +-
+ .../timing/system/commands/CommandRace.java   | 64 ++++++++++++++++++-
+ src/main/resources/config.yml                 |  6 ++
+ 3 files changed, 70 insertions(+), 2 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index 77b1496..8fdad5a 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.8</version>
++    <version>3.5-voqii.9</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java b/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
+index 9668fbc..e09863a 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
+@@ -28,12 +28,15 @@ import net.kyori.adventure.text.event.ClickEvent;
+ import org.bukkit.Bukkit;
+ import org.bukkit.Location;
+ import org.bukkit.entity.Player;
++import org.bukkit.scheduler.BukkitTask;
++import net.kyori.adventure.text.format.NamedTextColor;
+ 
+ @CommandAlias("race")
+ public class CommandRace extends BaseCommand {
+     public static Event event;
+     public static Round round;
+     public static Heat heat;
++    private static BukkitTask autoStartTask;
+ 
+     @Subcommand("start")
+     @CommandPermission("%permissionrace_start")
+@@ -44,6 +47,7 @@ public class CommandRace extends BaseCommand {
+             return;
+         }
+         if (heat.startCountdown()) {
++            cancelAutoStart();
+             Text.send(player, Success.HEAT_COUNTDOWN_STARTED);
+             return;
+         }
+@@ -174,6 +178,63 @@ public class CommandRace extends BaseCommand {
+             p.sendMessage(Text.get(p, Broadcast.CLICK_TO_JOIN_RACE, "%track%", event.getTrack().getDisplayName(), "%laps%", String.valueOf(heat.getTotalLaps())).clickEvent(ClickEvent.runCommand("/race join")));
+             p.sendMessage(Component.empty());
+         }
++        scheduleAutoStart();
++    }
++
++    /** race.autoStart in config.yml ("60s", "2m", plain number = seconds; 0 = off). */
++    private static int autoStartSeconds() {
++        String raw = TimingSystem.getPlugin().getConfig().getString("race.autoStart", "0").trim();
++        if (raw.matches("\\d+")) return Integer.parseInt(raw);
++        try {
++            return (int) (ApiUtilities.parseDurationToMillis(raw) / 1000);
++        } catch (Exception e) {
++            return 0;
++        }
++    }
++
++    private static void cancelAutoStart() {
++        if (autoStartTask != null) {
++            autoStartTask.cancel();
++            autoStartTask = null;
++        }
++    }
++
++    private static void broadcastJoinable(String text) {
++        Component msg = Component.text(text, NamedTextColor.AQUA).clickEvent(ClickEvent.runCommand("/race join"));
++        for (Player p : Bukkit.getOnlinePlayers()) {
++            if (heat != null && heat.getDrivers().containsKey(p.getUniqueId())) continue;
++            p.sendMessage(msg);
++        }
++    }
++
++    private static void scheduleAutoStart() {
++        cancelAutoStart();
++        int seconds = autoStartSeconds();
++        if (seconds <= 0 || heat == null) return;
++        int minDrivers = Math.max(1, TimingSystem.getPlugin().getConfig().getInt("race.autoStartMinDrivers", 1));
++        final Heat target = heat;
++        final String trackName = event.getTrack().getDisplayName();
++        Bukkit.getServer().sendMessage(Component.text("The race on " + trackName + " starts automatically in " + seconds + "s.", NamedTextColor.YELLOW));
++        final int[] left = {seconds};
++        autoStartTask = Bukkit.getScheduler().runTaskTimer(TimingSystem.getPlugin(), () -> {
++            if (heat != target || target.getHeatState() != HeatState.LOADED) {
++                cancelAutoStart();
++                return;
++            }
++            left[0]--;
++            if (left[0] == 30 || left[0] == 10) {
++                broadcastJoinable("--> " + left[0] + "s until the race on " + trackName + " starts. Click to join! <--");
++            }
++            if (left[0] > 0) return;
++            cancelAutoStart();
++            if (target.getDrivers().size() < minDrivers) {
++                Bukkit.getServer().sendMessage(Component.text("The race on " + trackName + " was cancelled: not enough drivers joined.", NamedTextColor.RED));
++                target.resetHeat();
++                deleteEvent();
++                return;
++            }
++            target.startCountdown();
++        }, 20L, 20L);
+     }
+ 
+     @Subcommand("join")
+@@ -265,7 +326,8 @@ public class CommandRace extends BaseCommand {
+         Text.send(player, Error.FAILED_TO_ABORT_HEAT);
+     }
+ 
+-    private void deleteEvent() {
++    private static void deleteEvent() {
++        cancelAutoStart();
+         EventDatabase.removeEventHard(event);
+         event = null;
+         round = null;
+diff --git a/src/main/resources/config.yml b/src/main/resources/config.yml
+index 39577c8..46c37a4 100644
+--- a/src/main/resources/config.yml
++++ b/src/main/resources/config.yml
+@@ -64,6 +64,12 @@ grid:
+    #   FASTEST_LAST:  handicap. No time = front, then slowest to fastest, so the track's best start at the back.
+    #   RANDOM:        shuffled.
+    mode: FASTEST_FIRST
++race:
++   # /race create: start the race automatically this long after it is created ("60s", "2m"; 0 = off, start it with /race start).
++   # Reminders go out at 30s and 10s. /race start still starts it early.
++   autoStart: 0
++   # If fewer drivers than this have joined when the timer runs out, the race is cancelled.
++   autoStartMinDrivers: 1
+ finals:
+    laps: 5
+    pits: 2
+-- 
+2.43.0
+

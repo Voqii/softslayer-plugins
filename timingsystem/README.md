@@ -1,4 +1,4 @@
-# TimingSystem 3.5-voqii.7
+# TimingSystem 3.5-voqii.13
 
 Our patches for [FrostHexABG/TimingSystem](https://github.com/FrostHexABG/TimingSystem) (MPL-2.0), the `/tt`
 boat-racing plugin. They apply on top of upstream's `3.5` release (commit `132ccf8`). Under the MPL, the
@@ -56,6 +56,37 @@ shows "Unlock: 100 races or 1.0h racing" plus their progress. Staff change a req
 coloured name on to the spawned boat entity (visible to spectators and other racers; `name-tag: false` in `boats.yml` turns it off).
 The lore can't live on the entity (picking a boat up gives back a plain one), so it shows only on the menu icon.
 
+**`0008` Boat types by item name (3.5-voqii.8).** `/settings boatadmin add` refused pale oak boats ("Hold a boat or raft
+item") because the list of woods was written out by hand and stopped before pale oak. The wood is now read from the item's
+material name everywhere (menu, spawning, the default boat), so pale oak, poplar and any later wood work without a code change.
+
+**`0009` Auto-start for `/race create` (3.5-voqii.9).** `race.autoStart` in `config.yml` (`"60s"`, `"2m"`; `0` = off, the
+default) starts a created race by itself after that long, with clickable reminders at 30 and 10 seconds. If fewer than
+`race.autoStartMinDrivers` (1) have joined by then, the race is cancelled and its event deleted. `/race start` still starts
+it early and cancels the timer. Only `/race create` races use it, not the quick-race API or `/event` heats.
+
+**`0010` Quick race timeouts (3.5-voqii.10).** A `/race create` race can no longer hold the race slot until staff run
+`/race end`. `race.maxDuration` (10m): a running race is ended like `/race end` after this long (finished drivers keep their
+result, the rest are ranked by how far they got; 60 s warning). `race.finishGrace` (2m): once the first driver finishes, the
+others get this long. `race.maxWait` (10m): a created race that never starts is cancelled (never earlier than autoStart + 60 s).
+`0` turns each one off. The timers belong to the current quick-race heat and stop on `/race end`, a new create, a normal
+finish and plugin disable. QuickRaceAPI races get the same watchdog; `/event` heats are not affected. The defaults apply
+even when `config.yml` has no `race:` section (Bukkit doesn't write new keys into an existing file), so add the section by
+hand to change them.
+
+**`0011` Finish-grace message goes server-wide (3.5-voqii.11).** "X finished first on <track>! The other drivers have 2m..."
+went only to the drivers still running, so the winner and anyone watching never saw it. Now everyone does.
+
+**`0012` Menus no longer block inventory drags (3.5-voqii.12).** After opening any TimingSystem menu once (`/settings`,
+`/track`, `/tt`), dragging a stack across slots stopped working in every inventory until a restart: the menu listener
+cancelled all drags while it believed a menu was open, and it never noticed the menu closing. Now it only acts while its
+menu really is the open top inventory, and only blocks drags into that menu.
+
+**`0013` Attempts and time spent survive a restart (3.5-voqii.13).** Upstream 3.5 bug: after a restart, a player's first
+unfinished run on a track created a cached attempt count of 1, so their stored history was never loaded, and
+"Attempts" and "Time spent" (in `/tt`, `/t times`, the boat unlocks and TimingPlaceholders) only counted runs since the
+restart. The history is now loaded before the new attempt is added. The database itself was never wrong.
+
 ## Build
 
     git clone https://github.com/FrostHexABG/TimingSystem.git && cd TimingSystem
@@ -69,7 +100,7 @@ into the local Maven repo made from the `org/shanerx/mojang` (and its unirest, A
 json-simple) classes bundled in the official 3.5 jar. The resulting jar has the same class list as the official
 one plus `TimeTrialController$1`.
 
-## Status (2026-11-12)
+## Status (2026-11-29)
 
 Both tested with scripted bots on a throwaway 26.3 server: outside a time trial other players stay visible in a
 boat, during one they're hidden, and after it they're back; the `/t times` hovers show the right numbers.
@@ -85,5 +116,11 @@ races and time from the database, the unlock message, `all` versus `any`, closed
 locked out of `boatadmin`). The boat name tag was checked in the entity data only, not on a real client. Grid order isn't
 applied to quick races or a manual `/heat add`, and event heats don't count towards a boat unlock.
 
+`0008` to `0013` were each tested with scripted bots on a throwaway 26.3 server, old jar against new: pale oak boats
+(7 checks, 3.5-voqii.7 fails them), auto-start (12), quick race timeouts (28, driving simulated by a helper plugin, not real
+boats), drags after closing a menu (3.5-voqii.11 fails, .12 passes) and attempts after a restart (checked against a copy
+of production's TimingSystem database: .12 showed 3 attempts, .13 the stored 1011).
+
 Medals and run counts also feed [`player-titles/`](../player-titles) through [`timing-placeholders/`](../timing-placeholders).
-Not on the dev server or production yet.
+
+Production runs 3.5-voqii.12 (seen in its plugin list on 2026-11-23). 3.5-voqii.13 is built and tested, not deployed: it is a jar-only swap.

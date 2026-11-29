@@ -1,0 +1,115 @@
+From 10cb2bdccbf4348b8e1a608ecf6f87f5f0f24a55 Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Fri, 20 Nov 2026 13:10:16 +0000
+Subject: [PATCH 12/13] 3.5-voqii.12: TS menus no longer block inventory drags
+ after they close
+
+---
+ pom.xml                                       |  2 +-
+ .../timing/system/gui/GUIListener.java        | 64 ++++++++++++-------
+ 2 files changed, 42 insertions(+), 24 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index 58ecd37..084191e 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.11</version>
++    <version>3.5-voqii.12</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/gui/GUIListener.java b/src/main/java/me/makkuusen/timing/system/gui/GUIListener.java
+index f7595a4..b5bb558 100644
+--- a/src/main/java/me/makkuusen/timing/system/gui/GUIListener.java
++++ b/src/main/java/me/makkuusen/timing/system/gui/GUIListener.java
+@@ -7,42 +7,60 @@ import org.bukkit.event.EventHandler;
+ import org.bukkit.event.Listener;
+ import org.bukkit.event.inventory.InventoryClickEvent;
+ import org.bukkit.event.inventory.InventoryDragEvent;
+-import org.bukkit.event.inventory.InventoryMoveItemEvent;
++import org.bukkit.inventory.InventoryView;
++import org.bukkit.event.player.PlayerQuitEvent;
+ 
+ public class GUIListener implements Listener {
+ 
+-    @EventHandler
+-    public void onInventoryClick(InventoryClickEvent e) {
+-        TPlayer tPlayer;
+-        if (e.getWhoClicked() instanceof Player player) {
+-            tPlayer = TSDatabase.getPlayer(player.getUniqueId());
+-        } else {
+-            return;
++    /**
++     * The GUI this player is looking at right now, or null. TPlayer.openGui was never cleared when the menu
++     * closed, so after opening any TimingSystem menu once, every inventory drag on the server was cancelled
++     * for that player (no more spreading stacks) until a restart. Only trust it while the menu is the open top inventory.
++     */
++    private static BaseGui openGui(Player player, InventoryView view) {
++        TPlayer tPlayer = TSDatabase.getPlayer(player.getUniqueId());
++        if (tPlayer == null) return null;
++        BaseGui gui = tPlayer.getOpenGui();
++        if (gui == null) return null;
++        if (!gui.equalsInv(view.getTopInventory())) {
++            tPlayer.setOpenGui(null);   // stale: the menu was closed or replaced
++            return null;
+         }
++        return gui;
++    }
+ 
+-        if (tPlayer.getOpenGui() != null) {
+-            if (e.getCurrentItem() != null) {
+-                if (tPlayer.getOpenGui().handleButton(e.getCurrentItem())) {
+-                    e.setCancelled(true);
+-                } else if (tPlayer.getOpenGui().equalsInv(e.getInventory())) {
+-                    e.setCancelled(true);
+-                }
++    @EventHandler
++    public void onInventoryClick(InventoryClickEvent e) {
++        if (!(e.getWhoClicked() instanceof Player player)) return;
++        BaseGui gui = openGui(player, e.getView());
++        if (gui == null) return;
++        if (e.getCurrentItem() != null) {
++            if (gui.handleButton(e.getCurrentItem())) {
++                e.setCancelled(true);
++            } else if (gui.equalsInv(e.getInventory())) {
++                e.setCancelled(true);
+             }
+         }
+     }
+ 
+     @EventHandler
+     public void onInventoryDragEvent(InventoryDragEvent e) {
+-        TPlayer tPlayer;
+-        if (e.getWhoClicked() instanceof Player player) {
+-            tPlayer = TSDatabase.getPlayer(player.getUniqueId());
+-        } else {
+-            return;
+-        }
+-
+-        if (tPlayer.getOpenGui() != null) {
++        if (!(e.getWhoClicked() instanceof Player player)) return;
++        BaseGui gui = openGui(player, e.getView());
++        if (gui == null) return;
++        int topSize = e.getView().getTopInventory().getSize();
++        // block drags into the menu; drags that stay in the player's own inventory are fine
++        if (e.getRawSlots().stream().anyMatch(slot -> slot < topSize)) {
+             e.setCancelled(true);
+         }
+     }
+ 
++    // No close handler on purpose: menus re-open their own inventory (TrackPageGui sorting), which fires a close
++    // right after setOpenGui. openGui() above drops the stale reference the next time it's checked instead.
++
++    @EventHandler
++    public void onQuit(PlayerQuitEvent e) {
++        TPlayer tPlayer = TSDatabase.getPlayer(e.getPlayer().getUniqueId());
++        if (tPlayer != null) tPlayer.setOpenGui(null);
++    }
+ }
+-- 
+2.43.0
+

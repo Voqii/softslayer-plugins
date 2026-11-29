@@ -1,0 +1,228 @@
+From 7f93ae394022ca9e3a7bf4c33e8ca2c570c646ed Mon Sep 17 00:00:00 2001
+From: voqii <voqii@users.noreply.github.com>
+Date: Fri, 13 Nov 2026 13:58:22 +0000
+Subject: [PATCH 08/13] 3.5-voqii.8: boat types by item name (pale oak, poplar
+ and future woods work)
+
+---
+ pom.xml                                       |  2 +-
+ .../makkuusen/timing/system/ApiUtilities.java | 78 +++++------------
+ .../system/boat/DefaultBoatSpawner.java       | 84 ++++---------------
+ 3 files changed, 36 insertions(+), 128 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index bbdecc0..77b1496 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.7</version>
++    <version>3.5-voqii.8</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/ApiUtilities.java b/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
+index 7274ae3..ffdbf6c 100644
+--- a/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
++++ b/src/main/java/me/makkuusen/timing/system/ApiUtilities.java
+@@ -537,72 +537,36 @@ public class ApiUtilities {
+         return false;
+     }
+ 
++    // Every boat/raft item the running server knows (any wood, chest variants too), so new woods (pale oak, poplar...) just work.
++    private static List<Material> BOAT_MATERIALS;
++
+     public static List<Material> getBoatMaterials() {
+-        return List.of(Material.BIRCH_BOAT, Material.BIRCH_CHEST_BOAT, Material.ACACIA_BOAT, Material.ACACIA_CHEST_BOAT, Material.DARK_OAK_BOAT, Material.DARK_OAK_CHEST_BOAT, Material.JUNGLE_BOAT, Material.JUNGLE_CHEST_BOAT, Material.MANGROVE_BOAT, Material.MANGROVE_CHEST_BOAT, Material.OAK_BOAT, Material.OAK_CHEST_BOAT, Material.SPRUCE_BOAT, Material.SPRUCE_CHEST_BOAT, Material.CHERRY_BOAT, Material.CHERRY_CHEST_BOAT, Material.BAMBOO_RAFT, Material.BAMBOO_CHEST_RAFT);
++        if (BOAT_MATERIALS == null) {
++            List<Material> list = new java.util.ArrayList<>();
++            for (Material m : Material.values()) {
++                if (!m.isLegacy() && m.isItem() && (m.name().endsWith("_BOAT") || m.name().endsWith("_RAFT"))) {
++                    list.add(m);
++                }
++            }
++            BOAT_MATERIALS = List.copyOf(list);
++        }
++        return BOAT_MATERIALS;
+     }
+ 
++    // OAK_BOAT -> OAK, PALE_OAK_CHEST_BOAT -> PALE_OAK, BAMBOO_RAFT -> BAMBOO. Anything that is not a boat -> OAK.
+     public static String getBoatType(Material material) {
+-        switch (material) {
+-            case ACACIA_BOAT, ACACIA_CHEST_BOAT -> {
+-                return "ACACIA";
+-            }
+-            case BIRCH_BOAT, BIRCH_CHEST_BOAT -> {
+-                return "BIRCH";
+-            }
+-            case DARK_OAK_BOAT, DARK_OAK_CHEST_BOAT -> {
+-                return "DARK_OAK";
+-            }
+-            case SPRUCE_BOAT, SPRUCE_CHEST_BOAT -> {
+-                return "SPRUCE";
+-            }
+-            case JUNGLE_BOAT, JUNGLE_CHEST_BOAT -> {
+-                return "JUNGLE";
+-            }
+-            case MANGROVE_BOAT, MANGROVE_CHEST_BOAT -> {
+-                return "MANGROVE";
+-            }
+-            case CHERRY_BOAT, CHERRY_CHEST_BOAT -> {
+-                return "CHERRY";
+-            }
+-            case BAMBOO_RAFT, BAMBOO_CHEST_RAFT -> {
+-                return "BAMBOO";
+-            }
+-            default -> {
+-                return "OAK";
+-            }
++        if (material == null || !getBoatMaterials().contains(material)) {
++            return "OAK";
+         }
++        return material.name().replaceAll("(_CHEST)?_(BOAT|RAFT)$", "");
+     }
+ 
+     public static Material getBoatWood(String s) {
+-        switch (s) {
+-            case "ACACIA" -> {
+-                return Material.ACACIA_BOAT;
+-            }
+-            case "BIRCH" -> {
+-                return Material.BIRCH_BOAT;
+-            }
+-            case "DARK_OAK" -> {
+-                return Material.DARK_OAK_BOAT;
+-            }
+-            case "SPRUCE" -> {
+-                return Material.SPRUCE_BOAT;
+-            }
+-            case "JUNGLE" -> {
+-                return Material.JUNGLE_BOAT;
+-            }
+-            case "MANGROVE" -> {
+-                return Material.MANGROVE_BOAT;
+-            }
+-            case "CHERRY" -> {
+-                return Material.CHERRY_BOAT;
+-            }
+-            case "BAMBOO" -> {
+-                return Material.BAMBOO_RAFT;
+-            }
+-            default -> {
+-                return Material.OAK_BOAT;
+-            }
++        Material m = Material.matchMaterial(s + "_BOAT");
++        if (m == null) {
++            m = Material.matchMaterial(s + "_RAFT");
+         }
++        return m != null && getBoatMaterials().contains(m) ? m : Material.OAK_BOAT;
+     }
+ 
+     public static boolean isChestBoat(Material material) {
+diff --git a/src/main/java/me/makkuusen/timing/system/boat/DefaultBoatSpawner.java b/src/main/java/me/makkuusen/timing/system/boat/DefaultBoatSpawner.java
+index 65b4975..70e126e 100644
+--- a/src/main/java/me/makkuusen/timing/system/boat/DefaultBoatSpawner.java
++++ b/src/main/java/me/makkuusen/timing/system/boat/DefaultBoatSpawner.java
+@@ -1,83 +1,27 @@
+ package me.makkuusen.timing.system.boat;
+ 
++import me.makkuusen.timing.system.ApiUtilities;
+ import org.bukkit.Location;
++import org.bukkit.Material;
+ import org.bukkit.entity.Boat;
+ import org.bukkit.entity.EntityType;
+-import org.bukkit.entity.boat.*;
+ 
+ public class DefaultBoatSpawner implements BoatSpawner {
+ 
+ 	@Override
+ 	public Boat spawnBoat(Location location, String woodType, Boolean chestBoat) {
+-
+-		Boat boat;
+-
+-		switch (woodType) {
+-			case "ACACIA" -> {
+-				if (chestBoat) {
+-					boat = (AcaciaChestBoat) location.getWorld().spawnEntity(location, EntityType.ACACIA_CHEST_BOAT);
+-				} else {
+-					boat = (AcaciaBoat) location.getWorld().spawnEntity(location, EntityType.ACACIA_BOAT);
+-				}
+-			}
+-			case "BIRCH" -> {
+-				if (chestBoat) {
+-					boat = (BirchChestBoat) location.getWorld().spawnEntity(location, EntityType.BIRCH_CHEST_BOAT);
+-				} else {
+-					boat = (BirchBoat) location.getWorld().spawnEntity(location, EntityType.BIRCH_BOAT);
+-				}
+-			}
+-			case "DARK_OAK" -> {
+-				if (chestBoat) {
+-					boat = (DarkOakChestBoat) location.getWorld().spawnEntity(location, EntityType.DARK_OAK_CHEST_BOAT);
+-				} else {
+-					boat = (DarkOakBoat) location.getWorld().spawnEntity(location, EntityType.DARK_OAK_BOAT);
+-				}
+-			}
+-			case "SPRUCE" -> {
+-				if (chestBoat) {
+-					boat = (SpruceChestBoat) location.getWorld().spawnEntity(location, EntityType.SPRUCE_CHEST_BOAT);
+-				} else {
+-					boat = (SpruceBoat) location.getWorld().spawnEntity(location, EntityType.SPRUCE_BOAT);
+-				}
+-			}
+-			case "JUNGLE" -> {
+-				if (chestBoat) {
+-					boat = (JungleChestBoat) location.getWorld().spawnEntity(location, EntityType.JUNGLE_CHEST_BOAT);
+-				} else {
+-					boat = (JungleBoat) location.getWorld().spawnEntity(location, EntityType.JUNGLE_BOAT);
+-				}
+-			}
+-			case "MANGROVE" -> {
+-				if (chestBoat) {
+-					boat = (MangroveChestBoat) location.getWorld().spawnEntity(location, EntityType.MANGROVE_CHEST_BOAT);
+-				} else {
+-					boat = (MangroveBoat) location.getWorld().spawnEntity(location, EntityType.MANGROVE_BOAT);
+-				}
+-			}
+-			case "CHERRY" -> {
+-				if (chestBoat) {
+-					boat = (CherryChestBoat) location.getWorld().spawnEntity(location, EntityType.CHERRY_CHEST_BOAT);
+-				} else {
+-					boat = (CherryBoat) location.getWorld().spawnEntity(location, EntityType.CHERRY_BOAT);
+-				}
+-			}
+-			case "BAMBOO" -> {
+-				if (chestBoat) {
+-					boat = (BambooChestRaft) location.getWorld().spawnEntity(location, EntityType.BAMBOO_CHEST_RAFT);
+-				} else {
+-					boat = (BambooRaft) location.getWorld().spawnEntity(location, EntityType.BAMBOO_RAFT);
+-				}
+-			}
+-			default -> {
+-				if (chestBoat) {
+-					boat = (OakChestBoat) location.getWorld().spawnEntity(location, EntityType.OAK_CHEST_BOAT);
+-				} else {
+-					boat = (OakBoat) location.getWorld().spawnEntity(location, EntityType.OAK_BOAT);
+-				}
+-			}
++		// Same name as the item: OAK_BOAT, PALE_OAK_CHEST_BOAT, BAMBOO_RAFT... so every wood the server has works.
++		Material item = ApiUtilities.getBoatWood(woodType == null ? "OAK" : woodType.toUpperCase());
++		String name = item.name();
++		if (Boolean.TRUE.equals(chestBoat)) {
++			name = name.replaceAll("_(BOAT|RAFT)$", "_CHEST_$1");
+ 		}
+-
+-		return boat;
++		EntityType type;
++		try {
++			type = EntityType.valueOf(name);
++		} catch (IllegalArgumentException e) {
++			type = Boolean.TRUE.equals(chestBoat) ? EntityType.OAK_CHEST_BOAT : EntityType.OAK_BOAT;
++		}
++		return (Boat) location.getWorld().spawnEntity(location, type);
+ 	}
+ }
+-- 
+2.43.0
+

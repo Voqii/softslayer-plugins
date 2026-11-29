@@ -1,0 +1,44 @@
+From 5b4488bd8c780fa2967a972043b82620d60db62e Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Fri, 20 Nov 2026 13:04:23 +0000
+Subject: [PATCH 11/13] 3.5-voqii.11: finish-grace message goes server-wide
+
+---
+ pom.xml                                                    | 2 +-
+ .../me/makkuusen/timing/system/commands/CommandRace.java   | 7 ++-----
+ 2 files changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index 995d797..58ecd37 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.10</version>
++    <version>3.5-voqii.11</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java b/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
+index 05aae1e..5fad711 100644
+--- a/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
++++ b/src/main/java/me/makkuusen/timing/system/commands/CommandRace.java
+@@ -269,11 +269,8 @@ public class CommandRace extends BaseCommand {
+                         for (Driver d : target.getDrivers().values()) {
+                             if (d.getState() == DriverState.FINISHED && !d.isDisqualified() && d.getEndTime() != null) {
+                                 firstFinishAt = now;
+-                                Component msg = Component.text(d.getTPlayer().getName() + " finished! Everyone else has " + formatSeconds(finishGrace) + " to finish before the race ends.", NamedTextColor.YELLOW);
+-                                for (Driver o : target.getDrivers().values()) {
+-                                    Player p = o.getTPlayer().getPlayer();
+-                                    if (p != null && o.isRunning()) p.sendMessage(msg);
+-                                }
++                                Component msg = Component.text(d.getTPlayer().getName() + " finished first on " + trackName + "! The other drivers have " + formatSeconds(finishGrace) + " to finish before the race ends.", NamedTextColor.YELLOW);
++                                Bukkit.getServer().sendMessage(msg); // whole server, like the auto-start and auto-end messages
+                                 break;
+                             }
+                         }
+-- 
+2.43.0
+

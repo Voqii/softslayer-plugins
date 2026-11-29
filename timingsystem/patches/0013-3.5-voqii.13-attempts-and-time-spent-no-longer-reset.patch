@@ -1,0 +1,57 @@
+From 8eede8baf5eb6ac79fdd9335e94b5c8887f6930d Mon Sep 17 00:00:00 2001
+From: Voqii <voqii@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 02:58:07 +0000
+Subject: [PATCH 13/13] 3.5-voqii.13: attempts and time spent no longer reset
+ after a restart
+
+A player's first unfinished run on a track after a restart started their cached
+attempt count at 1, so the stored history was never loaded. Load it first.
+---
+ pom.xml                                                   | 2 +-
+ .../java/me/makkuusen/timing/system/track/TimeTrials.java | 8 +++++++-
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/pom.xml b/pom.xml
+index 084191e..5ebbd55 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -3,7 +3,7 @@
+     <modelVersion>4.0.0</modelVersion>
+     <groupId>me.makkuusen.timing.system</groupId>
+     <artifactId>TimingSystem</artifactId>
+-    <version>3.5-voqii.12</version>
++    <version>3.5-voqii.13</version>
+ 
+     <properties>
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+diff --git a/src/main/java/me/makkuusen/timing/system/track/TimeTrials.java b/src/main/java/me/makkuusen/timing/system/track/TimeTrials.java
+index 69e3fad..d098160 100644
+--- a/src/main/java/me/makkuusen/timing/system/track/TimeTrials.java
++++ b/src/main/java/me/makkuusen/timing/system/track/TimeTrials.java
+@@ -75,6 +75,10 @@ public class TimeTrials {
+     }
+ 
+     private void incrementAttempt(TPlayer player, long time) {
++        // Load the player's stored history first. Merging into an empty cache started the count at 1, and the
++        // stored history was then never loaded (the cache looked filled), so after every restart a player's first
++        // unfinished run on a track reset their attempts and time spent to "since restart".
++        ensurePlayerAttemptStatsLoaded(player);
+         playerAttemptCounts.merge(player, 1, Integer::sum);
+         playerAttemptSums.merge(player, time, Long::sum);
+         totalAttempts++;
+@@ -82,9 +86,11 @@ public class TimeTrials {
+ 
+     public TimeTrialAttempt newAttempt(long time, UUID uuid) {
+         long date = ApiUtilities.getTimestamp();
+-        TimingSystem.getTrackDatabase().createAttempt(trackId, uuid, date, time);
+         TimeTrialAttempt timeTrialAttempt = new TimeTrialAttempt(trackId, uuid, date, time);
+         TPlayer tPlayer = timeTrialAttempt.getPlayer();
++        // Load stored history BEFORE the async insert, so the new row can't be counted twice.
++        ensurePlayerAttemptStatsLoaded(tPlayer);
++        TimingSystem.getTrackDatabase().createAttempt(trackId, uuid, date, time);
+         if (tPlayer != null) {
+             incrementAttempt(tPlayer, time);
+         }
+-- 
+2.43.0
+
