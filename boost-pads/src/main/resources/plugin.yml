@@ -1,0 +1,19 @@
+name: BoostPads
+version: ${project.version}
+main: com.voqii.boostpads.BoostPads
+api-version: '1.21'
+description: Boost strips for boat tracks - drive over the pad block (hidden under the ice) and your boat gets a speed kick.
+author: Voqii
+softdepend: [WorldGuard]
+commands:
+  boostpads:
+    description: BoostPads admin (reload / debug)
+    usage: /boostpads <reload|debug>
+    permission: boostpads.admin
+permissions:
+  boostpads.admin:
+    description: Use /boostpads reload and /boostpads debug
+    default: op
+  boostpads.use:
+    description: Get boosted by pads (deny it to make someone immune)
+    default: true

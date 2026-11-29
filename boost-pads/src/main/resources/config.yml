@@ -1,0 +1,32 @@
+# BoostPads - boat booster strips without BoatUtils.
+# Put the pad block UNDER the ice (the boat drives on the ice, the pad is hidden below it).
+
+# Block that marks a boost pad.
+pad-block: OBSIDIAN
+
+# How many blocks below the boat to look for the pad block.
+# 2 = ice on top, pad directly under the ice. 3 also catches a pad one block deeper.
+search-depth: 2
+
+# Speeds are in blocks per tick (1 b/t = 20 blocks/second).
+# Rough ice-boat speeds: packed ice tops out near 2.0, blue ice near 3.6.
+# New speed = current speed x multiplier, but never below min-speed or above max-speed.
+multiplier: 1.5
+min-speed: 1.0
+max-speed: 4.0
+
+# Which way the push goes: "motion" = the way the boat is actually moving (best for drifting),
+# "facing" = the way the boat is pointed.
+direction: motion
+
+# After a boost, the same boat can't be boosted again for this many ticks (20 ticks = 1 second).
+# Stops a wide strip from firing every tick while you cross it.
+cooldown-ticks: 10
+
+# Extra ticks to re-send the push after the first one. 0 = send once.
+# Only raise this if a single push turns out to be too weak.
+resend-ticks: 0
+
+# Show the driver an action bar with the boost and the speed measured right after it.
+# Also toggled live with /boostpads debug.
+debug: false
