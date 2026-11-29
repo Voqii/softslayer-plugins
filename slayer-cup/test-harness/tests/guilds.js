@@ -1,0 +1,50 @@
+// Builder smoke test for guild scoring (needs SimpleClans): node tests/guilds.js <host> <port> <container>
+const mineflayer = require('mineflayer');
+const { execFileSync } = require('child_process');
+const HOST = process.argv[2], PORT = +process.argv[3], NAME = process.argv[4];
+const rcon = c => execFileSync('docker', ['exec', NAME, 'rcon-cli', c]).toString().replace(/\x1b\[[0-9;]*m/g, '').trim();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const flat = c => { if (c == null) return ''; if (typeof c === 'string') return c; if (Array.isArray(c)) return c.map(flat).join(''); if (c.type && c.value !== undefined) return flat(c.value); let s = c.text?.value ?? c.text ?? c['']?.value ?? c[''] ?? ''; if (c.extra) s += flat(c.extra.value?.value ?? c.extra); return typeof s === 'string' ? s : flat(s); };
+const bots = {}, chat = {};
+const mk = name => new Promise(res => { const b = mineflayer.createBot({ host: HOST, port: PORT, username: name, version: '26.1', auth: 'offline', physicsEnabled: false });
+  const w = b._client.write.bind(b._client); b._client.write = (n, d) => { if (/^(position|position_look|look|flying|player_input|move_player)/.test(n)) return; return w(n, d); };
+  chat[name] = []; b._client.on('packet', (d, m) => { if (m.name === 'system_chat' && !d.isActionBar && !d.overlay) chat[name].push(flat(d.content)); });
+  b.once('spawn', () => { bots[name] = b; res(); }); });
+let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); c ? pass++ : fail++; };
+const clear = () => { for (const n in chat) chat[n].length = 0; };
+const say = c => { const r = rcon(c); console.log('> ' + c + '\n' + r); return r; };
+(async () => {
+  for (const n of ['Ace', 'Bo', 'Cal', 'Dee']) { await mk(n); await sleep(1200); }
+  say('cp_probe clan create OJS Ace'); say('cp_probe clan place Bo OJS'); say('cp_probe clan create NOVA Cal');
+  for (const n of ['Ace', 'Bo', 'Cal']) say(`cp_probe clan backdate ${n} 48`);
+  say('cup recompute'); say('cup guilds');
+  clear(); rcon('cp_probe run charlie Cal 44000'); await sleep(2700);
+  console.log('Dee:', chat.Dee.join(' | '));
+  ok(chat.Dee.some(l => l.includes('Cal takes P1 on charlie') && l.includes('NOVA lead the Constructors')), 'NOVA lead joined to P1 line');
+  clear(); rcon('cp_probe run charlie Ace 44500'); await sleep(2700);
+  console.log('Dee:', chat.Dee.join(' | '));
+  clear(); rcon('cp_probe run charlie Bo 43000'); await sleep(2700);
+  console.log('Dee:', chat.Dee.join(' | '));
+  ok(chat.Dee.some(l => l.includes('OJS overtake NOVA for 1st')), 'OJS overtakes NOVA');
+  const g = say('cup guilds');
+  ok(/1\. \[OJS\] \d+ pts/.test(g), 'OJS first in cup guilds');
+  say('cp_probe clan tag OJS OJX'); await sleep(500);
+  const g2 = say('cup guilds');
+  ok(g2.includes('[OJX]') && !g2.includes('[OJS]'), 'tag rename followed');
+  // freeze: clock to Saturday 00:01 of the current week
+  const st = say('cup debug state');
+  const freeze = /freeze=(\S+)/.exec(st)[1];
+  const t = new Date(Date.parse(freeze) + 60000).toISOString().slice(0, 16);
+  say('cup debug clock set ' + t); say('cup debug tick');
+  ok(say('cup debug state').includes('frozen=true'), 'frozen');
+  say('cp_probe clan kick Bo'); say('cp_probe clan place Bo NOVA');
+  rcon('cp_probe run charlie Bo 42000'); await sleep(2700);
+  const a = say('cup audit Bo charlie');
+  ok(a.split('\n')[1].includes('OJX'), 'run after freeze credited to snapshot guild');
+  clear(); bots.Bo.chat('/cup me'); await sleep(800); console.log('Bo /cup me:', chat.Bo.join(' | '));
+  clear(); say('cup close confirm'); await sleep(3500);
+  console.log('Dee:', chat.Dee.join(' | '));
+  console.log(execFileSync('sh', ['-c', `docker logs ${NAME} 2>&1 | grep CUPREWARD | tail -8`]).toString());
+  console.log(`${pass} pass, ${fail} fail`);
+  for (const b of Object.values(bots)) b.quit(); await sleep(500); process.exit(fail ? 1 : 0);
+})();

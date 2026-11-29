@@ -1,0 +1,30 @@
+name: SlayerCup
+version: '${project.version}'
+main: com.voqii.slayercup.SlayerCup
+api-version: '26.3'
+description: Weekly racing championship on top of TimingSystem time trials.
+author: Voqii
+depend: [TimingSystem]
+softdepend: [SimpleClans, PlaceholderAPI, TimingGhost, ViaVersion, floodgate, LuckPerms]
+commands:
+  cup:
+    description: The Slayer Cup weekly racing championship.
+    usage: /cup [help]
+    aliases: [slayercup, scup]
+    permission: slayercup.use
+permissions:
+  slayercup.use:
+    description: Use /cup (standings, tracks, race, notify).
+    default: true
+  slayercup.admin:
+    description: Staff tools (tracks set/next, close, recompute, reload, void, audit, rewards).
+    default: op
+  slayercup.debug:
+    description: Debug tools (also needs debug.enabled true in config.yml). Testing only.
+    default: false
+  slayercup.exclude:
+    description: Never scores (staff test accounts). Not given to ops automatically.
+    default: false
+  slayercup.announce.receive:
+    description: Receives Cup broadcasts.
+    default: true

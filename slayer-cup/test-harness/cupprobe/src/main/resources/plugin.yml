@@ -1,0 +1,14 @@
+name: CupProbe
+version: '1.0.0'
+main: cupprobe.CupProbe
+api-version: '26.3'
+description: TEST ONLY. Drives TimingSystem and SimpleClans for the SlayerCup integration tests. Never install on a real server.
+depend: [TimingSystem]
+softdepend: [SimpleClans]
+commands:
+  cp_probe:
+    description: test helper
+    permission: cupprobe.use
+permissions:
+  cupprobe.use:
+    default: op

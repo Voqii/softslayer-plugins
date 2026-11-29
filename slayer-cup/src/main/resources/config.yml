@@ -1,0 +1,109 @@
+# SlayerCup: weekly racing championship on top of TimingSystem time trials.
+# Changes to week, scoring and tracks settings apply from the NEXT cup week (the open week keeps the rules it opened
+# with). Run /cup reload after editing; a bad value is reported by key and nothing changes.
+week:
+  timezone: America/New_York
+  reset-day: MONDAY
+  reset-time: "00:00"
+  freeze-day: SATURDAY        # guild changes stop counting from here until the reset ("transfer window")
+  freeze-time: "00:00"
+
+season:
+  length-weeks: 4
+  anchor: auto                # auto = first cup ever; or YYYY-MM-DD on reset-day
+
+tracks:
+  mode: rotate                # rotate | manual
+  count: 3
+  manual: [slayercircuit, tourdeikea, pseudospiral]
+  pool:
+    - { track: slayercircuit }
+    - { track: tourdeikea, easy: true }
+    - { track: pseudospiral }
+    - { track: huberthighway }
+    - { track: forestfreeway, easy: true }
+  require-easy: true
+  avoid-repeat: true
+  require-open: true
+  seed: 1977
+
+scoring:
+  points: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+  finisher-point: 1
+  guild-top-drivers: 3
+  min-time-ms: 5000
+  track-min-time-ms: {}       # e.g. { tourdeikea: 20000 }
+
+guilds:
+  enabled: true               # needs SimpleClans; otherwise ignored
+  min-membership-hours: 24
+  min-playtime-hours: 1
+  require-verified: false
+
+excluded-players: []          # names or uuids that never score (staff test accounts)
+
+backfill:
+  startup-wait-seconds: 30
+  reconcile-after-seconds: 300
+reconcile:
+  honor-ts-deletions: false
+
+announce:
+  p1: true
+  p1-cooldown-seconds: 30
+  guild-lead: true
+  guild-lead-cooldown-seconds: 120
+  drivers-lead: true
+  drivers-lead-cooldown-seconds: 120
+  closing-reminders-minutes: [60, 10]
+  new-week: true
+  join-reminder: true
+  results: true
+
+passed:
+  enabled: true
+  max-position: 10
+  cooldown-seconds: 300
+  join-delay-seconds: 5
+  max-on-join: 3
+
+ui:
+  mode: auto                  # auto | chat
+  dialog-top: 15
+  chat-page-size: 10
+
+rewards:
+  enabled: true
+  allow-economy: false
+  economy-blocklist: [eco, economy, money, pay, give, essentials:eco, essentials:give, cmi, points]
+  # Placeholders: {player} {uuid} {position} {points} {guild} {week} {season} {kind}
+  # Commands run as the console. Make them idempotent (LuckPerms temp nodes are): a crash between running a
+  # command and recording it means it runs again.
+  weekly:
+    drivers:
+      1: ["lp user {player} permission settemp slayercup.title.weekly-champion true 7d"]
+    constructors:
+      scope: drivers          # drivers = guild members whose points counted that week; members = everyone in the guild at the freeze
+      1: ["lp user {player} permission settemp slayercup.title.constructors true 7d"]
+  season:
+    drivers:
+      1: ["lp user {player} meta addtempsuffix 20 \" &6[Cup Champion]\" 28d"]
+    constructors:
+      scope: drivers
+      1: ["lp user {player} permission settemp slayercup.title.season-constructors true 28d"]
+
+discord:                      # results post to a Discord webhook at each close
+  enabled: false
+  webhook-url: ""
+  post-new-week: false
+  username: "Slayer Cup"
+  allow-insecure-http: false  # tests only (local sink)
+
+podium:                       # not built in 1.0.0; reserved
+  enabled: false
+
+awards:                       # not built in 1.0.0; reserved
+  most-improved: false
+
+debug:
+  enabled: false
