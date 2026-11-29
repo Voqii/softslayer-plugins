@@ -1,0 +1,14 @@
+name: UdpProbe
+version: '1.0.0'
+main: me.voqii.udpprobe.UdpProbe
+api-version: '26.3'
+description: 'Diagnostic: checks whether the server gets UDP replies from the internet (STUN).'
+author: voqii
+commands:
+  udpprobe:
+    description: Test outgoing UDP with replies, from a random port and from given ports.
+    usage: /udpprobe [port ...]
+    permission: udpprobe.use
+permissions:
+  udpprobe.use:
+    default: op
