@@ -1,0 +1,15 @@
+name: VCModerate
+version: '1.0.0'
+main: dev.voqii.vcmoderate.VCModerate
+api-version: '1.21'
+depend: [voicechat]
+description: Lets staff join any Simple Voice Chat group, including password-locked ones.
+commands:
+  vcmod:
+    description: Moderate Simple Voice Chat groups
+    usage: /vcmod <list|join <group>|leave>
+    permission: voicechat.moderate
+permissions:
+  voicechat.moderate:
+    description: List all voice chat groups and join any of them without the password
+    default: op
