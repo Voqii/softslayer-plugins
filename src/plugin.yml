@@ -1,0 +1,12 @@
+main: com.spaceman.bookshelfs.Main
+version: 1.14.4-voqii.2
+name: BetterBookshelfs
+api-version: 1.13
+author: The_Spaceman
+permissions:
+  betterbookshelfs.librarian:
+    description: Edit view-only bookshelves and switch shelves between open and view-only (sneak + right-click, empty hand)
+    default: op
+  betterbookshelfs.use:
+    description: Put books into and take them out of open bookshelves
+    default: true
